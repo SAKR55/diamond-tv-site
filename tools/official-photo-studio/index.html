@@ -83,6 +83,7 @@ output{color:var(--ink);font-weight:700}
  <p class="hint">إن بقيت قطع من الخلفية أو قُصّ جزء من الشعر/الكتف، استخدم المسح أو الاستعادة. وضع AI يعطي نتيجة أدق مع الخلفيات المزدحمة.</p></details>
 
 <details class="card" open><summary>3) تحسين رسمي</summary>
+ <div class="acts"><button class="btn alt sm" id="lk1" type="button">🪪 هوية/جواز</button><button class="btn alt sm" id="lk2" type="button">💼 سيرة ذاتية</button><button class="btn alt sm" id="lk3" type="button">👤 بروفايل</button><button class="btn alt sm" id="cmpb" type="button">👁 اضغط مطوّلًا: الأصل</button><button class="btn alt sm" id="svset" type="button">💾 حفظ إعداداتي</button><button class="btn alt sm" id="ldset" type="button">📂 استرجاع إعداداتي</button></div>
  <div class="acts"><button class="btn" id="auto" type="button">🪄 تحسين رسمي تلقائي</button><button class="btn alt" id="eReset" type="button">إعادة الضبط</button></div>
  <div class="row">
  <label>السطوع: <output id="o_br">0</output><input type="range" id="br" min="-60" max="60" value="0"></label>
@@ -92,7 +93,15 @@ output{color:var(--ink);font-weight:700}
  <label>الدفء / البرودة: <output id="o_tp">0</output><input type="range" id="tp" min="-40" max="40" value="0"></label>
  <label>نعومة البشرة: <output id="o_sk">0</output><input type="range" id="sk" min="0" max="100" value="0"></label>
  <label>حدّة التفاصيل: <output id="o_sp">0</output><input type="range" id="sp" min="0" max="100" value="0"></label>
+ <label>التعريض (إضاءة عامة): <output id="o_ex">0</output><input type="range" id="ex" min="-60" max="60" value="0"></label>
+ <label>استعادة الأضواء (تقليل الإحراق): <output id="o_hl">0</output><input type="range" id="hl" min="0" max="100" value="0"></label>
+ <label>حيوية الألوان: <output id="o_vb">0</output><input type="range" id="vb" min="-50" max="60" value="0"></label>
+ <label>تقليل لمعان الوجه: <output id="o_gl">0</output><input type="range" id="gl" min="0" max="100" value="0"></label>
+ <label>إزالة الضجيج: <output id="o_dn">0</output><input type="range" id="dn" min="0" max="100" value="0"></label>
  <label class="chk"><input type="checkbox" id="lv"> توازن إضاءة تلقائي</label><label class="chk"><input type="checkbox" id="bw"> أبيض وأسود</label></div>
+ <div class="row"><label>فلتر جاهز:<select id="flt"><option value="">بدون فلتر</option><option value="clean">نقي رسمي</option><option value="vivid">زاهٍ</option><option value="warm">دافئ</option><option value="cool">بارد</option><option value="bwc">أبيض وأسود (تباين)</option><option value="sepia">سيبيا</option><option value="vintage">كلاسيكي</option><option value="fade">باهت ناعم</option><option value="drama">درامي</option><option value="matte">مطفي</option></select></label>
+ <label>قوة الفلتر: <output id="o_fs">100</output><input type="range" id="fs" min="0" max="100" value="100"></label></div>
+ <p class="hint">الفلاتر الملوّنة للاستخدام الشخصي فقط — الصور الرسمية تتطلب ألوانًا طبيعية، فاستخدم «نقي رسمي» أو بدون فلتر.</p>
  <p class="hint">نعومة البشرة خفيفة وطبيعية — الجهات الرسمية ترفض التعديل المبالغ فيه للملامح. لا تُعدّل ملامح الوجه.</p></details>
 
 <details class="card" open><summary>4) ملابس رسمية وشعر (اختياري)</summary>
@@ -148,7 +157,7 @@ var PR=[
 var sel=$('#preset'),flat=[];sel.innerHTML=PR.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(p){flat.push(p);return '<option value="'+(flat.length-1)+'">'+p[0]+'</option>'}).join('')+'</optgroup>'}).join('')+'<option value="c">مقاس مخصص…</option>';
 /* ===== الحالة ===== */
 var S={w:0,h:0,orig:null,srcC:null,A0:null,A:null,Ae:null,FC:null,sub:null,subID:null,undo:[],tf:{z:1,ox:0,oy:0,rot:0,flip:1},tool:0,has:false,masked:false,hold:false};
-var P={bg:'#ffffff',grow:0,feather:1,smooth:1,br:0,ct:0,sh:0,sa:0,tp:0,sk:0,sp:0,lv:false,bw:false};
+var P={bg:'#ffffff',grow:0,feather:1,smooth:1,br:0,ct:0,sh:0,sa:0,tp:0,sk:0,sp:0,ex:0,hl:0,vb:0,gl:0,dn:0,fl:'',fs:100,lv:false,bw:false};
 var SW=['#ffffff','#f4f4f4','#e9eef6','#cfe3f7','#d6232a','#bfbfbf','#fff6d6'];
 $('#sw').innerHTML=SW.map(function(c,i){return '<button type="button" style="background:'+c+'" data-c="'+c+'" class="'+(i?'':'on')+'" aria-label="'+c+'"></button>'}).join('');
 [].forEach.call(document.querySelectorAll('#sw button'),function(b){b.onclick=function(){setBg(b.dataset.c)}});
@@ -304,14 +313,34 @@ function refine(){S.hm=S.masked?headMetrics():null;var A=S.A,w=S.w,h=S.h,n=w*h,e
  if(f)o=boxBlur(o,w,h,f);S.Ae=o;buildAlpha()}
 /* ===== التحسين ===== */
 function lumStats(){var d=S.FC,A=S.A,n=S.w*S.h,hist=new Uint32Array(256),c=0,i;for(i=0;i<n;i+=3){if(A[i]<.5)continue;var y=Math.round(.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2]);hist[y]++;c++}if(!c)return{lo:0,hi:255,mean:128};var acc=0,lo=0,hi=255,s=0;for(i=0;i<256;i++){acc+=hist[i];s+=hist[i]*i;if(!lo&&acc>c*.01)lo=i;if(acc>c*.99){hi=i;break}}return{lo:lo,hi:hi,mean:s/c}}
+function FLT(k,r,g,b){var y=.299*r+.587*g+.114*b,c=function(v){return v<0?0:v>255?255:v},sc=function(f){return 128+(f-128)};
+ switch(k){
+ case 'clean':return[c(r*1.02+3),c(g*1.02+3),c(b*1.02+3)];
+ case 'vivid':{var m=y;return[c(m+(r-m)*1.35+6),c(m+(g-m)*1.35+6),c(m+(b-m)*1.35+6)]}
+ case 'warm':return[c(r*1.07+8),c(g*1.02+2),c(b*.9-4)];
+ case 'cool':return[c(r*.92-4),c(g*1.0),c(b*1.08+8)];
+ case 'bwc':{var v=c((y-128)*1.25+128);return[v,v,v]}
+ case 'sepia':return[c(.393*r+.769*g+.189*b),c(.349*r+.686*g+.168*b),c(.272*r+.534*g+.131*b)];
+ case 'vintage':{var r2=c(r*.9+30*(1-r/255)+14),g2=c(g*.88+22),b2=c(b*.78+30*(1-b/255));return[r2,g2,b2]}
+ case 'fade':return[c(r*.85+34),c(g*.85+34),c(b*.85+38)];
+ case 'drama':{var f=1.35,m2=y;return[c((m2+(r-m2)*.8-128)*f+120),c((m2+(g-m2)*.8-128)*f+120),c((m2+(b-m2)*.8-128)*f+120)]}
+ case 'matte':return[c(r*.88+22),c(g*.88+20),c(b*.9+24)];
+ }return[r,g,b]}
 function buildColor(){if(!S.has)return;if(!S.hm&&S.masked)S.hm=headMetrics();var w=S.w,h=S.h,n=w*h,d=S.FC,R=new Float32Array(n),G=new Float32Array(n),Bl=new Float32Array(n),i,st=P.lv?lumStats():null,ctf=(259*(P.ct+255))/(255*(259-P.ct)),sat=1+P.sa/100,sc=st?Math.min(1.2,255/Math.max(40,st.hi-st.lo)):1;if(st)st.lo=Math.min(st.lo,28);
  for(i=0;i<n;i++){var r=d[4*i],g=d[4*i+1],b=d[4*i+2];if(st){r=(r-st.lo)*sc;g=(g-st.lo)*sc;b=(b-st.lo)*sc}
+  if(P.ex){var eg=Math.pow(2,P.ex/60);r=255*Math.pow(cl(r/255,0,1),1/eg);g=255*Math.pow(cl(g/255,0,1),1/eg);b=255*Math.pow(cl(b/255,0,1),1/eg)}
+  if(P.hl){var yh=(.299*r+.587*g+.114*b)/255;if(yh>.62){var hk=1-P.hl/100*.45*cl((yh-.62)/.38,0,1);r=255*Math.pow(cl(r/255,0,1),1/hk);g=255*Math.pow(cl(g/255,0,1),1/hk);b=255*Math.pow(cl(b/255,0,1),1/hk);var dd=P.hl/100*14*cl((yh-.62)/.38,0,1);r-=dd;g-=dd;b-=dd}}
   r+=P.br+P.tp*.6;g+=P.br;b+=P.br-P.tp*.6;
   if(P.sh){var y0=cl((.299*r+.587*g+.114*b)/255,0,1),lf=P.sh/100*Math.pow(1-y0,2)*70;r+=lf;g+=lf;b+=lf}
   if(P.ct){r=ctf*(r-128)+128;g=ctf*(g-128)+128;b=ctf*(b-128)+128}
-  var y=.299*r+.587*g+.114*b;if(P.sa){r=y+(r-y)*sat;g=y+(g-y)*sat;b=y+(b-y)*sat}if(P.bw){r=g=b=y}
+  var y=.299*r+.587*g+.114*b;if(P.sa){r=y+(r-y)*sat;g=y+(g-y)*sat;b=y+(b-y)*sat}
+  if(P.vb){var mx=Math.max(r,g,b),mn=Math.min(r,g,b),sv=(mx-mn)/255,vk=P.vb/100*(1-sv)*(1-sv);r=y+(r-y)*(1+vk*1.4);g=y+(g-y)*(1+vk*1.4);b=y+(b-y)*(1+vk*1.4)}
+  if(P.fl&&P.fs>0){var fo=FLT(P.fl,r,g,b),fk=P.fs/100;r+=(fo[0]-r)*fk;g+=(fo[1]-g)*fk;b+=(fo[2]-b)*fk}
+  if(P.bw){y=.299*r+.587*g+.114*b;r=g=b=y}
   R[i]=cl(r,0,255);G[i]=cl(g,0,255);Bl[i]=cl(b,0,255)}
  if(CL.hc&&S.hm&&S.masked){var hm=S.hm,hy1=hm.top+.4*(hm.chin-hm.top),tg=parseInt(CL.hc.slice(1),16),tr=tg>>16,tgc=tg>>8&255,tb=tg&255,hl=.299*tr+.587*tgc+.114*tb,aa=CL.hca/100,AA=S.A,x2,y2;for(y2=Math.max(0,hm.top-6);y2<hy1&&y2<h;y2++)for(x2=0;x2<w;x2++){var q=y2*w+x2;if(AA[q]<.3)continue;var cb2=128-.168736*R[q]-.331264*G[q]+.5*Bl[q],cr2=128+.5*R[q]-.418688*G[q]-.081312*Bl[q],ly=.299*R[q]+.587*G[q]+.114*Bl[q];if(cb2>77&&cb2<127&&cr2>133&&cr2<173&&ly>70)continue;if(ly>150)continue;var f=ly/Math.max(30,hl*1.0+25);var nr=cl(tr*f*1.6+ly*.12,0,255),ng=cl(tgc*f*1.6+ly*.12,0,255),nb=cl(tb*f*1.6+ly*.12,0,255);var wt=aa*cl((160-ly)/60,0,1);R[q]+=(nr-R[q])*wt;G[q]+=(ng-G[q])*wt;Bl[q]+=(nb-Bl[q])*wt}}
+ if(P.dn>0){var nr0=boxBlur(R,w,h,1),ng0=boxBlur(G,w,h,1),nb0=boxBlur(Bl,w,h,1),dk=P.dn/100;for(i=0;i<n;i++){var df=Math.abs(R[i]-nr0[i])+Math.abs(G[i]-ng0[i])+Math.abs(Bl[i]-nb0[i]),wn=dk*(1-cl((df-12)/40,0,1));R[i]+=(nr0[i]-R[i])*wn;G[i]+=(ng0[i]-G[i])*wn;Bl[i]+=(nb0[i]-Bl[i])*wn}}
+ if(P.gl>0){var gk=P.gl/100;for(i=0;i<n;i++){var cbq=128-.168736*R[i]-.331264*G[i]+.5*Bl[i],crq=128+.5*R[i]-.418688*G[i]-.081312*Bl[i];if(cbq>77&&cbq<127&&crq>133&&crq<173){var yq=(.299*R[i]+.587*G[i]+.114*Bl[i])/255;if(yq>.72){var sh2=gk*cl((yq-.72)/.25,0,1)*.55;R[i]-=sh2*(R[i]-(R[i]*.82));G[i]-=sh2*(G[i]-(G[i]*.85));Bl[i]-=sh2*(Bl[i]-(Bl[i]*.88))}}}}
  if(P.sk>0){var br=boxBlur(boxBlur(R,w,h,3),w,h,3),bg=boxBlur(boxBlur(G,w,h,3),w,h,3),bb=boxBlur(boxBlur(Bl,w,h,3),w,h,3),am=P.sk/100*.85;for(i=0;i<n;i++){var cb=128-.168736*R[i]-.331264*G[i]+.5*Bl[i],cr=128+.5*R[i]-.418688*G[i]-.081312*Bl[i];if(cb>77&&cb<127&&cr>133&&cr<173){var dy=Math.abs(.299*(R[i]-br[i])+.587*(G[i]-bg[i])+.114*(Bl[i]-bb[i])),e=1-cl((dy-8)/30,0,1),wt=am*e;R[i]+=(br[i]-R[i])*wt;G[i]+=(bg[i]-G[i])*wt;Bl[i]+=(bb[i]-Bl[i])*wt}}}
  if(P.sp>0){var sr=boxBlur(R,w,h,2),sg=boxBlur(G,w,h,2),sb=boxBlur(Bl,w,h,2),k=P.sp/100*1.4;for(i=0;i<n;i++){R[i]=cl(R[i]+k*(R[i]-sr[i]),0,255);G[i]=cl(G[i]+k*(G[i]-sg[i]),0,255);Bl[i]=cl(Bl[i]+k*(Bl[i]-sb[i]),0,255)}}
  if(!S.subID||S.subID.width!==w||S.subID.height!==h){S.subID=new ImageData(w,h);S.sub=document.createElement('canvas');S.sub.width=w;S.sub.height=h;S.subX=S.sub.getContext('2d')}
@@ -391,12 +420,20 @@ var last=null;function stroke(e){var p=toSrc(e.clientX,e.clientY),rs=+$('#bs').v
 st.addEventListener('pointerup',function(){last=null});
 ['bs','bsf'].forEach(function(i){$('#'+i).oninput=function(){$('#o_'+i).textContent=this.value}});
 /* ===== شرائح الضبط ===== */
-[['grow',2],['feather',2],['smooth',2],['br',3],['ct',3],['sh',3],['sa',3],['tp',3],['sk',3],['sp',3]].forEach(function(p){var e=$('#'+p[0]);e.oninput=function(){P[p[0]]=+this.value;$('#o_'+p[0]).textContent=this.value;inval(p[1])}});
+[['grow',2],['feather',2],['smooth',2],['ex',3],['hl',3],['vb',3],['gl',3],['dn',3],['fs',3],['br',3],['ct',3],['sh',3],['sa',3],['tp',3],['sk',3],['sp',3]].forEach(function(p){var e=$('#'+p[0]);e.oninput=function(){P[p[0]]=+this.value;$('#o_'+p[0]).textContent=this.value;inval(p[1])}});
 $('#lv').onchange=function(){P.lv=this.checked;inval(3)};$('#bw').onchange=function(){P.bw=this.checked;inval(3)};
 ['bgg','pv','bgt'].forEach(function(i){$('#'+i).onchange=view});$('#q').oninput=function(){$('#o_q').textContent=this.value};
 function setP(k,v){P[k]=v;$('#'+k).value=v;$('#o_'+k).textContent=v}
 $('#auto').onclick=function(){if(!S.has)return toast('ارفع صورة أولًا');var s=lumStats();P.lv=true;$('#lv').checked=true;setP('ct',8);setP('sh',s.mean<115?35:15);setP('sk',22);setP('sp',28);setP('sa',0);setP('br',s.mean>175?-8:0);inval(3);toast('طُبّق التحسين الرسمي الخفيف')};
-$('#eReset').onclick=function(){['br','ct','sh','sa','tp','sk','sp'].forEach(function(k){setP(k,0)});P.lv=false;P.bw=false;$('#lv').checked=false;$('#bw').checked=false;inval(3)};
+var LOOK={lk1:{lv:1,ct:8,sh:20,sk:20,sp:25,gl:35,hl:20,fl:'clean',fs:100},lk2:{lv:1,ct:10,sh:15,sk:30,sp:25,gl:25,hl:25,vb:15,tp:8,fl:'',fs:100},lk3:{lv:1,ct:14,sh:12,sk:35,sp:35,gl:20,vb:30,sa:8,fl:'vivid',fs:35}};
+Object.keys(LOOK).forEach(function(id){$('#'+id).onclick=function(){if(!S.has)return toast('ارفع صورة أولًا');var L=LOOK[id];['br','ct','sh','sa','tp','sk','sp','ex','hl','vb','gl','dn'].forEach(function(k){setP(k,L[k]||0)});P.lv=!!L.lv;$('#lv').checked=P.lv;P.bw=false;$('#bw').checked=false;P.fl=L.fl;$('#flt').value=L.fl;setP('fs',L.fs);inval(3);toast('تم تطبيق النمط')}});
+var SETK=['br','ct','sh','sa','tp','sk','sp','ex','hl','vb','gl','dn','fs'];
+$('#svset').onclick=function(){var o={fl:P.fl,lv:P.lv,bw:P.bw,bg:P.bg};SETK.forEach(function(k){o[k]=P[k]});try{localStorage.setItem('ps_settings',JSON.stringify(o));toast('تم حفظ إعداداتك')}catch(e){toast('تعذّر الحفظ')}};
+$('#ldset').onclick=function(){var o;try{o=JSON.parse(localStorage.getItem('ps_settings')||'null')}catch(e){}if(!o)return toast('لا توجد إعدادات محفوظة');SETK.forEach(function(k){setP(k,o[k]||0)});P.fl=o.fl||'';$('#flt').value=P.fl;P.lv=!!o.lv;$('#lv').checked=P.lv;P.bw=!!o.bw;$('#bw').checked=P.bw;inval(3);toast('تم استرجاع إعداداتك')};
+(function(){var b=$('#cmpb'),ov=null;function on(e){if(e&&e.preventDefault)e.preventDefault();if(!S.has||!S.srcC||ov)return;var r=cv.getBoundingClientRect();ov=document.createElement('canvas');ov.width=cv.width;ov.height=cv.height;var x=ov.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,ov.width,ov.height);var sc=Math.min(ov.width/S.srcC.width,ov.height/S.srcC.height);x.drawImage(S.srcC,(ov.width-S.srcC.width*sc)/2,(ov.height-S.srcC.height*sc)/2,S.srcC.width*sc,S.srcC.height*sc);ov.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;z-index:50;pointer-events:none;border-radius:8px';document.body.appendChild(ov)}
+function off(){if(ov){ov.remove();ov=null}}
+b.addEventListener('mousedown',on);b.addEventListener('touchstart',on,{passive:false});['mouseup','mouseleave','touchend','touchcancel'].forEach(function(t){b.addEventListener(t,off)})})();
+$('#flt').onchange=function(){P.fl=this.value;inval(3)};$('#eReset').onclick=function(){['br','ct','sh','sa','tp','sk','sp','ex','hl','vb','gl','dn'].forEach(function(k){setP(k,0)});setP('fs',100);P.fl='';$('#flt').value='';P.lv=false;P.bw=false;$('#lv').checked=false;$('#bw').checked=false;inval(3)};
 /* ===== فحص الجودة ===== */
 function check(){var ul=$('#ck');if(!S.has){ul.innerHTML='<li>ارفع صورة لبدء الفحص.</li>';return}var o=outPx(),W=o[0],H=o[1],items=[],hm=S.masked?headMetrics():null,scale=s0(W,H)*S.tf.z;
  var add=function(c,t){items.push('<li class="'+c+'">'+({o:'✓',w:'⚠',b:'✗'}[c])+' '+t+'</li>')};
