@@ -43,4 +43,4 @@ function render(){var t=T[+$('#ty').value],a=parseFloat($('#am').value)||0,r=t[1
  $('#out').innerHTML='<div class="kpis"><div class="kpi"><span>النسبة</span><b>'+t[1]+'%</b></div><div class="kpi"><span>المبلغ الإجمالي</span><b>'+nf(gross)+'</b></div><div class="kpi"><span>ضريبة الاستقطاع</span><b class="bad">'+nf(tax)+'</b></div><div class="kpi"><span>الصافي للمستفيد</span><b class="ok">'+nf(net)+'</b></div></div><div class="card"><h2>قيد الدفع</h2><div class="sc"><table class="t"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th></tr></thead><tbody><tr><td>من ح/ '+t[0]+' (مصروف)</td><td class="n">'+nf(gross)+'</td><td></td></tr><tr><td style="padding-right:30px">إلى ح/ ضريبة الاستقطاع المستحقة</td><td></td><td class="n">'+nf(tax)+'</td></tr><tr><td style="padding-right:30px">إلى ح/ البنك / المورد</td><td></td><td class="n">'+nf(net)+'</td></tr></tbody></table></div></div>'}
 ['#ty','#am','#gr'].forEach(function(i){$(i).oninput=render;$(i).onchange=render});render();
 
-</script></body></html>
+</script><script src="/assets/tool-entries.js?v=1"></script></body></html>

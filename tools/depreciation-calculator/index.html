@@ -56,4 +56,4 @@ $('#md').onchange=function(){$('#unb').hidden=this.value!=='un';render()};
 ['#co','#sv','#lf','#sy','#mo','#ut','#uy','#nm'].forEach(function(i){$(i).oninput=render});$('#go').onclick=render;$('#prt').onclick=function(){window.print()};
 $('#csv').onclick=function(){if(!SC)return;var s='﻿السنة,قسط الإهلاك,مجمع الإهلاك,القيمة الدفترية\r\n'+SC.rows.map(function(r){return[r.y,r.d.toFixed(2),r.a.toFixed(2),r.n.toFixed(2)].join(',')}).join('\r\n');dl(new Blob([s],{type:'text/csv'}),'depreciation.csv')};render();
 
-</script></body></html>
+</script><script src="/assets/tool-entries.js?v=1"></script></body></html>
