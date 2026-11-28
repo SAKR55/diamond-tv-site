@@ -28,7 +28,12 @@ EXTRA = [
   ('/tools/end-of-service-calculator-saudi/', '💼', 'مكافأة نهاية الخدمة', 'وفق نظام العمل السعودي.'),
   ('/tools/qr-code-generator/', '▦', 'مولّد QR', 'رابط أو واي فاي أو واتساب.'),
   ('/tools/random-picker-draw/', '🎲', 'قرعة واختيار عشوائي', 'فائز أو فرق أو نرد.'),
-  ('/tools/pomodoro-timer/', '⏱', 'مؤقت بومودورو', 'جلسات تركيز وراحة.')]),
+  ('/tools/pomodoro-timer/', '⏱', 'مؤقت بومودورو', 'جلسات تركيز وراحة.'),
+  ('/tools/profit-margin-calculator/', '📈', 'حاسبة هامش الربح', 'هامش وMarkup وسعر البيع للتجار.'),
+  ('/tools/gpa-calculator/', '🎓', 'حاسبة المعدل GPA', 'فصلي وتراكمي من 5 أو 4.'),
+  ('/tools/developer-text-tools/', '🧑‍💻', 'أدوات المطورين', 'JSON وBase64 وURL وSlug.'),
+  ('/tools/color-contrast-checker/', '🎨', 'الألوان وفحص التباين', 'HEX وRGB وHSL وWCAG.'),
+  ('/tools/time-zone-converter/', '🌍', 'محوّل المناطق الزمنية', 'اجتماعات دولية بالتوقيت الصيفي.')]),
  ('ai', '🤖', 'الذكاء الاصطناعي والبرومت', 'أدوات تجهيز الطلبات واستخدام Claude وChatGPT باحتراف.', [
   ('/tools/smart-project-planner/', '🧠', 'مخطط المشروع الذكي', 'اكتب اسم مشروعك فتحصل على خطة 12 أسبوعًا وSWOT وميزانية وبرومتات جاهزة.'),
   ('/claude/prompt-builder/', '🧩', 'باني برومت Claude', 'متطلبات وبرومت وخطة واختبارات في أداة واحدة.'),

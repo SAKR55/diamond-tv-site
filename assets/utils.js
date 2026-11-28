@@ -219,5 +219,55 @@
     $('#st').addEventListener('click', function () { if (run) { run = 0; clearInterval(iv); this.textContent = '▶ ' + t('ابدأ', 'Start'); return } run = 1; this.textContent = '⏸ ' + t('إيقاف', 'Pause'); var end = Date.now() + left * 1000; iv = setInterval(function () { left = Math.max(0, Math.round((end - Date.now()) / 1000)); show(); if (left <= 0) { beep(); if (ph === 'f') { cnt++; setP(cnt % 4 === 0 ? 'l' : 'b') } else setP('f'); end = Date.now() + left * 1000 } }, 250) });
     $('#rs').addEventListener('click', function () { run = 0; clearInterval(iv); $('#st').textContent = '▶ ' + t('ابدأ', 'Start'); cnt = 0; setP('f') }); ['fm', 'bm', 'lm'].forEach(function (i) { $('#' + i).addEventListener('change', function () { if (!run) setP(ph) }) }); setP('f')
   };
+  /* NEW: margin & markup */
+  T.margin = function () {
+    mount(sel('m', t('ماذا تريد؟', 'What do you need?'), [['1', t('لدي التكلفة وسعر البيع', 'I have cost and price')], ['2', t('لدي التكلفة وهامش الربح % أريد السعر', 'Cost + margin % → price')], ['3', t('لدي التكلفة ونسبة الإضافة (Markup) %', 'Cost + markup % → price')]], '1') + '<div class="u-2">' + inp('c', t('التكلفة', 'Cost'), '', 'number', '') + inp('p', t('سعر البيع', 'Selling price'), '', 'number', '') + '</div>' + inp('k', t('النسبة %', 'Percent %'), '', 'number', '') + '<div class="u-2">' + inp('q', t('الكمية', 'Quantity'), '', 'number', '1') + inp('v', t('ضريبة %', 'Tax %'), '', 'number', '0') + '</div>');
+    on(['m', 'c', 'p', 'k', 'q', 'v'], function () { var m = $('#m').value, c = num($('#c').value), p = num($('#p').value), k = num($('#k').value), q = num($('#q').value) || 1, v = num($('#v').value) || 0; if (isNaN(c)) return out('');
+      if (m === '2') { if (isNaN(k) || k >= 100) return out(''); p = c / (1 - k / 100) } if (m === '3') { if (isNaN(k)) return out(''); p = c * (1 + k / 100) } if (isNaN(p)) return out('');
+      var pr = p - c, mg = p ? pr / p * 100 : 0, mk = c ? pr / c * 100 : 0, gross = p * (1 + v / 100);
+      out('<div class="u-big">' + fmt(p) + '</div>' + row(t('الربح للوحدة', 'Profit per unit'), fmt(pr)) + row(t('هامش الربح (Margin)', 'Profit margin'), fmt(mg) + '%') + row(t('نسبة الإضافة (Markup)', 'Markup'), fmt(mk) + '%') + row(t('إجمالي الربح للكمية', 'Total profit'), fmt(pr * q)) + row(t('السعر بعد الضريبة', 'Price incl. tax'), fmt(gross)) + row(t('نقطة التعادل بالوحدات لتغطية 1000', 'Units to earn 1000'), pr > 0 ? fmt(Math.ceil(1000 / pr), 0) : '—')) })
+  };
+  /* NEW: GPA */
+  T.gpa = function () {
+    var rows = ''; for (var i = 0; i < 6; i++) rows += '<div class="u-2" style="grid-template-columns:2fr 1fr 1fr">' + inp('n' + i, '', t('المادة ' + (i + 1), 'Course ' + (i + 1)), 'text', '') + sel('g' + i, '', [['', '—'], ['5', 'A+'], ['4.75', 'A'], ['4.5', 'B+'], ['4', 'B'], ['3.5', 'C+'], ['3', 'C'], ['2.5', 'D+'], ['2', 'D'], ['1', 'F']], '') + inp('h' + i, '', t('ساعات', 'Hours'), 'number', '3') + '</div>'; 
+    mount(sel('sc', t('نظام الدرجات', 'Scale'), [['5', t('من 5 (سعودي)', 'Out of 5')], ['4', t('من 4 (أمريكي)', 'Out of 4')]], '5') + rows + '<h3>' + t('المعدل السابق (اختياري)', 'Previous GPA (optional)') + '</h3><div class="u-2">' + inp('pg', t('المعدل التراكمي', 'Cumulative GPA'), '', 'number', '') + inp('ph', t('الساعات المنجزة', 'Completed hours'), '', 'number', '') + '</div>');
+    var ids = ['sc', 'pg', 'ph']; for (i = 0; i < 6; i++) ids.push('g' + i, 'h' + i);
+    on(ids, function () { var s = +$('#sc').value, tp = 0, th = 0; for (var i = 0; i < 6; i++) { var g = parseFloat($('#g' + i).value), h = num($('#h' + i).value); if (isNaN(g) || isNaN(h)) continue; if (s === 4) g = Math.min(4, g * 4 / 5); tp += g * h; th += h } if (!th) return out('');
+      var sem = tp / th, pg = num($('#pg').value), ph = num($('#ph').value), cum = (!isNaN(pg) && !isNaN(ph) && ph > 0) ? (pg * ph + tp) / (ph + th) : null;
+      out('<div class="u-big">' + fmt(sem, 3) + ' / ' + s + '</div><p class="u-n">' + t('المعدل الفصلي', 'Semester GPA') + '</p>' + row(t('الساعات المسجلة', 'Hours'), fmt(th, 0)) + (cum != null ? row(t('المعدل التراكمي الجديد', 'New cumulative GPA'), fmt(cum, 3)) : '') + row(t('التقدير', 'Class'), (function (x) { x = x / s * 5; return x >= 4.5 ? t('ممتاز', 'Excellent') : x >= 3.75 ? t('جيد جدًا', 'Very good') : x >= 2.75 ? t('جيد', 'Good') : x >= 2 ? t('مقبول', 'Pass') : t('راسب', 'Fail') })(sem))) })
+  };
+  /* NEW: developer text tools */
+  T.dev = function () {
+    mount(sel('m', t('العملية', 'Operation'), [['jf', 'JSON ' + t('تنسيق', 'format')], ['jm', 'JSON ' + t('ضغط', 'minify')], ['be', 'Base64 ' + t('ترميز', 'encode')], ['bd', 'Base64 ' + t('فك', 'decode')], ['ue', 'URL ' + t('ترميز', 'encode')], ['ud', 'URL ' + t('فك', 'decode')], ['sl', t('رابط صديق (Slug)', 'URL slug')], ['hx', t('نص إلى Hex', 'Text to hex')]], 'jf') + '<label class="u-l">' + t('النص', 'Input') + '<textarea id="i" class="u-i u-ta" dir="ltr" spellcheck="false"></textarea></label>');
+    on(['m', 'i'], function () { var m = $('#m').value, s = $('#i').value, r = '', er = ''; if (!s) return out('');
+      try { var u8 = function (x) { return new TextEncoder().encode(x) };
+        if (m === 'jf') r = JSON.stringify(JSON.parse(s), null, 2); if (m === 'jm') r = JSON.stringify(JSON.parse(s));
+        if (m === 'be') { var b = ''; u8(s).forEach(function (c) { b += String.fromCharCode(c) }); r = btoa(b) } if (m === 'bd') { var d = atob(s.replace(/\s/g, '')), a = new Uint8Array(d.length); for (var i = 0; i < d.length; i++) a[i] = d.charCodeAt(i); r = new TextDecoder().decode(a) }
+        if (m === 'ue') r = encodeURIComponent(s); if (m === 'ud') r = decodeURIComponent(s);
+        if (m === 'sl') r = s.trim().toLowerCase().replace(/[ً-ٟـ]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+        if (m === 'hx') r = Array.prototype.map.call(u8(s), function (c) { return ('0' + c.toString(16)).slice(-2) }).join(' ') } catch (e) { er = e.message }
+      out(er ? '<p class="u-n" style="color:#b91c1c">⚠ ' + t('مدخل غير صالح: ', 'Invalid input: ') + er.replace(/</g, '&lt;') + '</p>' : '<pre dir="ltr" style="white-space:pre-wrap;word-break:break-all;background:#f6f3ff;padding:12px;border-radius:12px;max-height:340px;overflow:auto">' + r.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>' + copyBtn(r)) })
+  };
+  /* NEW: color tools */
+  T.color = function () {
+    mount('<label class="u-l">' + t('اللون', 'Color') + '<input id="c" type="color" value="#7c3aed" style="width:100%;height:56px;border:0;border-radius:12px"></label>' + inp('h', 'HEX', '#7c3aed', 'text', '#7c3aed') + '<div class="u-2"><label class="u-l">' + t('لون النص', 'Text') + '<input id="fg" type="color" value="#ffffff" style="width:100%;height:42px;border:0"></label></div>');
+    function rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16); return isNaN(n) || h.length !== 6 ? null : [n >> 16 & 255, n >> 8 & 255, n & 255] }
+    function lum(c) { var a = c.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2] }
+    $('#c').addEventListener('input', function () { $('#h').value = this.value; go() });
+    on(['h', 'fg'], go);
+    function go() { var h = $('#h').value.trim(); if (h[0] !== '#') h = '#' + h; var c = rgb(h); if (!c) return out(''); var f = rgb($('#fg').value), l1 = lum(c), l2 = lum(f), cr = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+      var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), H = 0, S = 0, L = (mx + mn) / 2, d = mx - mn; if (d) { S = d / (1 - Math.abs(2 * L - 1)); H = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; H *= 60 }
+      var hs = 'hsl(' + Math.round(H) + ', ' + Math.round(S * 100) + '%, ' + Math.round(L * 100) + '%)', rs = 'rgb(' + c.join(', ') + ')';
+      out('<div style="background:' + h + ';color:' + $('#fg').value + ';padding:22px;border-radius:14px;text-align:center;font-weight:800;font-size:20px">' + t('نص تجريبي Aa', 'Sample text Aa') + '</div>' + row('HEX', h.toUpperCase()) + row('RGB', rs) + row('HSL', hs) + row(t('نسبة التباين', 'Contrast ratio'), fmt(cr, 2) + ':1') + row('WCAG AA', cr >= 4.5 ? '✅ ' + t('ناجح', 'Pass') : '❌ ' + t('ضعيف', 'Fail')) + row('WCAG AAA', cr >= 7 ? '✅' : '❌') + copyBtn(h.toUpperCase() + ' ' + rs + ' ' + hs)) }
+  };
+  /* NEW: time zones */
+  T.tz = function () {
+    var Z = [['Asia/Riyadh', 'الرياض', 'Riyadh'], ['Asia/Dubai', 'دبي', 'Dubai'], ['Africa/Cairo', 'القاهرة', 'Cairo'], ['Europe/Istanbul', 'إسطنبول', 'Istanbul'], ['Europe/London', 'لندن', 'London'], ['Europe/Paris', 'باريس', 'Paris'], ['America/New_York', 'نيويورك', 'New York'], ['America/Los_Angeles', 'لوس أنجلوس', 'Los Angeles'], ['Asia/Kolkata', 'الهند', 'India'], ['Asia/Shanghai', 'الصين', 'China'], ['Asia/Tokyo', 'طوكيو', 'Tokyo'], ['Australia/Sydney', 'سيدني', 'Sydney']];
+    var now = new Date(), hh = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    mount('<div class="u-2">' + inp('d', t('التاريخ', 'Date'), '', 'date', today()) + inp('tm', t('الوقت في مدينتك', 'Time in your zone'), '', 'time', hh) + '</div>' + sel('z', t('منطقتي', 'My zone'), Z.map(function (z) { return [z[0], t(z[1], z[2])] }), 'Asia/Riyadh'));
+    function toUtc(d, tm, zone) { var p = d.split('-'), q = tm.split(':'), guess = Date.UTC(+p[0], +p[1] - 1, +p[2], +q[0], +q[1]); for (var i = 0; i < 2; i++) { var f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(guess)), o = {}; f.forEach(function (x) { o[x.type] = +x.value }); var shown = Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute), want = Date.UTC(+p[0], +p[1] - 1, +p[2], +q[0], +q[1]); guess += want - shown } return guess }
+    on(['d', 'tm', 'z'], function () { var d = $('#d').value, tm = $('#tm').value; if (!d || !tm) return out(''); var u = toUtc(d, tm, $('#z').value), html = '';
+      Z.forEach(function (z) { var s = new Intl.DateTimeFormat(AR ? 'ar-EG-u-nu-latn' : 'en-US', { timeZone: z[0], weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(u)); html += row(t(z[1], z[2]), s) }); out(html) })
+  };
   if (T[tool]) T[tool]();
 })();

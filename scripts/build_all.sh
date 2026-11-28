@@ -6,4 +6,5 @@ for b in home studio business library accounting claude_academy cv ecommerce ext
 done
 python3 scripts/update_sitemap.py
 python3 scripts/seo_boost.py >/dev/null
+python3 scripts/seo_apps.py
 python3 scripts/seo_pass.py

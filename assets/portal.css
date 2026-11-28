@@ -314,3 +314,11 @@ a.card:hover,.sec-card:hover,.pers-c:hover{transform:translateY(-4px);box-shadow
 .tcat .chips a:hover{background:#ece4ff}
 .tcat .all{margin-top:auto;font-weight:800;font-size:.86rem;color:var(--c);text-decoration:none;padding-top:4px}
 .tcat .chips a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* قائمة علوية: سطر واحد دائمًا */
+.pnav .wrap{flex-wrap:nowrap}.pnav .links{flex-wrap:nowrap;white-space:nowrap}.pnav .logo{flex-shrink:0}
+.pnav .links>a,.pnav .ddb{padding:9px 11px}
+@media(max-width:1360px){.pnav .links>a,.pnav .ddb{font-size:13.5px;padding:8px 8px}.pnav .links{gap:1px}.pnav .links svg{width:15px;height:15px}}
+@media(max-width:1240px){.pnav .links>a svg,.pnav .ddb svg{display:none}}
+@media(max-width:1120px){.pnav .burger{display:block}.pnav .links{display:none;position:absolute;top:100%;inset-inline:0;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:10px 14px;max-height:78vh;overflow:auto;margin:0;gap:2px}.pnav .links.open{display:flex}
+.pnav .links>a:not(.keep){display:block!important}.pnav .ddm{position:static;display:none;box-shadow:none;border:0;padding:0 14px 6px;min-width:0}.pnav .dd:hover>.ddm{display:none}.pnav .dd.open>.ddm{display:block}.pnav .ddb{width:100%;text-align:start}}
