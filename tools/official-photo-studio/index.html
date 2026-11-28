@@ -262,7 +262,7 @@ function keepMain(al){var w=S.w,h=S.h,n=w*h,lab=new Int32Array(n),sizes=[0],Q=ne
  var mx=0,main=0;for(i=1;i<=cur;i++)if(sizes[i]>mx){mx=sizes[i];main=i}if(S.face){var fi=Math.round((S.face.top+S.face.chin)/2)*w+Math.round(S.face.cx);if(lab[fi])main=lab[fi]}var ms=sizes[main]||mx;for(i=0;i<n;i++)if(lab[i]&&lab[i]!==main&&sizes[lab[i]]<.25*ms)al[i]=0;
  for(i=0;i<n;i++){al[i]=cl((al[i]-.12)/.66,0,1)}
  /* إزالة بقايا الخلفية الجانبية حول الرأس (ستارة/ظل) */
- var clrSide=function(){if(S.face&&S.face.chin>S.face.top){var G=S.face,gh=G.chin-G.top,gx0=G.cx-.47*gh,gx1=G.cx+.47*gh,gy0=G.top-.4*gh,gy1=G.chin-.05*gh,yy,xx;for(yy=0;yy<h;yy++)for(xx=0;xx<w;xx++){if(yy>gy1)continue;if(xx<gx0||xx>gx1||yy<gy0)al[yy*w+xx]=0}}};clrSide();
+ var clrSide=function(){if(S.face&&S.face.chin>S.face.top){var G=S.face,gh=G.chin-G.top,gx0=G.cx-.58*gh,gx1=G.cx+.58*gh,gy0=G.top-.4*gh,gy1=G.chin-.05*gh,yy,xx;for(yy=0;yy<h;yy++)for(xx=0;xx<w;xx++){if(yy>gy1)continue;if(yy<gy0){al[yy*w+xx]=0;continue}var fd=Math.max(gx0+.1*gh-xx,xx-(gx1-.1*gh),0)/(.1*gh);if(fd>=1)al[yy*w+xx]=0;else if(fd>0)al[yy*w+xx]*=1-fd}}};clrSide();
  /* ملء الثقوب الداخلية + حماية الوجه من القضم */
  var out=new Uint8Array(n),sq=[],qi=0,x,y;function push(j){if(!out[j]&&al[j]<.5){out[j]=1;sq.push(j)}}
  for(x=0;x<w;x++){push(x);push((h-1)*w+x)}for(y=0;y<h;y++){push(y*w);push(y*w+w-1)}
@@ -285,12 +285,12 @@ function deconAlpha(al){var w=S.w,h=S.h,n=w*h,d=S.orig.data,i,c,fge=new Float32A
   FC[4*i]=oR;FC[4*i+1]=oG;FC[4*i+2]=oB;FC[4*i+3]=255}
  return{A:A,FC:FC}}
 function finishAlpha(al,eng){var n=al.length,i,c=0;for(i=0;i<n;i++)if(al[i]>.5)c++;var r=c/n;if(r<.03||r>.97){busy();toast('لم يُكتشف شخص واضح في الصورة');return false}
- var m=deconAlpha(al);S.A0=m.A;S.A=new Float32Array(m.A);S.FC=m.FC;S.masked=true;S.Bm=null;S.undo=[];buildColor();refine();autofit(true);busy();$('#bgInfo').textContent='المحرّك المستخدم: '+eng+' [نسخة 7]';toast('تمت إزالة الخلفية — '+eng);return true}
+ var m=deconAlpha(al);S.A0=m.A;S.A=new Float32Array(m.A);S.FC=m.FC;S.masked=true;S.Bm=null;S.undo=[];buildColor();refine();autofit(true);busy();$('#bgInfo').textContent='المحرّك المستخدم: '+eng+' [نسخة 8]';toast('تمت إزالة الخلفية — '+eng);return true}
 function hybridBg(){var rg=null,fr=0;try{rg=autoBg();var c=0,i;for(i=0;i<rg.length;i++)if(rg[i])c++;fr=c/rg.length}catch(e){rg=null}var seed=(rg&&fr>.2&&fr<.85)?rg:null;return emBg(seed)}
 function runBg(){if(!S.has)return;var mode=$('#bgm').value;if(mode==='keep'){S.A0=new Float32Array(S.w*S.h).fill(1);S.A=new Float32Array(S.A0);S.FC=new Uint8ClampedArray(S.orig.data);S.masked=false;S.undo=[];buildColor();refine();view();check();return}
  busy(mode==='ai'?'جارٍ تجهيز نموذج الذكاء الاصطناعي…':'جارٍ قراءة الوجه وإزالة الخلفية…');
  var viaBm=function(Bm,eng){var n=Bm.length,fgc=0,i;for(i=0;i<n;i++)if(!Bm[i])fgc++;var r=fgc/n;if(r<.04||r>.985){busy();toast(r<.04?'تعذّر فصل الشخص — الخلفية قريبة من لون البشرة. استخدم وضع AI.':'لم تُكتشف خلفية موحدة. استخدم وضع AI أو فرشاة المسح.');return}
-  return wait().then(function(){S.Bm=Bm;var m=matte(Bm,+$('#rb').value);S.A0=m.A;S.A=new Float32Array(m.A);S.FC=m.FC;S.masked=true;S.undo=[];buildColor();refine();autofit(true);busy();$('#bgInfo').textContent='المحرّك المستخدم: '+eng+' [نسخة 7]';toast('تمت إزالة الخلفية — '+eng)})};
+  return wait().then(function(){S.Bm=Bm;var m=matte(Bm,+$('#rb').value);S.A0=m.A;S.A=new Float32Array(m.A);S.FC=m.FC;S.masked=true;S.undo=[];buildColor();refine();autofit(true);busy();$('#bgInfo').textContent='المحرّك المستخدم: '+eng+' [نسخة 8]';toast('تمت إزالة الخلفية — '+eng)})};
  wait().then(function(){S.face=null;try{S.face=readFace()}catch(e){}
   if(mode!=='ai')return viaBm(hybridBg(),'ذكي تلقائي (ألوان + حواف موجَّهة)');
   var faceP=Promise.race([aiFace(),new Promise(function(r){setTimeout(function(){r(null)},9000)})]).then(function(f){if(f&&f.chin>f.top)S.face=f}).catch(function(e){console.warn('aiFace',e)});
