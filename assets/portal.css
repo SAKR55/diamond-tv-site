@@ -295,8 +295,8 @@ a.card:hover,.sec-card:hover,.pers-c:hover{transform:translateY(-4px);box-shadow
 .mqs{padding:6px 0 4px;background:linear-gradient(180deg,#fff,#faf8ff);border-block:1px solid #eee9fb;overflow:hidden}
 .mqh{text-align:center;font-weight:800;color:#5b21b6;font-size:.92rem;padding:12px 0 2px}
 .mq{overflow:hidden;direction:ltr;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.mq .tr{display:flex;gap:10px;width:max-content;animation:mqm 70s linear infinite;will-change:transform}
-.mq.r .tr{animation-direction:reverse;animation-duration:85s}
+.mq .tr{display:flex;gap:10px;width:max-content;animation:mqm 170s linear infinite;will-change:transform}
+.mq.r .tr{animation-direction:reverse;animation-duration:210s}
 .mq:hover .tr{animation-play-state:paused}
 .mq a{display:flex;align-items:center;gap:8px;direction:rtl;white-space:nowrap;background:#fff;border:1px solid #e8e2fb;border-radius:999px;padding:8px 18px;font-weight:700;font-size:.9rem;color:#2a2150;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
 .mq a:hover{border-color:#b79cf5;box-shadow:0 8px 20px rgba(124,58,237,.16);transform:translateY(-2px)}
