@@ -261,6 +261,8 @@ function modnetAlpha(){if(window.__FAKE_MODNET)return Promise.resolve(window.__F
 function keepMain(al){var w=S.w,h=S.h,n=w*h,lab=new Int32Array(n),sizes=[0],Q=new Int32Array(n),nb=[1,-1,w,-w],cur=0,i,k;for(i=0;i<n;i++){if(al[i]<.5||lab[i])continue;cur++;var qh=0,qt=0;Q[qt++]=i;lab[i]=cur;while(qh<qt){var p=Q[qh++],px=p%w;for(k=0;k<4;k++){if(k===0&&px===w-1)continue;if(k===1&&px===0)continue;var q=p+nb[k];if(q<0||q>=n||al[q]<.5||lab[q])continue;lab[q]=cur;Q[qt++]=q}}sizes[cur]=qt}
  var mx=0,main=0;for(i=1;i<=cur;i++)if(sizes[i]>mx){mx=sizes[i];main=i}if(S.face){var fi=Math.round((S.face.top+S.face.chin)/2)*w+Math.round(S.face.cx);if(lab[fi])main=lab[fi]}var ms=sizes[main]||mx;for(i=0;i<n;i++)if(lab[i]&&lab[i]!==main&&sizes[lab[i]]<.25*ms)al[i]=0;
  for(i=0;i<n;i++){al[i]=cl((al[i]-.12)/.66,0,1)}
+ /* إزالة بقايا الخلفية الجانبية حول الرأس (ستارة/ظل) */
+ if(S.face&&S.face.chin>S.face.top){var G=S.face,gh=G.chin-G.top,gx0=G.cx-.6*gh,gx1=G.cx+.6*gh,gy0=G.top-.5*gh,gy1=G.chin-.05*gh,yy,xx;for(yy=0;yy<h;yy++)for(xx=0;xx<w;xx++){if(yy>gy1)continue;if(xx<gx0||xx>gx1||yy<gy0)al[yy*w+xx]=0}}
  /* ملء الثقوب الداخلية + حماية الوجه من القضم */
  var out=new Uint8Array(n),sq=[],qi=0,x,y;function push(j){if(!out[j]&&al[j]<.5){out[j]=1;sq.push(j)}}
  for(x=0;x<w;x++){push(x);push((h-1)*w+x)}for(y=0;y<h;y++){push(y*w);push(y*w+w-1)}
