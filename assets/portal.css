@@ -256,3 +256,37 @@ details.fq{border:1px solid #e5eaf5;border-radius:12px;padding:4px 14px;margin:8
 /* طباعة موحّدة (نفس قاعدة الأدوات) */
 @page{margin:0}
 @media print{html,body{background:#fff!important}body{padding:10mm!important;box-sizing:border-box}.toast{display:none!important}body::after{content:url(/assets/print-brand.svg);display:block;text-align:center;margin:14px auto 0}}
+
+/* ===== تحسين الرئيسية (2026-11) ===== */
+.hsearch{display:flex;max-width:640px;margin:22px auto 0;background:#fff;border:1.5px solid #ddd3fb;border-radius:999px;box-shadow:0 10px 34px rgba(124,58,237,.16);overflow:hidden;transition:box-shadow .2s,border-color .2s}
+.hsearch:focus-within{border-color:#7c3aed;box-shadow:0 12px 40px rgba(124,58,237,.28)}
+.hsearch input{flex:1;border:0;outline:0;background:transparent;padding:15px 22px;font:inherit;font-size:1rem;color:#14103a;min-width:0}
+.hsearch button{border:0;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font:inherit;font-weight:800;padding:0 26px;cursor:pointer;transition:filter .2s}
+.hsearch button:hover{filter:brightness(1.1)}
+.trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;padding:0;margin:14px 0 0;color:#5d5780;font-size:.9rem;font-weight:700}
+.whyus{padding-block:6px 0}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:-4px}
+.why .w{background:#fff;border:1px solid #e8e2fb;border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px;transition:transform .2s,box-shadow .2s}
+.why .w:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(124,58,237,.14)}
+.why .w i{font-style:normal;font-size:1.7rem;width:46px;height:46px;border-radius:14px;background:#f4f0ff;display:grid;place-items:center;margin-bottom:6px}
+.why .w b{font-size:1.02rem;color:#14103a}.why .w span{color:#5d5780;font-size:.88rem;line-height:1.7}
+.card{transition:transform .2s,box-shadow .2s,border-color .2s}
+a.card:hover,.sec-card:hover,.pers-c:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(76,29,149,.14);border-color:#d9ccff}
+.nw{transition:transform .2s,box-shadow .2s}.nw:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(76,29,149,.12)}
+.s{padding-block:clamp(34px,6vw,64px)}
+.eyebrow{letter-spacing:.2px}
+.phero .btn-g{box-shadow:0 10px 26px rgba(124,58,237,.35)}
+@media(max-width:640px){.hsearch input{padding:13px 16px}.hsearch button{padding:0 16px}.trust{font-size:.8rem;gap:6px 12px}}
+
+/* لمسة احترافية للهيرو والأرقام */
+.phero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#d9cdfa 1.1px,transparent 1.2px);background-size:26px 26px;opacity:.45;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%);pointer-events:none}
+.phero>.wrap{position:relative}
+.phero h1{font-weight:900;letter-spacing:-.3px}
+.phero .lead{font-size:1.06rem;max-width:660px}
+.phero .stats{background:#fff;border:1px solid #e8e2fb;border-radius:20px;gap:0;overflow:hidden;box-shadow:0 12px 34px rgba(76,29,149,.08);margin-top:28px}
+.phero .stat{border:0;border-radius:0;box-shadow:none;background:transparent;padding:16px 10px}
+.phero .stat+.stat{border-inline-start:1px solid #eeeaf9}
+.phero .stat b{font-size:1.7rem;background:linear-gradient(135deg,#6d28d9,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent}
+.path a{transition:transform .15s,border-color .15s,box-shadow .15s}.path a:hover{transform:translateY(-2px);border-color:#b79cf5;box-shadow:0 8px 20px rgba(124,58,237,.15)}
+.h2{font-weight:900;letter-spacing:-.2px}
+.sec-card,.pers-c{background:linear-gradient(180deg,#fff,#fcfbff)}
