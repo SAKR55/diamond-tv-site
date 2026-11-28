@@ -27,7 +27,8 @@ def _tools_cats():
 CATS = _tools_cats()
 def _mq(items, rev=False):
     a = ''.join(f'<a href="{u}"><span>{e}</span>{n}</a>' for u, e, n in items)
-    return f'<div class="mq{" r" if rev else ""}" aria-label="أدوات مختارة"><div class="tr">{a}{a}</div></div>'
+    dur = len(items) * 9  # ~21px/s تقريبًا: السرعة ثابتة مهما كان عدد الأدوات
+    return f'<div class="mq{" r" if rev else ""}" aria-label="أدوات مختارة"><div class="tr" style="animation-duration:{dur}s">{a}{a}</div></div>'
 _seen=set(); _all=[]
 for _c in CATS:
     for _t in _c[4][:9]:
