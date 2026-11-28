@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d"><title>حاسبة ROAS وربحية الإعلانات: ROAS التعادل وأقصى CPA</title>
+<meta name="description" content="احسب ROAS التعادل وأقصى CPA وربح حملاتك الإعلانية على سناب وتيك توك وميتا وجوجل مع جدول حساسية لتكلفة النقرة ومعدل التحويل — مجانًا."><meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://diamond-tv.shop/tools/ads-roas-profit-calculator/"><meta property="og:title" content="حاسبة ROAS وربحية الإعلانات: ROAS التعادل وأقصى CPA"><meta property="og:description" content="احسب ROAS التعادل وأقصى CPA وربح حملاتك الإعلانية على سناب وتيك توك وميتا وجوجل مع جدول حساسية لتكلفة النقرة ومعدل التحويل — مجانًا."><meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="DIAMOND HUB"><meta property="og:url" content="https://diamond-tv.shop/tools/ads-roas-profit-calculator/"><meta property="og:image" content="https://diamond-tv.shop/og.png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "حاسبة ربحية الإعلانات (ROAS / CPA)", "url": "https://diamond-tv.shop/tools/ads-roas-profit-calculator/", "description": "احسب ROAS التعادل وأقصى CPA وربح حملاتك الإعلانية على سناب وتيك توك وميتا وجوجل مع جدول حساسية لتكلفة النقرة ومعدل التحويل — مجانًا.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "SAR"}, "inLanguage": "ar"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://diamond-tv.shop/"}, {"@type": "ListItem", "position": 2, "name": "الأدوات", "item": "https://diamond-tv.shop/tools/"}, {"@type": "ListItem", "position": 3, "name": "حاسبة ربحية الإعلانات (ROAS / CPA)", "item": "https://diamond-tv.shop/tools/ads-roas-profit-calculator/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ما هو ROAS التعادل؟", "acceptedAnswer": {"@type": "Answer", "text": "هو أقل عائد إعلاني تحتاجه كي لا تخسر: سعر الطلب قبل الضريبة مقسومًا على هامش الطلب قبل الإعلان. إن كان هامشك 30% من السعر فـ ROAS التعادل ≈ 3.3x. أي ROAS أعلى منه يعني ربحًا."}}, {"@type": "Question", "name": "ما الفرق بين ROAS و CPA؟", "acceptedAnswer": {"@type": "Answer", "text": "ROAS هو الإيراد لكل ريال إعلان، وCPA هو تكلفة الحصول على طلب واحد. القاعدة: يجب أن يكون CPA أقل من هامش الطلب قبل الإعلان."}}, {"@type": "Question", "name": "كيف أخفّض CPA؟", "acceptedAnswer": {"@type": "Answer", "text": "حسّن معدل التحويل (صور وتقييمات وعرض واضح وسرعة الصفحة) وارفع نسبة النقر على الإعلان لتقليل CPC، وجرّب جمهورًا أضيق وإبداعات جديدة."}}, {"@type": "Question", "name": "هل النتائج مضمونة؟", "acceptedAnswer": {"@type": "Answer", "text": "لا، هذه نمذجة حسابية بأرقامك. النتائج الفعلية تتغير بحسب المنافسة والموسم والجمهور، لذا اختبر بميزانية صغيرة وراقب الأرقام يوميًا."}}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>:root{--bg:#eef0f4;--card:#fff;--ink:#14213d;--mut:#667085;--line:#d8dce5;--acc:#e8590c;--acc-ink:#fff;--soft:#e6e9f0;--field:#f7f8fb;--ok:#1b8a4b;--bad:#c0392b;--warn:#b7791f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1220;--card:#161d30;--ink:#eef1f8;--mut:#9aa5bd;--line:#2a3350;--acc:#ff8a4c;--acc-ink:#1b0b00;--soft:#1f2842;--field:#111829;--ok:#52d58a;--bad:#ff8579;--warn:#f2c14e;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;line-height:1.7}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 80px}h1{font-size:1.7rem;margin:4px 0;line-height:1.25}h1 small{display:block;font:400 .88rem 'Cairo',sans-serif;color:var(--mut);margin-top:4px}
+h2{font-size:1.05rem;margin:0 0 8px}.back{font-size:.85rem;color:var(--mut);text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--mut);min-width:0}input,select,button,textarea{font:inherit;color:var(--ink)}
+input[type=text],input[type=number],input[type=tel],input[type=email],input[type=url],select,textarea{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:3px}input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px 11px;margin-top:8px}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:11px;padding:9px 14px;cursor:pointer;font-weight:700}.btn.alt{background:var(--soft);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hint{font-size:.8rem;color:var(--mut);margin:6px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px}.kpi b{display:block;font-size:1.25rem}.kpi span{font-size:.78rem;color:var(--mut)}
+.kpi.good b{color:var(--ok)}.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:center}th{color:var(--mut);font-weight:600}
+.note{border-radius:12px;padding:9px 12px;margin-top:8px;font-size:.88rem}.note.o{background:rgba(27,138,75,.12)}.note.w{background:rgba(183,121,31,.14)}.note.b{background:rgba(192,57,43,.14)}
+.dh-top{display:flex;gap:14px;padding:10px 16px;background:#14213d;font-size:.9rem}.dh-top a{color:#fff;text-decoration:none}.dh-top .lg{font-weight:900}
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:12px;font-size:.9rem;opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1}
+</style></head><body>
+<div class="dh-top"><a class="lg" href="/">💎 DIAMOND HUB</a><a href="/tools/">الأدوات</a><a href="/business/">الأعمال</a><a href="/articles/">المقالات</a></div>
+<div class="wrap"><a class="back" href="/tools/">← كل الأدوات</a>
+<h1>حاسبة ربحية الإعلانات (ROAS / CPA)<small>ROAS التعادل وأقصى تكلفة اكتساب مسموحة وصافي الربح الشهري وجدول حساسية</small></h1>
+<div class="two"><div>
+<div class="card"><h2>🛍️ اقتصاديات الطلب الواحد</h2><div class="row">
+<label>سعر البيع (شامل الضريبة)<input type="number" id="p" value="150" step="any" min="0"></label>
+<label>ضريبة القيمة المضافة %<input type="number" id="vat" value="15" step="any" min="0"></label>
+<label>تكلفة المنتج الواصلة<input type="number" id="c" value="45" step="any" min="0"></label>
+<label>شحن وتغليف/طلب<input type="number" id="sh" value="14" step="any" min="0"></label>
+<label>عمولة المنصة + الدفع %<input type="number" id="f" value="7" step="any" min="0"></label>
+<label>نسبة المرتجعات %<input type="number" id="r" value="5" step="any" min="0"></label>
+<label>خسارة المرتجع (من سعر الطلب) %<input type="number" id="rl" value="40" step="any" min="0"></label>
+</div></div>
+<div class="card"><h2>📣 الإعلان</h2><div class="row">
+<label>تكلفة النقرة CPC<input type="number" id="cpc" value="1.2" step="any" min="0"></label>
+<label>معدل التحويل (زيارة ← طلب) %<input type="number" id="cr" value="2" step="any" min="0"></label>
+<label>الميزانية اليومية<input type="number" id="bd" value="200" step="any" min="0"></label>
+<label>عدد الأيام<input type="number" id="dy" value="30" min="1"></label>
+<label>تكاليف ثابتة شهريًا (اشتراكات/موظف)<input type="number" id="fx" value="0" step="any" min="0"></label>
+<label>الربح الشهري المستهدف<input type="number" id="tg" value="5000" step="any" min="0"></label>
+</div><p class="hint">لو لا تعرف معدل التحويل: متاجر الأزياء 1–2.5%، الإلكترونيات 0.8–1.8%، التجميل 2–4% (تقريبية)، وجرّب أرقامك الفعلية من لوحة الإعلانات.</p></div></div>
+<div><div class="card" id="res"></div><div class="card"><h2>🧪 جدول حساسية: الربح الشهري</h2><p class="hint">الصفوف: تكلفة النقرة — الأعمدة: معدل التحويل.</p><table id="sn"></table></div>
+<div class="card"><div class="acts"><button class="btn" id="cp" type="button">📋 نسخ الملخص</button><button class="btn alt" id="pp" type="button">🖨 طباعة</button></div></div></div></div>
+<section style="margin-top:18px"><h2>أسئلة شائعة</h2><details class="card"><summary><b>ما هو ROAS التعادل؟</b></summary><p>هو أقل عائد إعلاني تحتاجه كي لا تخسر: سعر الطلب قبل الضريبة مقسومًا على هامش الطلب قبل الإعلان. إن كان هامشك 30% من السعر فـ ROAS التعادل ≈ 3.3x. أي ROAS أعلى منه يعني ربحًا.</p></details><details class="card"><summary><b>ما الفرق بين ROAS و CPA؟</b></summary><p>ROAS هو الإيراد لكل ريال إعلان، وCPA هو تكلفة الحصول على طلب واحد. القاعدة: يجب أن يكون CPA أقل من هامش الطلب قبل الإعلان.</p></details><details class="card"><summary><b>كيف أخفّض CPA؟</b></summary><p>حسّن معدل التحويل (صور وتقييمات وعرض واضح وسرعة الصفحة) وارفع نسبة النقر على الإعلان لتقليل CPC، وجرّب جمهورًا أضيق وإبداعات جديدة.</p></details><details class="card"><summary><b>هل النتائج مضمونة؟</b></summary><p>لا، هذه نمذجة حسابية بأرقامك. النتائج الفعلية تتغير بحسب المنافسة والموسم والجمهور، لذا اختبر بميزانية صغيرة وراقب الأرقام يوميًا.</p></details></section>
+</div><div class="toast" id="toast"></div>
+<script>function $(s,r){return(r||document).querySelector(s)}function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2400)}
+function fmt(n,d){if(!isFinite(n))return '—';return Number(n).toLocaleString('en-US',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}</script>
+<script>function g(i){return parseFloat($('#'+i).value)||0}
+function econ(){var p=g('p'),net=p/(1+g('vat')/100),fees=net*g('f')/100,retL=g('r')/100*g('rl')/100*net,m=net-g('c')-g('sh')-fees-retL;return{net:net,m:m}}
+function run(cpc,cr){var e=econ(),cpa=cr>0?cpc/(cr/100):Infinity,spend=g('bd')*g('dy'),clicks=cpc>0?spend/cpc:0,orders=clicks*cr/100,rev=orders*e.net,profit=orders*e.m-spend-g('fx');return{cpa:cpa,spend:spend,clicks:clicks,orders:orders,rev:rev,profit:profit,roas:spend>0?rev/spend:0}}
+function calc(){var e=econ(),be=e.m>0?e.net/e.m:Infinity,r=run(g('cpc'),g('cr')),cls=r.profit>0?'good':'bad',ok=r.cpa<e.m;
+ var need=e.m>0&&g('tg')>0?Math.ceil((g('tg')+g('fx')+r.spend)/e.m):NaN,tgR=isFinite(r.cpa)&&e.m>0?(g('tg')+g('fx'))/(e.m-r.cpa)>0?Math.ceil((g('tg')+g('fx'))/(e.m-r.cpa)):NaN:NaN;
+ $('#res').innerHTML='<h2>🎯 النتيجة</h2><div class="kpis"><div class="kpi"><b>'+fmt(e.net)+'</b><span>سعر الطلب قبل الضريبة</span></div><div class="kpi '+(e.m>0?'good':'bad')+'"><b>'+fmt(e.m)+'</b><span>هامش الطلب قبل الإعلان</span></div><div class="kpi warn"><b>'+fmt(be)+'x</b><span>ROAS التعادل</span></div><div class="kpi warn"><b>'+fmt(e.m)+'</b><span>أقصى CPA مسموح</span></div><div class="kpi '+(ok?'good':'bad')+'"><b>'+fmt(r.cpa)+'</b><span>CPA الحالي</span></div><div class="kpi"><b>'+fmt(r.roas)+'x</b><span>ROAS المتوقع</span></div><div class="kpi"><b>'+fmt(r.orders,0)+'</b><span>طلبات متوقعة</span></div><div class="kpi"><b>'+fmt(r.spend,0)+'</b><span>إنفاق إعلاني</span></div><div class="kpi '+cls+'"><b>'+fmt(r.profit,0)+'</b><span>صافي الربح المتوقع</span></div></div>'+
+ (e.m<=0?'<div class="note b">الطلب نفسه يخسر قبل الإعلان — ارفع السعر أو خفّض التكلفة/الشحن.</div>':ok?'<div class="note o">تكلفة اكتساب الطلب ('+fmt(r.cpa)+') أقل من هامشك ('+fmt(e.m)+') — الإعلان مربح. يمكنك رفع الميزانية تدريجيًا مع مراقبة CPA.</div>':'<div class="note b">CPA أعلى من الهامش: كل طلب يخسر '+fmt(r.cpa-e.m)+'. حسّن التحويل (صفحة المنتج/العرض) أو خفّض CPC، أو ارفع السعر.</div>')+
+ (isFinite(need)&&e.m>0?'<div class="note w">لتحقيق ربح صافٍ '+fmt(g('tg'),0)+' تحتاج تقريبًا '+fmt(need,0)+' طلبًا شهريًا عند هذا الإنفاق.</div>':'');
+ var cprs=[g('cpc')*.6,g('cpc')*.8,g('cpc'),g('cpc')*1.3,g('cpc')*1.6],crs=[g('cr')*.5,g('cr')*.75,g('cr'),g('cr')*1.25,g('cr')*1.5];
+ $('#sn').innerHTML='<tr><th>CPC \\ تحويل</th>'+crs.map(function(c){return'<th>'+fmt(c,2)+'%</th>'}).join('')+'</tr>'+cprs.map(function(cp){return'<tr><th>'+fmt(cp)+'</th>'+crs.map(function(c){var pf=run(cp,c).profit;return'<td style="color:var(--'+(pf>=0?'ok':'bad')+')">'+fmt(pf,0)+'</td>'}).join('')+'</tr>'}).join('');
+ window._s='ROAS التعادل: '+fmt(be)+'x — أقصى CPA: '+fmt(e.m)+' — CPA الحالي: '+fmt(r.cpa)+' — صافي الربح الشهري المتوقع: '+fmt(r.profit,0)}
+Array.prototype.forEach.call(document.querySelectorAll('input'),function(i){i.addEventListener('input',calc)});
+$('#cp').onclick=function(){try{navigator.clipboard.writeText(window._s);toast('تم النسخ')}catch(e){toast('تعذّر النسخ')}};$('#pp').onclick=function(){window.print()};calc();</script></body></html>
