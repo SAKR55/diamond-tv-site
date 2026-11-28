@@ -174,7 +174,7 @@ fi.onchange=$('#cam').onchange=function(){loadFile(this.files[0]);this.value=''}
 dz.ondragover=function(e){e.preventDefault();dz.classList.add('on')};dz.ondragleave=function(){dz.classList.remove('on')};dz.ondrop=function(e){e.preventDefault();dz.classList.remove('on');loadFile(e.dataTransfer.files[0])};
 document.addEventListener('paste',function(e){var it=[].slice.call((e.clipboardData||{}).items||[]).filter(function(i){return /^image/.test(i.type)})[0];if(it)loadFile(it.getAsFile())});
 /* ===== قراءة الوجه (تقدير من لون البشرة) ===== */
-function readFace(){var w=S.w,h=S.h,d=S.orig.data,n=w*h,sk=new Float32Array(n),i,x,y;for(i=0;i<n;i++){var r=d[4*i],g=d[4*i+1],b=d[4*i+2],cb=128-.168736*r-.331264*g+.5*b,cr=128+.5*r-.418688*g-.081312*b;sk[i]=(cb>74&&cb<132&&cr>131&&cr<180&&r>55&&r>g&&r>b*.9)?1:0}
+function readFace(){var w=S.w,h=S.h,d=S.orig.data,n=w*h,sk=new Float32Array(n),i,x,y;for(i=0;i<n;i++){var r=d[4*i],g=d[4*i+1],b=d[4*i+2],cb=128-.168736*r-.331264*g+.5*b,cr=128+.5*r-.418688*g-.081312*b;sk[i]=(cb>74&&cb<132&&cr>131&&cr<180&&r>85&&r>g&&r>b*.9)?1:0}
  var m=boxBlur(boxBlur(sk,w,h,3),w,h,3),mk=new Uint8Array(n);for(i=0;i<n;i++)mk[i]=m[i]>.5?1:0;
  var lab=new Int32Array(n),Q=new Int32Array(n),cur=0,best=0,bs=0,sizes=[0],nb=[1,-1,w,-w],k;
  for(i=0;i<n;i++){if(!mk[i]||lab[i])continue;cur++;var qh=0,qt=0,sx=0,sy=0;Q[qt++]=i;lab[i]=cur;while(qh<qt){var p0=Q[qh++],px=p0%w;sx+=px;sy+=(p0/w)|0;for(k=0;k<4;k++){if(k===0&&px===w-1)continue;if(k===1&&px===0)continue;var q=p0+nb[k];if(q<0||q>=n||!mk[q]||lab[q])continue;lab[q]=cur;Q[qt++]=q}}
@@ -262,7 +262,7 @@ function keepMain(al){var w=S.w,h=S.h,n=w*h,lab=new Int32Array(n),sizes=[0],Q=ne
  var mx=0,main=0;for(i=1;i<=cur;i++)if(sizes[i]>mx){mx=sizes[i];main=i}if(S.face){var fi=Math.round((S.face.top+S.face.chin)/2)*w+Math.round(S.face.cx);if(lab[fi])main=lab[fi]}var ms=sizes[main]||mx;for(i=0;i<n;i++)if(lab[i]&&lab[i]!==main&&sizes[lab[i]]<.25*ms)al[i]=0;
  for(i=0;i<n;i++){al[i]=cl((al[i]-.12)/.66,0,1)}
  /* إزالة بقايا الخلفية الجانبية حول الرأس (ستارة/ظل) */
- if(S.face&&S.face.chin>S.face.top){var G=S.face,gh=G.chin-G.top,gx0=G.cx-.47*gh,gx1=G.cx+.47*gh,gy0=G.top-.4*gh,gy1=G.chin-.05*gh,yy,xx;for(yy=0;yy<h;yy++)for(xx=0;xx<w;xx++){if(yy>gy1)continue;if(xx<gx0||xx>gx1||yy<gy0)al[yy*w+xx]=0}}
+ var clrSide=function(){if(S.face&&S.face.chin>S.face.top){var G=S.face,gh=G.chin-G.top,gx0=G.cx-.47*gh,gx1=G.cx+.47*gh,gy0=G.top-.4*gh,gy1=G.chin-.05*gh,yy,xx;for(yy=0;yy<h;yy++)for(xx=0;xx<w;xx++){if(yy>gy1)continue;if(xx<gx0||xx>gx1||yy<gy0)al[yy*w+xx]=0}}};clrSide();
  /* ملء الثقوب الداخلية + حماية الوجه من القضم */
  var out=new Uint8Array(n),sq=[],qi=0,x,y;function push(j){if(!out[j]&&al[j]<.5){out[j]=1;sq.push(j)}}
  for(x=0;x<w;x++){push(x);push((h-1)*w+x)}for(y=0;y<h;y++){push(y*w);push(y*w+w-1)}
@@ -270,6 +270,7 @@ function keepMain(al){var w=S.w,h=S.h,n=w*h,lab=new Int32Array(n),sizes=[0],Q=ne
  for(i=0;i<n;i++)if(al[i]<.5&&!out[i])al[i]=1;
  if(S.face&&S.face.prot&&S.face.area>.01&&S.face.area<.45){var pr=S.face.prot,pf=new Float32Array(n);for(i=0;i<n;i++)pf[i]=pr[i]?1:0;pf=boxBlur(pf,w,h,Math.max(2,Math.round(w*.012)));for(i=0;i<n;i++)if(pf[i]>.5)al[i]=Math.max(al[i],Math.min(1,(pf[i]-.5)*2.5))}
  if(S.face&&S.face.chin>S.face.top){var F=S.face,fh=F.chin-F.top,ecx=F.cx,ecy=(F.top+F.chin)/2,erx=Math.max(.36*fh,.5*(F.w||0)*.98),ery=.5*fh;for(y=Math.max(0,Math.floor(ecy-ery*1.3));y<Math.min(h,ecy+ery*1.3);y++)for(x=Math.max(0,Math.floor(ecx-erx*1.3));x<Math.min(w,ecx+erx*1.3);x++){var d2=Math.sqrt(Math.pow((x-ecx)/erx,2)+Math.pow((y-ecy)/ery,2));if(d2<1.15){var v2=d2<.9?1:(1.15-d2)/.25;i=y*w+x;al[i]=Math.max(al[i],v2)}}}
+ clrSide();
  return al}
 function deconAlpha(al){var w=S.w,h=S.h,n=w*h,d=S.orig.data,i,c,fge=new Float32Array(n),bge=new Float32Array(n),inv=new Float32Array(n);for(i=0;i<n;i++)inv[i]=1-al[i];var fb=boxBlur(al,w,h,2),bb=boxBlur(inv,w,h,3);for(i=0;i<n;i++){fge[i]=(fb[i]>.985&&al[i]>.98)?1:0;bge[i]=bb[i]>.995?1:0}
  var R=16,cf=boxBlur(fge,w,h,R),cb=boxBlur(bge,w,h,R),F=[],Bk=[],ch=new Float32Array(n),t=new Float32Array(n);
@@ -288,7 +289,8 @@ function runBg(){if(!S.has)return;var mode=$('#bgm').value;if(mode==='keep'){S.A
   return wait().then(function(){S.Bm=Bm;var m=matte(Bm,+$('#rb').value);S.A0=m.A;S.A=new Float32Array(m.A);S.FC=m.FC;S.masked=true;S.undo=[];buildColor();refine();autofit(true);busy();$('#bgInfo').textContent='المحرّك المستخدم: '+eng;toast('تمت إزالة الخلفية — '+eng)})};
  wait().then(function(){S.face=null;try{S.face=readFace()}catch(e){}
   if(mode!=='ai')return viaBm(hybridBg(),'ذكي تلقائي (ألوان + حواف موجَّهة)');
-  return modnetAlpha().then(function(al){return finishAlpha(keepMain(al),'MODNet (تقطيع احترافي للصور الشخصية)')}).catch(function(e1){console.error(e1);var why=(e1&&e1.message)||'';$('#bgInfo').textContent='تعذّر تحميل MODNet ('+why.slice(0,80)+') — جرّبنا محركًا بديلًا';busy('تعذّر MODNet، نجرّب محركًا بديلًا…');return aiBg().then(function(Bm){return viaBm(Bm,'MediaPipe (بديل)')}).catch(function(e2){console.error(e2);toast('تعذّر تحميل نماذج AI — النتيجة أقل دقة');return viaBm(hybridBg(),'ذكي تلقائي (تعذّر AI)').then(function(){var el=$('#bgInfo');el.textContent+=' ⚠ سبب فشل AI: '+(((e1&&e1.message)||'')+' / '+((e2&&e2.message)||'')).slice(0,220)+' — النتيجة هنا أقل دقة؛ استخدم فرش الخلفية/الشخص لتصحيحها أو أعد المحاولة باتصال أفضل.'})})})
+  var faceP=aiFace().then(function(f){if(f&&f.chin>f.top)S.face=f}).catch(function(){});
+  return faceP.then(modnetAlpha).then(function(al){return finishAlpha(keepMain(al),'MODNet (تقطيع احترافي للصور الشخصية)')}).catch(function(e1){console.error(e1);var why=(e1&&e1.message)||'';$('#bgInfo').textContent='تعذّر تحميل MODNet ('+why.slice(0,80)+') — جرّبنا محركًا بديلًا';busy('تعذّر MODNet، نجرّب محركًا بديلًا…');return aiBg().then(function(Bm){return viaBm(Bm,'MediaPipe (بديل)')}).catch(function(e2){console.error(e2);toast('تعذّر تحميل نماذج AI — النتيجة أقل دقة');return viaBm(hybridBg(),'ذكي تلقائي (تعذّر AI)').then(function(){var el=$('#bgInfo');el.textContent+=' ⚠ سبب فشل AI: '+(((e1&&e1.message)||'')+' / '+((e2&&e2.message)||'')).slice(0,220)+' — النتيجة هنا أقل دقة؛ استخدم فرش الخلفية/الشخص لتصحيحها أو أعد المحاولة باتصال أفضل.'})})})
  }).catch(function(e){busy();console.error(e);toast('حدث خطأ أثناء المعالجة')})}
 $('#bgGo').onclick=runBg;var rbT=0;$('#rb').oninput=function(){$('#o_rb').textContent=this.value;clearTimeout(rbT);rbT=setTimeout(function(){if(!S.Bm||!S.masked)return;busy('تحديث التفاصيل…');wait().then(function(){var m=matte(S.Bm,+$('#rb').value);S.A0=m.A;S.A=new Float32Array(m.A);S.FC=m.FC;S.undo=[];buildColor();refine();view();busy()})},350)};
 /* ===== ضبط الحواف ===== */
