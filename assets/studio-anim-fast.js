@@ -42,29 +42,29 @@ function renderAudio(P){var sr=44100,dur=P.dur+.1,oc=new OfflineAudioContext(2,M
  try{A.audioStart(P,0,false,{noVoice:!!P.fastNoVoice})}catch(e){}
  A.AU.ctx=old;A.AU.off=false;
  return oc.startRendering().then(function(b){try{A.audioStop()}catch(e){}return b}).catch(function(){try{A.audioStop()}catch(e){}return null})}
-A.fastExport=function(P,o){o=o||{};var W=even(P.w),H=even(P.h),fps=P.fps||30,N=Math.max(1,Math.round(P.dur*fps)),bits=o.bits||8e6,prog=o.onProgress||function(){},cancelled=false;
+A.fastExport=function(P,o){o=o||{};var W=even(P.w),H=even(P.h),fps=o.fps||(P.engAr?24:(P.fps||30)),N=Math.max(1,Math.round(P.dur*fps)),bits=o.bits||8e6,prog=o.onProgress||function(){},cancelled=false;
  var cv=document.createElement('canvas');cv.width=W;cv.height=H;var cx=cv.getContext('2d'),oldW=P.w,oldH=P.h;
  var vsamples=[],avcC=null,verr=null,aerr=null,asamples=[],asc=null;
  var ve=new VideoEncoder({output:function(ch,meta){var d=new Uint8Array(ch.byteLength);ch.copyTo(d);if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description.buffer||meta.decoderConfig.description);vsamples.push({d:d,key:ch.type==='key'})},error:function(e){verr=e}});
- ve.configure({codec:W*H>1280*720*1.5?'avc1.640033':'avc1.640028',width:W,height:H,bitrate:bits,framerate:fps,avc:{format:'avc'},latencyMode:'quality'});
+ var vcfg={codec:W*H>1280*720*1.5?'avc1.640033':'avc1.640028',width:W,height:H,bitrate:bits,framerate:fps,avc:{format:'avc'},latencyMode:'realtime'};
  var ae=new AudioEncoder({output:function(ch,meta){var d=new Uint8Array(ch.byteLength);ch.copyTo(d);if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!asc)asc=new Uint8Array(meta.decoderConfig.description.buffer||meta.decoderConfig.description);asamples.push(d)},error:function(e){aerr=e}});
  var useA=!o.noAudio;if(useA)ae.configure({codec:'mp4a.40.2',sampleRate:44100,numberOfChannels:2,bitrate:160000});
  prog(0,'تجهيز الصوت…');
- return new Promise(function(r){A.restoreClips?A.restoreClips(P,r):r()}).then(function(){return renderAudio(P)}).then(function(buf){
+ return VideoEncoder.isConfigSupported(Object.assign({hardwareAcceleration:'prefer-hardware'},vcfg)).then(function(r){return r&&r.supported?Object.assign({hardwareAcceleration:'prefer-hardware'},vcfg):vcfg}).catch(function(){return vcfg}).then(function(cf){ve.configure(cf)}).then(function(){return new Promise(function(r){A.restoreClips?A.restoreClips(P,r):r()}).then(function(){return renderAudio(P)})}).then(function(buf){
   if(buf&&useA){var off=Math.round(.1*44100),len=Math.min(buf.length-off,Math.ceil(P.dur*44100)),L=buf.getChannelData(0).subarray(off,off+len),R=(buf.numberOfChannels>1?buf.getChannelData(1):buf.getChannelData(0)).subarray(off,off+len),step=44100;
    for(var p=0;p<len;p+=step){var n=Math.min(step,len-p),pl=new Float32Array(n*2);pl.set(L.subarray(p,p+n),0);pl.set(R.subarray(p,p+n),n);ae.encode(new AudioData({format:'f32-planar',sampleRate:44100,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(p/44100*1e6),data:pl}))}}
   return useA?ae.flush():0}).then(function(){
   var i=0;
   return new Promise(function(res,rej){(function step(){if(cancelled||verr){rej(verr||new Error('cancelled'));return}
    var t0=performance.now();
-   while(i<N&&performance.now()-t0<30){if(ve.encodeQueueSize>12)break;try{A.draw(cx,P,i/fps,{exporting:true})}catch(e){}var fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});ve.encode(fr,{keyFrame:i%(fps*2)===0});fr.close();i++}
+   while(i<N&&performance.now()-t0<45){if(ve.encodeQueueSize>12)break;try{A.draw(cx,P,i/fps,{exporting:true})}catch(e){}var fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});ve.encode(fr,{keyFrame:i%(fps*2)===0});fr.close();i++}
    prog(i/N,'رسم وتشفير الإطارات '+Math.round(i/N*100)+'%');
    if(i>=N)res();else setTimeout(step,ve.encodeQueueSize>12?8:0)})()})}).then(function(){return ve.flush()}).then(function(){
   if(verr||!avcC||!vsamples.length)throw verr||new Error('no video');
   var a=asc&&asamples.length?{sr:44100,ch:2,asc:asc,samples:asamples}:null;
   prog(1,'تجميع الملف…');return A.mp4Mux({w:W,h:H,fps:fps,avcC:avcC,samples:vsamples},a)})};
 A.fastDownload=function(P,name,o){o=o||{};var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.78);z-index:100020;display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Cairo,sans-serif';
- ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px 26px;width:min(420px,92vw);text-align:center"><div style="font-weight:800;font-size:17px;margin-bottom:8px">⬇ جاري تجهيز الفيديو للتنزيل…</div><div id="fx-m" style="color:#475569;font-size:13px;margin-bottom:10px">تجهيز الصوت…</div><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="fx-b" style="height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#db2777);transition:width .2s"></div></div><button id="fx-c" style="margin-top:12px;padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer">إلغاء</button></div>';document.body.appendChild(ov);
+ ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px 26px;width:min(420px,92vw);text-align:center"><div style="font-weight:800;font-size:17px;margin-bottom:8px">⬇ جاري تجهيز الفيديو للتنزيل…</div><div id="fx-m" style="color:#475569;font-size:13px;margin-bottom:10px">تجهيز الصوت…</div><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;direction:ltr"><div id="fx-b" style="height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#db2777);transition:width .2s"></div></div><button id="fx-c" style="margin-top:12px;padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer">إلغاء</button></div>';document.body.appendChild(ov);
  var cancelled=false;ov.querySelector('#fx-c').onclick=function(){cancelled=true;ov.remove()};
  var oo=Object.assign({},o,{onProgress:function(f,m){if(cancelled)return;ov.querySelector('#fx-b').style.width=Math.round(f*100)+'%';ov.querySelector('#fx-m').textContent=m}});
  return A.fastExport(P,oo).then(function(blob){if(cancelled)return;ov.remove();var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(name||'video')+'.mp4';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},4000);return blob}).catch(function(e){ov.remove();throw e})};
