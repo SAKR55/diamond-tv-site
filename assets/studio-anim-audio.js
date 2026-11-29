@@ -48,6 +48,110 @@ click:function(c,o,w,v){nz(c,o,'highpass',3000,null,w,.02,.6*v)}
 A.SFX=[['step','خطوة','👣'],['jump','قفزة','🦘'],['boing','نطّة','🌀'],['hit','لكمة','🥊'],['whoosh','ووش','💨'],['swoosh','سويش','🌬️'],['pop','فقاعة','🫧'],['ding','دينغ','🔔'],['bell','جرس','🛎️'],['coin','عملة','🪙'],['laser','ليزر','🔫'],['explosion','انفجار','💥'],['magic','سحر','🪄'],['shine','بريق','✨'],['sad','حزن (ترومبون)','😢'],['applause','تصفيق','👏'],['cheer','هتاف','🎉'],['drumroll','طبول','🥁'],['kick','طبلة','🪘'],['knock','طرق باب','🚪'],['camera','كاميرا','📷'],['click','نقرة','🖱️'],['alarm','إنذار','🚨'],['heartbeat','نبض القلب','💓'],['splash','رذاذ ماء','💦'],['giggle','ضحكة','🤭'],['ouch','آخ','😖'],['wow','واو','😲'],['phone','رنين هاتف','📞'],['creak','صرير باب','🏚️'],['thunder','رعد','⛈️'],['rain','مطر','🌧️'],['wind','رياح','🍃'],['birds','عصافير','🐦'],['crowd','جمهور','👥']];
 /* ---------- الموسيقى ---------- */
 var MS={happy:{n:'مرحة',bpm:124,root:60,sc:[0,2,4,5,7,9,11],prog:[0,5,3,4],dr:1,mel:.75,wave:'triangle'},adventure:{n:'مغامرة',bpm:140,root:57,sc:[0,2,3,5,7,8,10],prog:[0,5,3,6],dr:2,mel:.8,wave:'sawtooth',vol:.6},calm:{n:'هادئة',bpm:76,root:60,sc:[0,2,4,7,9],prog:[0,3,4,0],dr:0,mel:.45,wave:'sine'},suspense:{n:'تشويق',bpm:92,root:52,sc:[0,1,3,5,7,8,10],prog:[0,0,5,6],dr:3,mel:.3,wave:'sawtooth',vol:.5},epic:{n:'ملحمية',bpm:100,root:50,sc:[0,2,3,5,7,8,10],prog:[0,5,6,4],dr:2,mel:.6,wave:'sawtooth',vol:.6},funky:{n:'فانك',bpm:108,root:55,sc:[0,2,3,5,7,9,10],prog:[0,0,3,4],dr:2,mel:.7,wave:'square',vol:.45},arabic:{n:'شرقية',bpm:100,root:57,sc:[0,1,4,5,7,8,10],prog:[0,0,5,0],dr:4,mel:.8,wave:'triangle'},bit8:{n:'ألعاب 8-بت',bpm:150,root:64,sc:[0,2,4,7,9],prog:[0,3,4,2],dr:1,mel:.9,wave:'square',vol:.4},kids:{n:'أطفال',bpm:112,root:67,sc:[0,2,4,7,9],prog:[0,3,0,4],dr:1,mel:.8,wave:'sine'},romantic:{n:'رومانسية',bpm:70,root:57,sc:[0,2,4,5,7,9,11],prog:[0,5,3,4],dr:0,mel:.5,wave:'sine'},sci:{n:'خيال علمي',bpm:110,root:55,sc:[0,2,3,5,7,8,10],prog:[0,6,5,6],dr:1,mel:.5,wave:'sawtooth',vol:.4}};
+/* ===== أصوات بشرية وضحك وحيوانات وكرتون (تركيب صوتي بالفورمانت) ===== */
+var VF2={a:[800,1250,2600],e:[500,1900,2600],i:[320,2300,3000],o:[500,900,2500],u:[330,800,2400],ae:[700,1700,2500]};
+function voc(c,o,w,dur,f0,f1,vow,v,type,vf,vd){var os=c.createOscillator();os.type=type||'sawtooth';os.frequency.setValueAtTime(f0,w);os.frequency.linearRampToValueAtTime(f1||f0,w+dur);var vib=c.createOscillator(),vg=c.createGain();vib.frequency.value=vf||5.5;vg.gain.value=f0*(vd==null?.015:vd);vib.connect(vg);vg.connect(os.frequency);vib.start(w);vib.stop(w+dur+.1);var fm=VF2[vow]||VF2.a,g=c.createGain();g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(v,w+Math.min(.03,dur*.3));g.gain.setValueAtTime(v,w+dur*.7);g.gain.linearRampToValueAtTime(0,w+dur);fm.forEach(function(fr,i){var b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=fr;b.Q.value=7;var gg=c.createGain();gg.gain.value=[1.2,.8,.4][i];os.connect(b);b.connect(gg);gg.connect(g)});g.connect(o);os.start(w);os.stop(w+dur+.05);AU.src.push(os,vib)}
+function rep(n,gap,fn){for(var i=0;i<n;i++)fn(i,i*gap)}
+function crowdV(c,o,w,n,dur,f,vow,v,spread){for(var i=0;i<n;i++){var s=w+rnd(i+3)*(spread||.3),ff=f*(.75+rnd(i)*.6);voc(c,o,s,dur*(.7+rnd(i+8)*.5),ff,ff*(.9+rnd(i+2)*.2),vow,v,'sawtooth')}}
+var NEWSF={
+haha:function(c,o,w,v){rep(4,.2,function(i,d){voc(c,o,w+d,.14,300-i*14,250-i*12,'a',.35*v);nz(c,o,'highpass',3000,null,w+d,.05,.12*v)})},
+belly:function(c,o,w,v){rep(6,.25,function(i,d){voc(c,o,w+d,.2,170-i*6,140-i*5,'o',.45*v)});nz(c,o,'lowpass',500,200,w,1.5,.1*v)},
+evil:function(c,o,w,v){voc(c,o,w,.55,150,120,'u',.45*v,'sawtooth',5,.03);rep(4,.3,function(i,d){voc(c,o,w+.65+d,.22,135-i*8,110-i*8,'a',.4*v,'sawtooth',6,.03)})},
+cackle:function(c,o,w,v){rep(9,.11,function(i,d){voc(c,o,w+d,.08,(520+(i%2)*120)+i*10,(560+(i%2)*80),'e',.3*v,'sawtooth',9)})},
+chuckle:function(c,o,w,v){rep(3,.22,function(i,d){voc(c,o,w+d,.15,200-i*10,170,'o',.28*v)})},
+snicker:function(c,o,w,v){rep(6,.09,function(i,d){voc(c,o,w+d,.05,420+(i%2)*40,400,'i',.22*v)});nz(c,o,'bandpass',1800,null,w,.5,.08*v,2)},
+babylaugh:function(c,o,w,v){rep(5,.16,function(i,d){voc(c,o,w+d,.12,560+i*15,520,'a',.3*v,'sawtooth',8)})},
+laughtrack:function(c,o,w,v){crowdV(c,o,w,28,.18,260,'a',.07*v,.5);rep(12,.12,function(i,d){crowdV(c,o,w+.6+d,8,.12,280,'a',.05*v,.1)});nz(c,o,'bandpass',900,700,w,2,.05*v,.5,.3)},
+scream:function(c,o,w,v){voc(c,o,w,.9,760,1050,'a',.4*v,'sawtooth',9,.02);nz(c,o,'highpass',2500,null,w,.9,.1*v)},
+scream2:function(c,o,w,v){voc(c,o,w,1,420,560,'a',.45*v,'sawtooth',8,.025);nz(c,o,'bandpass',2000,null,w,1,.1*v,1)},
+gasp:function(c,o,w,v){nz(c,o,'bandpass',1200,2800,w,.32,.5*v,1.5,.2);voc(c,o,w+.3,.12,300,250,'a',.15*v)},
+sigh:function(c,o,w,v){nz(c,o,'lowpass',1800,300,w,.9,.3*v,null,.2);voc(c,o,w+.1,.8,230,150,'o',.18*v,'sawtooth',3)},
+yawn:function(c,o,w,v){voc(c,o,w,.9,230,300,'a',.25*v,'sawtooth',3);voc(c,o,w+.9,.7,300,150,'o',.22*v,'sawtooth',3);nz(c,o,'lowpass',1500,400,w,1.6,.12*v,null,.3)},
+sneeze:function(c,o,w,v){nz(c,o,'bandpass',900,2600,w,.28,.45*v,1.5,.2);nz(c,o,'bandpass',2200,1500,w+.32,.14,.9*v,.8);voc(c,o,w+.32,.14,380,280,'ae',.3*v)},
+cough:function(c,o,w,v){rep(2,.2,function(i,d){nz(c,o,'bandpass',800,500,w+d,.09,.7*v,1.2);voc(c,o,w+d,.1,170,130,'o',.3*v)})},
+snore:function(c,o,w,v){rep(3,1.1,function(i,d){nz(c,o,'lowpass',250,500,w+d,.55,.35*v,null,.25);voc(c,o,w+d+.55,.5,70,55,'o',.22*v,'sawtooth',30,.1)})},
+burp:function(c,o,w,v){voc(c,o,w,.4,95,55,'o',.5*v,'sawtooth',28,.12)},
+hiccup:function(c,o,w,v){rep(2,.5,function(i,d){osc(c,o,'sine',520,230,w+d,.09,.45*v);nz(c,o,'highpass',2000,null,w+d,.03,.3*v)})},
+kiss:function(c,o,w,v){nz(c,o,'bandpass',2400,4200,w,.07,.5*v,2);osc(c,o,'sine',850,1500,w+.04,.07,.5*v)},
+sob:function(c,o,w,v){rep(5,.22,function(i,d){voc(c,o,w+d,.17,320-i*10,260,'o',.3*v,'sawtooth',9)});nz(c,o,'lowpass',1200,400,w,1.2,.08*v)},
+babycry:function(c,o,w,v){rep(3,.55,function(i,d){voc(c,o,w+d,.45,520,640,'a',.4*v,'sawtooth',7,.03)})},
+whimper:function(c,o,w,v){rep(3,.3,function(i,d){voc(c,o,w+d,.22,460,380,'u',.25*v,'sawtooth',8)})},
+groan:function(c,o,w,v){voc(c,o,w,1,130,85,'o',.4*v,'sawtooth',4,.02)},
+grunt:function(c,o,w,v){voc(c,o,w,.16,115,95,'o',.5*v);nz(c,o,'lowpass',800,300,w,.12,.2*v)},
+hmm:function(c,o,w,v){voc(c,o,w,.55,160,215,'u',.3*v,'sawtooth',5)},
+uhoh:function(c,o,w,v){voc(c,o,w,.18,310,300,'a',.35*v);voc(c,o,w+.25,.35,230,215,'o',.35*v)},
+oops:function(c,o,w,v){voc(c,o,w,.2,350,430,'u',.35*v);voc(c,o,w+.22,.35,320,190,'o',.35*v)},
+yay:function(c,o,w,v){voc(c,o,w,.55,360,620,'e',.4*v,'sawtooth',7)},
+boo:function(c,o,w,v){crowdV(c,o,w,14,.9,140,'u',.08*v,.4)},
+aww:function(c,o,w,v){voc(c,o,w,.55,430,400,'a',.3*v);voc(c,o,w+.5,.4,380,330,'u',.25*v)},
+ooh:function(c,o,w,v){voc(c,o,w,.6,330,460,'u',.3*v,'sawtooth',6)},
+crowdooh:function(c,o,w,v){crowdV(c,o,w,16,.9,300,'u',.06*v,.4)},
+crowdaw:function(c,o,w,v){crowdV(c,o,w,16,1,280,'a',.06*v,.4)},
+whistle:function(c,o,w,v){osc(c,o,'sine',1800,2300,w,.35,.3*v,.04)},
+wolfwhistle:function(c,o,w,v){osc(c,o,'sine',800,2400,w,.35,.3*v,.03);osc(c,o,'sine',2400,900,w+.4,.35,.3*v,.03)},
+raspberry:function(c,o,w,v){for(var i=0;i<16;i++)nz(c,o,'bandpass',600+rnd(i)*500,null,w+i*.022,.02,.5*v,1)},
+clap:function(c,o,w,v){nz(c,o,'bandpass',1500,1200,w,.08,.8*v,.8);nz(c,o,'highpass',3500,null,w,.04,.4*v)},
+snap:function(c,o,w,v){nz(c,o,'highpass',3500,null,w,.03,.8*v);osc(c,o,'sine',2400,1800,w,.03,.2*v)},
+sniff:function(c,o,w,v){rep(2,.18,function(i,d){nz(c,o,'bandpass',2500,3500,w+d,.12,.3*v,2)})},
+gulp:function(c,o,w,v){osc(c,o,'sine',230,110,w,.12,.5*v);nz(c,o,'lowpass',700,200,w,.1,.2*v)},
+slurp:function(c,o,w,v){nz(c,o,'bandpass',900,3200,w,.5,.35*v,3,.1)},
+yum:function(c,o,w,v){voc(c,o,w,.3,200,290,'u',.3*v);voc(c,o,w+.3,.25,290,220,'ae',.25*v)},
+growl:function(c,o,w,v){voc(c,o,w,.9,70,52,'o',.5*v,'sawtooth',35,.12);nz(c,o,'lowpass',500,200,w,.9,.15*v)},
+roar:function(c,o,w,v){voc(c,o,w,1.3,120,70,'a',.5*v,'sawtooth',28,.1);nz(c,o,'bandpass',1200,500,w,1.3,.25*v,.7,.1)},
+meow:function(c,o,w,v){voc(c,o,w,.22,600,950,'e',.35*v,'sawtooth',7);voc(c,o,w+.22,.35,950,520,'a',.35*v,'sawtooth',7)},
+woof:function(c,o,w,v){rep(2,.28,function(i,d){voc(c,o,w+d,.13,260,150,'o',.5*v,'sawtooth',3,0);nz(c,o,'bandpass',900,400,w+d,.1,.25*v)})},
+moo:function(c,o,w,v){voc(c,o,w,1.3,115,90,'o',.45*v,'sawtooth',4,.02);voc(c,o,w+.1,1.2,230,180,'u',.15*v,'sawtooth',4)},
+quack:function(c,o,w,v){rep(2,.22,function(i,d){voc(c,o,w+d,.14,560,330,'ae',.4*v,'sawtooth',16,.05)})},
+rooster:function(c,o,w,v){voc(c,o,w,.22,520,900,'e',.35*v);voc(c,o,w+.25,.35,800,760,'e',.35*v);voc(c,o,w+.62,.5,720,380,'o',.35*v,'sawtooth',9)},
+horse:function(c,o,w,v){voc(c,o,w,.35,700,1250,'e',.35*v,'sawtooth',13,.04);voc(c,o,w+.35,.6,1100,450,'a',.35*v,'sawtooth',14,.04)},
+pig:function(c,o,w,v){rep(2,.2,function(i,d){voc(c,o,w+d,.15,260,200,'o',.4*v,'sawtooth',3);nz(c,o,'bandpass',1500,null,w+d,.12,.12*v,3)})},
+sheep:function(c,o,w,v){voc(c,o,w,.9,360,330,'a',.35*v,'sawtooth',28,.06)},
+wolf:function(c,o,w,v){voc(c,o,w,1.8,380,820,'o',.35*v,'sawtooth',5,.02);voc(c,o,w+1.8,.9,820,600,'o',.3*v,'sawtooth',5,.02)},
+monkey:function(c,o,w,v){rep(7,.1,function(i,d){voc(c,o,w+d,.07,(i%2?850:620)+i*10,700,'u',.3*v)})},
+frog:function(c,o,w,v){rep(3,.24,function(i,d){osc(c,o,'square',160,120,w+d,.12,.18*v);nz(c,o,'bandpass',500,null,w+d,.12,.12*v)})},
+owl:function(c,o,w,v){osc(c,o,'sine',400,340,w,.35,.35*v,.05);osc(c,o,'sine',420,330,w+.5,.5,.35*v,.05)},
+bee:function(c,o,w,v){var o1=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o1.type='sawtooth';o1.frequency.value=210;l.frequency.value=14;lg.gain.value=25;l.connect(lg);lg.connect(o1.frequency);var f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=600;g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(.2*v,w+.2);g.gain.setValueAtTime(.2*v,w+1.3);g.gain.linearRampToValueAtTime(0,w+1.6);o1.connect(f);f.connect(g);g.connect(o);o1.start(w);l.start(w);o1.stop(w+1.7);l.stop(w+1.7);AU.src.push(o1,l)},
+purr:function(c,o,w,v){for(var i=0;i<40;i++)nz(c,o,'lowpass',400,null,w+i*.04,.03,.2*v)},
+slidewhistle:function(c,o,w,v){osc(c,o,'sine',400,2000,w,.6,.3*v,.03)},
+slidedown:function(c,o,w,v){osc(c,o,'sine',2000,300,w,.7,.3*v,.03)},
+bonk:function(c,o,w,v){osc(c,o,'sine',620,190,w,.12,.7*v);nz(c,o,'lowpass',1800,300,w,.06,.4*v)},
+wahwah:function(c,o,w,v){[[0,.4,311,300],[.45,.4,294,285],[.9,.4,277,270],[1.35,1.1,262,200]].forEach(function(n){voc(c,o,w+n[0],n[1],n[2],n[3],'a',.25*v,'sawtooth',n[1]>1?6:0,n[1]>1?.04:0)})},
+rimshot:function(c,o,w,v){osc(c,o,'sine',150,60,w,.15,.8*v);nz(c,o,'bandpass',1800,null,w+.2,.1,.7*v,.7);nz(c,o,'highpass',6000,4000,w+.4,.5,.4*v)},
+scratch:function(c,o,w,v){nz(c,o,'bandpass',500,3000,w,.35,.7*v,2);osc(c,o,'sawtooth',900,200,w,.3,.2*v)},
+zip:function(c,o,w,v){rep(3,.14,function(i,d){osc(c,o,'sine',300,1800,w+d,.12,.25*v)});nz(c,o,'highpass',1500,4000,w,.45,.15*v)},
+slip:function(c,o,w,v){osc(c,o,'sine',1600,250,w,.5,.3*v);osc(c,o,'sine',140,50,w+.55,.25,.8*v)},
+honk:function(c,o,w,v){osc(c,o,'sawtooth',440,430,w,.3,.3*v);osc(c,o,'sawtooth',466,460,w,.3,.3*v)},
+squeak:function(c,o,w,v){osc(c,o,'sine',1800,2500,w,.08,.35*v);osc(c,o,'sine',2400,1900,w+.09,.08,.3*v)},
+airhorn:function(c,o,w,v){[466,622,740].forEach(function(f){osc(c,o,'sawtooth',f,f,w,.9,.2*v,.02)})},
+doorbell:function(c,o,w,v){osc(c,o,'sine',659,659,w,.9,.4*v);osc(c,o,'sine',523,523,w+.5,1.3,.4*v)},
+carhorn:function(c,o,w,v){osc(c,o,'square',400,400,w,.5,.16*v);osc(c,o,'square',500,500,w,.5,.16*v)},
+engine:function(c,o,w,v){osc(c,o,'sawtooth',55,120,w,1.4,.2*v,.2);nz(c,o,'lowpass',500,900,w,1.4,.12*v,null,.2)},
+ambulance:function(c,o,w,v){rep(4,.5,function(i,d){osc(c,o,'sine',i%2?770:960,i%2?770:960,w+d,.48,.22*v,.02)})},
+cuckoo:function(c,o,w,v){rep(2,.4,function(i,d){osc(c,o,'sine',i?780:980,i?700:780,w+d,.25,.35*v,.02)})},
+ticktock:function(c,o,w,v){rep(6,.5,function(i,d){nz(c,o,'bandpass',i%2?1400:1900,null,w+d,.03,.6*v,3)})},
+typewriter:function(c,o,w,v){rep(14,.09,function(i,d){nz(c,o,'bandpass',2000+rnd(i)*1500,null,w+d,.025,.5*v,2)});osc(c,o,'sine',2200,2200,w+1.4,.4,.15*v)},
+cashreg:function(c,o,w,v){nz(c,o,'highpass',2500,null,w,.06,.5*v);osc(c,o,'sine',1760,1760,w+.12,.8,.3*v);osc(c,o,'sine',2637,2637,w+.12,.5,.15*v)},
+zap:function(c,o,w,v){osc(c,o,'sawtooth',2200,90,w,.18,.3*v);nz(c,o,'highpass',3000,null,w,.1,.2*v)},
+powerup:function(c,o,w,v){[392,523,659,784,1047].forEach(function(f,i){osc(c,o,'square',f,f,w+i*.07,.1,.16*v)})},
+powerdown:function(c,o,w,v){[1047,784,659,523,392].forEach(function(f,i){osc(c,o,'square',f,f,w+i*.09,.12,.16*v)})},
+gameover:function(c,o,w,v){[392,370,349,330].forEach(function(f,i){osc(c,o,'square',f,f,w+i*.22,.22,.16*v)});osc(c,o,'square',262,140,w+.95,.7,.16*v)},
+levelup:function(c,o,w,v){[523,659,784,1047,784,1047,1319].forEach(function(f,i){osc(c,o,'square',f,f,w+i*.09,.1,.16*v)})},
+beep:function(c,o,w,v){rep(3,.18,function(i,d){osc(c,o,'sine',1400,1400,w+d,.1,.25*v)})},
+teleport:function(c,o,w,v){osc(c,o,'sine',200,3000,w,.7,.25*v,.05);osc(c,o,'triangle',3000,300,w+.5,.5,.2*v);nz(c,o,'bandpass',2000,4000,w,.8,.1*v,3)},
+ghost:function(c,o,w,v){voc(c,o,w,1.3,390,300,'u',.35*v,'sawtooth',4,.06)},
+organ:function(c,o,w,v){[130,164,196].forEach(function(f){osc(c,o,'sawtooth',f,f,w,1.6,.08*v,.1)})}
+};
+for(var nk in NEWSF)SF[nk]=NEWSF[nk];
+A.SFX=A.SFX.map(function(x){var m={step:'حركة وتأثيرات',jump:'حركة وتأثيرات',boing:'كرتون وكوميدي',hit:'حركة وتأثيرات',whoosh:'حركة وتأثيرات',swoosh:'حركة وتأثيرات',pop:'حركة وتأثيرات',ding:'تنبيهات ومدينة',bell:'تنبيهات ومدينة',coin:'ألعاب وخيال علمي',laser:'ألعاب وخيال علمي',explosion:'حركة وتأثيرات',magic:'ألعاب وخيال علمي',shine:'ألعاب وخيال علمي',sad:'كرتون وكوميدي',applause:'جمهور',cheer:'جمهور',drumroll:'كرتون وكوميدي',kick:'حركة وتأثيرات',knock:'تنبيهات ومدينة',camera:'تنبيهات ومدينة',click:'تنبيهات ومدينة',alarm:'تنبيهات ومدينة',heartbeat:'أجواء',splash:'حركة وتأثيرات',giggle:'ضحك',ouch:'أصوات بشرية',wow:'أصوات بشرية',phone:'تنبيهات ومدينة',creak:'أجواء',thunder:'أجواء',rain:'أجواء',wind:'أجواء',birds:'حيوانات',crowd:'جمهور'};x[3]=m[x[0]]||'أخرى';return x});
+var N2=[['haha','ها ها ها','😂','ضحك'],['belly','ضحكة من القلب','🤣','ضحك'],['evil','ضحكة شريرة','😈','ضحك'],['cackle','قهقهة ساحرة','🧙','ضحك'],['chuckle','ضحكة خفيفة','😄','ضحك'],['snicker','ضحكة مكتومة','🤭','ضحك'],['babylaugh','ضحكة طفل','👶','ضحك'],['laughtrack','ضحك جمهور','🎭','ضحك'],
+['scream','صراخ','😱','أصوات بشرية'],['scream2','صراخ رجل','😨','أصوات بشرية'],['gasp','شهقة','😮','أصوات بشرية'],['sigh','تنهيدة','😮‍💨','أصوات بشرية'],['yawn','تثاؤب','🥱','أصوات بشرية'],['sneeze','عطسة','🤧','أصوات بشرية'],['cough','سعال','😷','أصوات بشرية'],['snore','شخير','😴','أصوات بشرية'],['burp','تجشؤ','🫢','أصوات بشرية'],['hiccup','فواق','🫠','أصوات بشرية'],['kiss','قبلة','😘','أصوات بشرية'],['sob','نشيج بكاء','😭','أصوات بشرية'],['babycry','بكاء طفل','🍼','أصوات بشرية'],['whimper','أنين خفيف','🥺','أصوات بشرية'],['groan','أنّة','😩','أصوات بشرية'],['grunt','همهمة جهد','💪','أصوات بشرية'],['hmm','همم','🤔','أصوات بشرية'],['uhoh','أوه أوه','😬','أصوات بشرية'],['oops','أوبس','🙈','أصوات بشرية'],['yay','يا هوو','🥳','أصوات بشرية'],['aww','آووو لطيف','🥰','أصوات بشرية'],['ooh','أوووه','😯','أصوات بشرية'],['whistle','صفير','😗','أصوات بشرية'],['wolfwhistle','صفير إعجاب','😏','أصوات بشرية'],['raspberry','نفخة لسان','😝','أصوات بشرية'],['clap','تصفيقة','👏','أصوات بشرية'],['snap','طقطقة أصابع','🫰','أصوات بشرية'],['sniff','شمّ','👃','أصوات بشرية'],['gulp','بلعة','😰','أصوات بشرية'],['slurp','شفطة','🥤','أصوات بشرية'],['yum','ممم لذيذ','😋','أصوات بشرية'],['growl','زمجرة','😠','أصوات بشرية'],
+['boo','استهجان جمهور','👎','جمهور'],['crowdooh','جمهور: أووه','😲','جمهور'],['crowdaw','جمهور: آآآو','🥹','جمهور'],
+['meow','مواء','🐱','حيوانات'],['woof','نباح','🐶','حيوانات'],['moo','خوار بقرة','🐮','حيوانات'],['quack','بطة','🦆','حيوانات'],['rooster','ديك','🐓','حيوانات'],['roar','زئير أسد','🦁','حيوانات'],['horse','صهيل حصان','🐴','حيوانات'],['pig','خنزير','🐷','حيوانات'],['sheep','ماء خروف','🐑','حيوانات'],['wolf','عواء ذئب','🐺','حيوانات'],['monkey','قرد','🐵','حيوانات'],['frog','ضفدع','🐸','حيوانات'],['owl','بومة','🦉','حيوانات'],['bee','نحلة','🐝','حيوانات'],['purr','خرخرة قطة','😺','حيوانات'],
+['slidewhistle','صافرة انزلاق ↑','🎺','كرتون وكوميدي'],['slidedown','صافرة انزلاق ↓','🎷','كرتون وكوميدي'],['bonk','طَرطَقة على الرأس','🔨','كرتون وكوميدي'],['wahwah','فشل (واه واه)','🎻','كرتون وكوميدي'],['rimshot','نكتة (با-دم-تش)','🥁','كرتون وكوميدي'],['scratch','خدش أسطوانة','💿','كرتون وكوميدي'],['zip','ركض كرتوني','🏃','كرتون وكوميدي'],['slip','انزلاق وسقوط','🍌','كرتون وكوميدي'],['honk','بوق مهرّج','🤡','كرتون وكوميدي'],['squeak','صرير لعبة','🧸','كرتون وكوميدي'],
+['airhorn','بوق هواء','📢','تنبيهات ومدينة'],['doorbell','جرس الباب','🚪','تنبيهات ومدينة'],['carhorn','منبّه سيارة','🚗','تنبيهات ومدينة'],['engine','محرك سيارة','🏎️','تنبيهات ومدينة'],['ambulance','سيارة إسعاف','🚑','تنبيهات ومدينة'],['cuckoo','ساعة الوقواق','🕰️','تنبيهات ومدينة'],['ticktock','تكتكة ساعة','⏱️','تنبيهات ومدينة'],['typewriter','آلة كاتبة','⌨️','تنبيهات ومدينة'],['cashreg','صندوق نقد','💰','تنبيهات ومدينة'],
+['zap','صعقة كهرباء','⚡','ألعاب وخيال علمي'],['powerup','تقوية (ألعاب)','🍄','ألعاب وخيال علمي'],['powerdown','إضعاف','🔻','ألعاب وخيال علمي'],['gameover','انتهت اللعبة','👾','ألعاب وخيال علمي'],['levelup','مستوى جديد','🏆','ألعاب وخيال علمي'],['beep','بيب روبوت','🤖','ألعاب وخيال علمي'],['teleport','انتقال آني','🌀','ألعاب وخيال علمي'],['ghost','شبح (أووو)','👻','أجواء'],['organ','أرغن مخيف','🎹','أجواء']];
+A.SFX=N2.concat(A.SFX);
+
 A.MUSIC=Object.keys(MS).map(function(k){return[k,MS[k].n]});
 function mf(n){return 440*Math.pow(2,(n-69)/12)}
 function music(c,out,id,dur,w0,vol){var m=MS[id];if(!m)return;vol=vol*(m.vol||1);var beat=60/m.bpm,steps=Math.floor(dur/beat*2),seed=id.length*17,deg=2;
@@ -80,19 +184,46 @@ function playClip(c,out,cl,w,off){var b=AU.buf[cl.id];if(!b)return;var s=c.creat
  if(CHX.indexOf(cl.fx)>=0){var dd=(b.duration/(RATE[cl.fx]||1));var ci=fxChain(c,out,cl.fx,cl.fxa,w,dd);chain.connect(g);g.connect(ci)}else{chain.connect(g);g.connect(out)}s.start(w,off||0);AU.src.push(s)}
 /* ---- أصوات الشخصيات (نطق مركّب للحوار) ---- */
 A.VOICES=[['auto','تلقائي حسب الشخصية'],['man','رجل'],['woman','امرأة'],['child','طفل'],['old','عجوز'],['deep','ضخم/عملاق'],['squeak','صوت رفيع كرتوني'],['robot','روبوت'],['monster','وحش'],['off','بدون صوت']];
+/* لهجات عربية: sp سرعة، pt حدّة، cv عمق تموّج النغمة، cp إيقاع التموّج، q رفع آخر السؤال، fl هبوط آخر الجملة، sh إزاحة الرنين، st قِصَر المقاطع، vb اهتزاز */
+A.ACCENTS=[['none','بدون لهجة (عادي)','ar-SA',{}],
+['fusha','الفصحى (نشرة أخبار)','ar-SA',{sp:.93,pt:1,cv:.05,cp:.6,q:.15,fl:.1,sh:1,st:1,vb:.6}],
+['najdi','سعودي نجدي','ar-SA',{sp:1,pt:.98,cv:.09,cp:1,q:.2,fl:.14,sh:.95,st:1,vb:1}],
+['hijazi','سعودي حجازي','ar-SA',{sp:1.08,pt:1.03,cv:.15,cp:1.3,q:.3,fl:.1,sh:1.03,st:.95,vb:1.2}],
+['gulf','خليجي (كويتي/إماراتي)','ar-AE',{sp:1,pt:.97,cv:.1,cp:1,q:.22,fl:.15,sh:.93,st:1.05,vb:1}],
+['egypt','مصري (قاهري)','ar-EG',{sp:1.1,pt:1.05,cv:.22,cp:1.6,q:.4,fl:.08,sh:1.05,st:.9,vb:1.5}],
+['levant','شامي (سوري/لبناني)','ar-JO',{sp:1.04,pt:1.06,cv:.2,cp:1.4,q:.35,fl:.1,sh:1.06,st:.92,vb:1.3}],
+['palestine','فلسطيني/أردني','ar-JO',{sp:1.02,pt:1.02,cv:.15,cp:1.2,q:.3,fl:.12,sh:1.02,st:.95,vb:1.1}],
+['iraq','عراقي','ar-IQ',{sp:.92,pt:.92,cv:.14,cp:.9,q:.25,fl:.18,sh:.9,st:1.1,vb:1}],
+['maghreb','مغربي/جزائري','ar-MA',{sp:1.22,pt:1.03,cv:.07,cp:1.9,q:.12,fl:.05,sh:1.04,st:.78,vb:.8}],
+['sudan','سوداني','ar-SD',{sp:.88,pt:.93,cv:.18,cp:.7,q:.3,fl:.2,sh:.92,st:1.15,vb:1.4}],
+['yemen','يمني','ar-YE',{sp:.98,pt:.96,cv:.12,cp:1,q:.22,fl:.14,sh:.94,st:1,vb:1}]];
+A.TONES=[['normal','عادية',{}],
+['news','إخبارية رسمية',{sp:.95,pt:1,cv:.55,st:1,fl:1.2}],
+['excited','حماسية',{sp:1.18,pt:1.15,cv:1.8,st:.9,fl:.5}],
+['calm','هادئة حنونة',{sp:.85,pt:.93,cv:.6,st:1.15,fl:1.2,vb:1.4}],
+['angry','غاضبة',{sp:1.1,pt:.9,cv:1.6,st:.75,fl:.5,sh:.92}],
+['sad','حزينة',{sp:.8,pt:.9,cv:.7,st:1.2,fl:2,vb:2}],
+['whisper','همس',{sp:.95,pt:1,cv:.5,st:1,fl:1,wh:1}],
+['preacher','خطابية',{sp:.92,pt:1,cv:1.7,st:1.1,fl:1.5,vb:1.3}],
+['story','حكواتي/راوي',{sp:.9,pt:.97,cv:1.5,st:1.08,fl:1.4,vb:1.6}],
+['sarcastic','ساخرة',{sp:.95,pt:1.02,cv:2,st:1.05,fl:.4}],
+['playful','طفولية مرحة',{sp:1.15,pt:1.2,cv:2.2,st:.8,fl:.4,vb:1.8}],
+['fear','خائفة مرتجفة',{sp:1.15,pt:1.12,cv:1,st:.9,fl:.6,vb:3.5}]];
+A.ACC_SAMPLES={fusha:'السلام عليكم ورحمة الله، يسرّنا أن نرحّب بكم في هذه الحلقة الجديدة.',najdi:'هلا والله فيك، شلونك اليوم؟ وش عندك من أخبار؟',hijazi:'يا هلا يا غالي، إيش أخبارك؟ تعال نشرب شاهي!',gulf:'شخبارك؟ وشلونك؟ والله من زمان ما شفناك!',egypt:'إزيّك يا صاحبي؟ عامل إيه النهارده؟ تعالى نقعد شوية!',levant:'كيفك يا زلمة؟ شو الأخبار؟ تعا نشرب فنجان قهوة!',palestine:'كيف حالك يا صاحبي؟ شو في وشو ما في؟',iraq:'شلونك حبيبي؟ شكو ماكو؟ والله اشتقتلك!',maghreb:'لاباس عليك؟ كيداير؟ أجي نشربو أتاي!',sudan:'كيفنك يا زول؟ ياتو أخبارك؟ والله مشتاقين ليك!',yemen:'كيف حالك يا غالي؟ إيش الأخبار عندك؟',none:'مرحبًا بكم، هذا هو صوتي في الفيلم الجديد!'};
+A.accOf=accOf;function accOf(v){var A1=A.ACCENTS.filter(function(x){return x[0]===(v.acc||'none')})[0]||A.ACCENTS[0],T1=A.TONES.filter(function(x){return x[0]===(v.tone||'normal')})[0]||A.TONES[0],a=A1[3],t=T1[2];return{sp:(a.sp||1)*(t.sp||1),pt:(a.pt||1)*(t.pt||1),cv:(a.cv||.1)*(t.cv||1),cp:a.cp||1,q:a.q||.2,fl:(a.fl||.1)*(t.fl||1),sh:(a.sh||1)*(t.sh||1),st:(a.st||1)*(t.st||1),vb:(a.vb||1)*(t.vb||1),wh:t.wh||0}}
 var VF={a:[800,1200],e:[500,1900],i:[320,2300],o:[500,900],u:[330,800]};
 function vcfg(ac,P){var v=ac.voice||{},id=v.id||'auto',ch=ac.ch||{};if(id==='auto'){var sp=ch.species,h=ch.h||1;id=sp==='robot'?'robot':sp==='alien'?'squeak':(sp==='cat'||sp==='bunny')?'squeak':(sp==='bear'||sp==='dog'||sp==='panda')?'deep':h<.8?'child':(ch.hair==='long'||ch.hair==='ponytail'||ch.hair==='bun')&&ch.g<1?'woman':(ch.beard&&ch.hairC&&ch.hairC>'#aaaaaa')?'old':'man'}
- var base={man:118,woman:215,child:320,old:105,deep:70,squeak:430,robot:140,monster:55}[id]||130;return{id:id,f:base*(v.pitch||1),spd:v.spd||1}}
-function syl(txt){var out=[],i,ch;for(i=0;i<txt.length;i++){ch=txt.charAt(i);if(/\s/.test(ch)){out.push({gap:.5});continue}if(/[.,!?؟،:;]/.test(ch)){out.push({gap:1.1});continue}out.push({c:ch.charCodeAt(0),i:i})}
+ var base={man:118,woman:215,child:320,old:105,deep:70,squeak:430,robot:140,monster:55}[id]||130;var ax=accOf(v);return{id:id,f:base*(v.pitch||1)*ax.pt,spd:(v.spd||1)*ax.sp,ax:ax}}
+function syl(txt){var out=[],i,ch;for(i=0;i<txt.length;i++){ch=txt.charAt(i);if(/\s/.test(ch)){out.push({gap:.5});continue}if(/[.,!?؟،:;]/.test(ch)){out.push({gap:1.1,q:/[?؟]/.test(ch)});continue}out.push({c:ch.charCodeAt(0),i:i})}
  var r=[],k=0;out.forEach(function(o){if(o.gap){r.push(o);k=0}else{k++;if(k%2===1)r.push(o)}});return r}
 var VC=new WeakMap();
-A.voiceSched=function(P,cp){var ac=P.actors.filter(function(a){return a.id===cp.a})[0];if(!ac)return null;var v=vcfg(ac,P);if(v.id==='off')return null;var sy=syl(cp.text||''),span=(cp.t1-cp.t0)*.92,tot=0;sy.forEach(function(o){tot+=o.gap?o.gap*.5:1});if(!tot)return null;var step=Math.min(.2,span/tot)/v.spd,t=cp.t0+.04,ev=[];sy.forEach(function(o){if(o.gap){t+=step*o.gap*.5;return}ev.push({t:t,d:step*.9,c:o.c});t+=step});var vf=cp.vfx&&cp.vfx!=='inherit'?cp.vfx:((ac.voice||{}).fx||'none'),va=cp.vfa!=null?cp.vfa:((ac.voice||{}).fa==null?.6:ac.voice.fa);return{v:v,ev:ev,fx:vf,fa:va,dur:span}};
-function speak(c,out,sc,w0,t0){if(sc.fx&&sc.fx!=='none'){var rt=RATE[sc.fx];if(rt&&rt!==1)sc.v=Object.assign({},sc.v,{f:sc.v.f*rt});out=fxChain(c,out,sc.fx,sc.fa,w0,sc.dur+(sc.ev.length?sc.ev[sc.ev.length-1].t:0))}sc.ev.forEach(function(e){var w=w0+e.t-t0;if(w<w0-.2)return;var v=sc.v,vow='aeiou'.charAt(e.c%5),fm=VF[vow],contour=1+.16*Math.sin(e.c*1.7)+.05*Math.sin(e.t*9),f=v.f*contour;var o=c.createOscillator(),g=c.createGain();o.type=v.id==='robot'?'square':v.id==='monster'?'sawtooth':'sawtooth';o.frequency.setValueAtTime(f*1.05,w);o.frequency.linearRampToValueAtTime(f*.96,w+e.d);
-  var f1=c.createBiquadFilter(),f2=c.createBiquadFilter();f1.type=f2.type='bandpass';var sh=v.id==='deep'||v.id==='monster'?.8:v.id==='child'||v.id==='squeak'?1.25:1;f1.frequency.value=fm[0]*sh;f2.frequency.value=fm[1]*sh;f1.Q.value=f2.Q.value=v.id==='robot'?9:5;var g1=c.createGain(),g2=c.createGain();g1.gain.value=1.1;g2.gain.value=.55;o.connect(f1);o.connect(f2);f1.connect(g1);f2.connect(g2);g1.connect(g);g2.connect(g);g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(.55,w+.015);g.gain.setValueAtTime(.5,w+Math.max(.02,e.d-.04));g.gain.linearRampToValueAtTime(0,w+e.d);g.connect(out);o.start(w);o.stop(w+e.d+.02);AU.src.push(o)})}
+A.voiceSched=function(P,cp){var ac=P.actors.filter(function(a){return a.id===cp.a})[0];if(!ac)return null;var v=vcfg(ac,P);if(v.id==='off')return null;var sy=syl(cp.text||''),span=(cp.t1-cp.t0)*.92,tot=0;sy.forEach(function(o){tot+=o.gap?o.gap*.5:1});if(!tot)return null;var step=Math.min(.2,span/tot)/v.spd,t=cp.t0+.04,ev=[];var stc=v.ax.st;sy.forEach(function(o,ix){if(o.gap){t+=step*o.gap*.5;if(ev.length)ev[ev.length-1].end=o.q?2:1;return}ev.push({t:t,d:step*.9*Math.min(1.1,stc),c:o.c,i:o.i});t+=step});if(ev.length&&!ev[ev.length-1].end)ev[ev.length-1].end=1;var vf=cp.vfx&&cp.vfx!=='inherit'?cp.vfx:((ac.voice||{}).fx||'none'),va=cp.vfa!=null?cp.vfa:((ac.voice||{}).fa==null?.6:ac.voice.fa);return{v:v,ev:ev,fx:vf,fa:va,dur:span}};
+function speak(c,out,sc,w0,t0){if(sc.fx&&sc.fx!=='none'){var rt=RATE[sc.fx];if(rt&&rt!==1)sc.v=Object.assign({},sc.v,{f:sc.v.f*rt});out=fxChain(c,out,sc.fx,sc.fa,w0,sc.dur+(sc.ev.length?sc.ev[sc.ev.length-1].t:0))}sc.ev.forEach(function(e){var w=w0+e.t-t0;if(w<w0-.2)return;var v=sc.v,vow='aeiou'.charAt(e.c%5),fm=VF[vow],ax=v.ax||{cv:.1,cp:1,q:.2,fl:.1,sh:1,vb:1,wh:0},contour=1+.1*Math.sin(e.c*1.7)+(ax.cv)*.6*Math.sin(e.t*5.5*ax.cp+e.c)+.04*ax.vb*Math.sin(e.t*9*ax.vb),f=v.f*contour,endM=e.end===2?1+ax.q:e.end===1?1-ax.fl:1;var o=c.createOscillator(),g=c.createGain();o.type=v.id==='robot'?'square':v.id==='monster'?'sawtooth':'sawtooth';o.frequency.setValueAtTime(f*1.05,w);o.frequency.linearRampToValueAtTime(f*.96*endM,w+e.d);
+  var f1=c.createBiquadFilter(),f2=c.createBiquadFilter();f1.type=f2.type='bandpass';var sh=(v.id==='deep'||v.id==='monster'?.8:v.id==='child'||v.id==='squeak'?1.25:1)*ax.sh;f1.frequency.value=fm[0]*sh;f2.frequency.value=fm[1]*sh;f1.Q.value=f2.Q.value=v.id==='robot'?9:5;var g1=c.createGain(),g2=c.createGain();g1.gain.value=1.1;g2.gain.value=.55;o.connect(f1);o.connect(f2);f1.connect(g1);f2.connect(g2);g1.connect(g);g2.connect(g);g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(.55,w+.015);g.gain.setValueAtTime(.5,w+Math.max(.02,e.d-.04));g.gain.linearRampToValueAtTime(0,w+e.d);g.connect(out);o.start(w);o.stop(w+e.d+.02);AU.src.push(o)})}
 A.voiceMouth=function(P,ac,t){if(P.voiceOn===false)return null;var cs=P.caps;for(var i=0;i<cs.length;i++){var cp=cs[i];if(cp.a!==ac.id||t<cp.t0||t>=cp.t1)continue;var key=cp.text+'|'+cp.t0+'|'+cp.t1+'|'+cp.a+'|'+JSON.stringify(ac.voice||0)+(ac.ch.species||'')+(ac.ch.h||1),ce=VC.get(cp);if(!ce||ce.k!==key){ce={k:key,s:A.voiceSched(P,cp)};VC.set(cp,ce)}var sc=ce.s;if(!sc)return null;var best=0;sc.ev.forEach(function(e){var k=t-e.t;if(k>=0&&k<e.d){var x=Math.sin(Math.PI*k/e.d);best=Math.max(best,.25+.65*x*(.6+.4*Math.abs(Math.sin(e.c))))}});return best}return null};
-A.audioStart=function(P,t0,rec){var c=ctxGet();if(!c)return null;A.audioStop();var m=c.createGain();m.gain.value=P.vol==null?1:P.vol;m.connect(c.destination);AU.master=m;var dest=null;if(rec){dest=c.createMediaStreamDestination();m.connect(dest)}
+A.audioStart=function(P,t0,rec,opt){var c=ctxGet();if(!c)return null;A.audioStop();var m=c.createGain();m.gain.value=P.vol==null?1:P.vol;m.connect(c.destination);AU.master=m;var dest=null;if(rec){dest=c.createMediaStreamDestination();m.connect(dest)}
  var now=c.currentTime+.1;(P.sfx||[]).forEach(function(ev){if(ev.t>=t0-.001&&SF[ev.id])SF[ev.id](c,m,now+ev.t-t0,ev.v==null?1:ev.v)});
- if(P.voiceOn!==false)(P.caps||[]).forEach(function(cp){if(cp.a==null||cp.a===-1||cp.t1<t0)return;var sc=A.voiceSched(P,cp);if(sc)speak(c,m,sc,now,t0)});
+ if(P.voiceOn!==false&&!(opt&&opt.noVoice))(P.caps||[]).forEach(function(cp){if(cp.a==null||cp.a===-1||cp.t1<t0)return;var sc=A.voiceSched(P,cp);if(sc)speak(c,m,sc,now,t0)});
  if(P.music&&P.music.id)music(c,m,P.music.id,Math.max(1,P.dur-t0),now,P.music.vol==null?.35:P.music.vol);
  (P.clips||[]).forEach(function(cl){var b=AU.buf[cl.id];if(!b)return;var r=RATE[cl.fx]||1,end=cl.t+b.duration/r;if(end<t0)return;playClip(c,m,cl,now+Math.max(0,cl.t-t0),Math.max(0,(t0-cl.t)*r))});
  return dest?dest.stream:null};
