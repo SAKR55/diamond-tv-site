@@ -1,4 +1,4 @@
-/* DIAMOND HUB Studio — محرر التصميم (Canvas) */
+/* DIAMOND HUB Studio — استيديو التصميم (Canvas) */
 (function(){
 var SD=window.SD;
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
