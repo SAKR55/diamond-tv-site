@@ -127,3 +127,21 @@ A.realP.seat=function(c,pr,s,u){var ty=pr.type,fl=pr.flip?-1:1,wood=pr.col||'#a1
  c.restore()};
 
 })();
+
+/* ===== تدرّج لوني وإضاءة سينمائية (مفتاح دافئ + إضاءة حافة + توهّج + فينيت ناعم) ===== */
+(function(){var od=A.draw,tmp=null,tc=null;
+ A.draw=function(c,P,t,o){var r=od.apply(this,arguments);if(!(P&&P.engAr)||P.noGrade)return r;
+  try{var cv=c.canvas;if(!cv)return r;var W=cv.width,H=cv.height;
+   /* توهّج: نسخة مصغّرة مموّهة تُضاف بالشاشة */
+   var sw=Math.max(64,W>>2),sh=Math.max(36,H>>2);if(!tmp||tmp.width!==sw||tmp.height!==sh){tmp=document.createElement('canvas');tmp.width=sw;tmp.height=sh;tc=tmp.getContext('2d')}
+   tc.save();tc.filter='blur(5px) brightness(1.25) contrast(1.35)';tc.drawImage(cv,0,0,sw,sh);tc.restore();
+   c.save();c.globalCompositeOperation='screen';c.globalAlpha=.22;c.drawImage(tmp,0,0,W,H);c.restore();
+   /* مفتاح دافئ من الأعلى-اليمين وتعتيم بارد في الظل */
+   c.save();c.globalCompositeOperation='soft-light';var g=c.createLinearGradient(W*.85,0,W*.1,H);g.addColorStop(0,'rgba(255,208,140,.55)');g.addColorStop(.55,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(60,80,170,.45)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();
+   /* تباين وتشبّع خفيفان */
+   c.save();c.globalCompositeOperation='overlay';c.globalAlpha=.16;c.drawImage(cv,0,0);c.restore();
+   /* فينيت ناعم */
+   c.save();var v=c.createRadialGradient(W/2,H*.5,Math.min(W,H)*.45,W/2,H*.5,Math.max(W,H)*.78);v.addColorStop(0,'rgba(10,10,30,0)');v.addColorStop(1,'rgba(10,10,30,.34)');c.fillStyle=v;c.fillRect(0,0,W,H);c.restore();
+  }catch(e){}
+  return r};
+})();
