@@ -154,7 +154,7 @@ function mv(m,v){return[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v
 function ad(a,b){return[a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
 function cl(v,a,b){return v<a?a:v>b?b:v}
 A.faceHook=function(c,PR,hc,R,hr,pose,ch,sp,flat,u,ol,olc){
- if(!(A._cur&&A._cur.engAr)||sp!=='human'||ch.photo)return false;
+ if(A.faceStyle!=='pixar'||!(A._cur&&A._cur.engAr)||sp!=='human'||ch.photo)return false;
  var fw=PR.view(mv(R,[0,0,1])),fz=fw[2];if(fz<.08)return true;
  var rv=PR.view(mv(R,[1,0,0])),ang=Math.atan2(-rv[1],rv[0]),sc=hr*PR(hc)[3],sx=Math.sqrt(fz),skin=ch.skin||'#f1c27d',hair=ch.hairC||'#3b2a20',fem=!!(ch.dress||/^(ponytail|bun|long)$/.test(ch.hair||''));
  function sf(x,y){return PR(ad(hc,mv(R,[x*hr,y*hr,Math.sqrt(Math.max(0,1-x*x-y*y))*hr])))}

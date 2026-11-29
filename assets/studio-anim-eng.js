@@ -8,9 +8,9 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 var K={h:.8,hd:1.35,eyes:'cute',blush:true,brows:true};
 function kid(o){return Object.assign({},K,o)}
 var CHARS=[
- {n:'Sam',f:0,c:kid({hair:'short',hairC:'#3b2a20',skin:'#f1c27d',shirt:'#2563eb',pants:'#1e3a8a',shoes:'#f8fafc',eyeC:'#3b2a20',g:1})},
+ {n:'Sam',f:0,c:kid({hair:'spiky',hairC:'#e9a23b',skin:'#e3a869',shirt:'#7c3aed',pants:'#166534',shoes:'#dc2626',eyeC:'#3b2a20',g:1})},
  {n:'Lily',f:1,c:kid({hair:'ponytail',hairC:'#7c2d12',skin:'#f6d3b0',shirt:'#ec4899',pants:'#7c3aed',shoes:'#831843',dress:'#ec4899',lash:true,g:.95,h:.78,eyeC:'#14532d'})},
- {n:'Tom',f:0,c:kid({hair:'spiky',hairC:'#b45309',skin:'#fde0c5',shirt:'#16a34a',pants:'#334155',shoes:'#ef4444',g:1,eyeC:'#1e3a8a'})},
+ {n:'Tom',f:0,c:kid({hair:'spiky',hairC:'#b45309',skin:'#fde0c5',shirt:'#0ea5e9',pants:'#7c2d12',shoes:'#dc2626',g:1,eyeC:'#1e3a8a'})},
  {n:'Mia',f:1,c:kid({hair:'bun',hairC:'#111827',skin:'#e0ac69',shirt:'#f59e0b',pants:'#0ea5e9',shoes:'#f8fafc',dress:'#f59e0b',lash:true,g:.95,h:.78,eyeC:'#3b2a20'})},
  {n:'Omar',f:0,c:kid({hair:'short',hairC:'#1f2937',skin:'#c68642',shirt:'#f97316',pants:'#1e293b',shoes:'#fde047',ac:'glasses',accC:'#1e293b',g:1,eyeC:'#3b2a20'})},
  {n:'Sara',f:1,c:kid({hair:'long',hairC:'#1f2937',skin:'#d9a066',shirt:'#8b5cf6',pants:'#ec4899',shoes:'#f8fafc',dress:'#8b5cf6',lash:true,g:.95,h:.78,eyeC:'#3b2a20'})},
