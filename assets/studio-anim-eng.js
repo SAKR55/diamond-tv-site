@@ -96,7 +96,7 @@ var WSPD=112; /* وحدات/ث للمشي السعيد (spd 150 × .75) */
 function propsFor(theme,x0,dist){var L=[],types={field:['tree','tree','bush','flower','pine','bush','flower'],city:['house','lamp','house','sign','house','lamp','car'],beach:['palm','rock','palm','bush','rock'],snow:['pine','pine','rock','pine'],village:['house','tree','house','bush'],forest:['pine','tree','tree','bush','pine']}[theme]||['tree','bush','flower'];
  var n=0,sx=x0-500;while(sx<x0+dist+900){var ty=types[n%types.length],big=ty==='house'?2.2:ty==='tree'||ty==='pine'||ty==='palm'?1.5:ty==='car'?1.5:1.1,near=(n%3===1)&&(ty==='bush'||ty==='flower'||ty==='lamp'||ty==='rock'||ty==='sign');
   L.push({type:ty,x:Math.round(sx),y:0,z:near?-60:-(240+(n*53%160)),s:near?1:big,col:'',text:ty==='sign'?'ENGLISH':''});sx+=330+(n*71%140);n++}return L}
-var ASP={'1920x1080':1,'1280x720':1,'1080x1920':.8,'1080x1350':.88,'1080x1080':.85};
+var ASP={'1920x1080':1,'1280x720':1,'1080x1920':.6,'1080x1350':.78,'1080x1080':.8};
 function build(P,text,cfg){cfg=cfg||{};var ps=parse(text);if(!ps.scenes.length)return 0;var ar=cfg.aspect||'1920x1080',zk=ASP[ar]||1,wh=ar.split('x');P.w=+wh[0];P.h=+wh[1];P.engAr=ar;
  var x=X();P.actors=[];P.props=[];P.caps=[];P.bgs=[];P.camKeys=[];P.sfx=[];P.fx=[];P.clips=[];P.music=cfg.music?{id:cfg.music,vol:.25}:null;P.mode3d=false;P.follow=null;P.life=true;P.vignette=cfg.pro!==false;P.grain=false;P.autoSfx=true;
  var names=[];ps.scenes.forEach(function(s){s.lines.forEach(function(l){if(names.indexOf(l.who)<0)names.push(l.who)})});names=names.slice(0,4);
