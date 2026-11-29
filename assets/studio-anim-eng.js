@@ -20,7 +20,7 @@ var CHARS=[
 A.ENG_CHARS=CHARS;
 
 /* ---------- موضوعات السيناريو (محادثات واقعية بسيطة للأطفال) ---------- */
-var BGN={field:'sky',park:'sky',garden:'sky',city:'city',street:'city',beach:'beach',sea:'beach',snow:'snow',school:'classroom',classroom:'classroom',room:'room',home:'room',kitchen:'kitchen',village:'village',forest:'forest',night:'night',market:'village',camp:'forest'};
+var BGN={field:'sky',park:'sky',garden:'sky',city:'city',street:'city',beach:'beach',sea:'beach',snow:'snow',school:'classroom',classroom:'classroom',room:'room',home:'room',kitchen:'kitchen',village:'village',forest:'forest',night:'night',market:'village',camp:'forest',magic:'magic',rainbow:'magic',fantasy:'magic',dusk:'dusk',sunset:'dusk'};
 var TOPICS=[
  {id:'hello',n:'👋 التعارف والتحية',s:['@ field walk',
   'A: Hello! My name is {A}. (wave)','B: Hi {A}! I am {B}. Nice to meet you! (wave)','A: Nice to meet you too! How are you today?','B: I am fine, thank you. And you?','A: I am great! The sun is shining. (smile)','B: Yes! It is a beautiful day. Let us walk in the park.','A: Good idea! I love walking with friends.',
@@ -50,6 +50,7 @@ var TOPICS=[
  {id:'sports',n:'⚽ الرياضة واللعب',s:['@ field walk','A: Do you like sports, {B}?','B: Yes! I love football. (jump)','A: Me too! Let us play in the park. (point)','@ field talk','B: Pass me the ball! (point)','A: Here you go! Run, run! (jump)','B: Goal! I scored a goal! (celebrate)','A: Great job! You are very fast! (clap)']},
  {id:'restaurant',n:'🍽️ في المطعم',s:['@ kitchen talk','A: I am hungry, {B}. Let us eat! (smile)','B: Look at the menu. I want pizza. (point)','A: I would like a burger and juice, please.','B: And a glass of water for me, please.','A: Yummy! The food is delicious. (smile)','B: Can we have the bill, please?','A: Thank you! It was a great lunch. (smile)']},
  {id:'morning',n:'🌞 روتين الصباح',s:['@ room talk','A: Good morning, {B}! Wake up! (wave)','B: Good morning! I am sleepy. (think)','A: Let us brush our teeth and wash our faces.','@ kitchen talk','B: What is for breakfast today?','A: Eggs, bread and milk. (point)','B: Yummy! I love breakfast. (smile)','A: Now let us go to school! (celebrate)']},
+ {id:'rainbow',n:'🌈 قوس قزح والحديقة السحرية',s:['@ magic walk','A: Look, {B}! A rainbow! (point)','B: Wow! It is so beautiful. I can see seven colors.','A: Red, orange, yellow, green, blue and purple.','B: The trees are pink and purple. It is like a dream!','A: Let us walk to the top of the hill.','@ dusk walk','B: The sun is going down. The sky is orange and pink.','A: I love sunsets. They make me feel calm.','B: Me too. Soon we will see the stars.','A: What a magical day! (smile)']},
  {id:'bye',n:'🌅 الوداع (يُضاف في النهاية)',s:['@ field walk',
   'A: It is getting late. Time to go home.','B: Thank you for a wonderful day, {A}! (smile)','A: Goodbye, {B}! See you tomorrow! (wave)','B: Goodbye, {A}! Bye bye, everyone! (wave)']}
 ];
@@ -159,7 +160,7 @@ function build(P,text,cfg){cfg=cfg||{};var ps=parse(text);if(!ps.scenes.length)r
   actors.forEach(function(ac){var inS=xs[ac.name]!=null,q=A.defPose();if(ac.keys.length)ac.keys[ac.keys.length-1].e='hold';q.p[0]=inS?xs[ac.name]:X0+9000;q.b.hip=[0,inS?(sc.mode==='walk'?68:(xs[ac.name]<X0?38:-38)):0,0];A.setKey(ac,ts,q,'io')});
   if(sc.mode==='walk'){sp.forEach(function(nm){A.applyPreset(P,byName[nm],'wlk_happy',ts+.05,T-.1,{speed:.75,ret:false,sfx:true})});
    var mid=X0+(sp.length-1)*62;P.camKeys.push({t:R(ts),c:{yaw:0,pitch:0,zoom:1.75*zk,tx:mid+30,ty:92,tz:0},e:'lin'});P.camKeys.push({t:R(ts+T-.1),c:{yaw:0,pitch:0,zoom:1.75*zk,tx:mid+dist*.97+30,ty:92,tz:0},e:'lin'});
-   propsFor(sc.theme,X0,dist).forEach(function(p){P.props.push(p)})}
+   propsFor(sc.theme,X0,dist).forEach(function(p,pi){if(/^(magic|dusk)$/.test(sc.theme)&&/^(tree|bush|flower)$/.test(p.type))p.col=['#e879a9','#a78bfa','#f472b6','#8b5cf6'][pi%4];P.props.push(p)})}
   else if(sc.sit){var indoor=/^(classroom|room|kitchen)$/.test(sc.bg);sp.forEach(function(nm){var ac=byName[nm],fl=xs[nm]>=X0;if(indoor||sp.length<2)P.props.push({type:'chair',x:Math.round(xs[nm]+(fl?18:-18)),y:0,z:-6,s:1,col:'',text:'',flip:fl});A.applyPreset(P,ac,'sit',ts+.15,1,{ret:false,sfx:false})});
    if(!indoor&&sp.length>1)P.props.push({type:'bench',x:X0,y:0,z:-8,s:1.35,col:'#92400e',text:''});if(indoor&&sp.length>1)P.props.push({type:'table',x:X0,y:0,z:-70,s:.9,col:'',text:''});
    propsFor(sc.theme,X0-900,1700).filter(function(p){return/^(tree|pine|palm|house|lamp)$/.test(p.type)&&Math.abs(p.x-X0-80)>260}).forEach(function(p){if(!indoor){p.z=-300;P.props.push(p)}})}
