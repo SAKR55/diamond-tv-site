@@ -114,7 +114,7 @@ function renderZones(){var sel=[1,2,3].map(function(i){return $('z'+i).value}).f
  rows.forEach(function(r,ri){h+='<div class="zg"><div class="zn">'+r.n+'</div>';for(var u2=0;u2<24;u2++){var d2=new Date(day.getTime()+u2*36e5),hh=hourIn(r.z,d2),inw=hh>=ws&&hh<we,ok=best.indexOf(u2)>=0;h+='<div class="zc'+(inw?' w':'')+(ok?' b':'')+'" title="'+hh+':00">'+hh+'</div>'}h+='</div>'});
  var txt;
  if(rows.length<2)txt='اختر مدينتين على الأقل.';else if(!best.length)txt='لا توجد ساعة عمل مشتركة في هذا اليوم ضمن ساعات العمل المحددة. وسّع ساعات العمل أو اقبل وقتًا خارج الدوام لأحدهم.';
- else{var d3=new Date(day.getTime()+best[0]*36e5);txt='✅ أفضل نافذة مشتركة: '+best.length+(best.length>2&&best.length<11?' ساعات.':' ساعة.') ابدأ من: '+rows.map(function(r){return r.n+' '+pad(hourIn(r.z,d3))+':00'}).join(' · ')}
+ else{var d3=new Date(day.getTime()+best[0]*36e5);txt='✅ أفضل نافذة مشتركة: '+best.length+(best.length>2&&best.length<11?' ساعات.':' ساعة.')+' ابدأ من: '+rows.map(function(r){return r.n+' '+pad(hourIn(r.z,d3))+':00'}).join(' · ')}
  $('zout').innerHTML=h+'<p><b>'+txt+'</b></p><p class="mn">الصف الملوّن = ساعات العمل لكل مدينة، والأخضر = ساعة مناسبة للجميع. يراعي التوقيت الصيفي تلقائيًا.</p>'}
 /* ===== المحضر ===== */
 function parseNotes(t){t=nd(t);var L=t.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean),act=[],dec=[],qs=[],oth=[];
