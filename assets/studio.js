@@ -198,6 +198,9 @@ function pmove(ev){if(!drag){if(ev.target===ov){var p=pt(ev),ha=handleAt(p);ov.s
   // نقطة الارتكاز: الحافة المقابلة
   var ax=-h[0]*ow/2,ay=-h[1]*oh/2;var ex=-h[0]*nw/2,ey=-h[1]*nh/2;var a=(o.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);var ocx=o.x+ow/2,ocy=o.y+oh/2;var ap={x:ocx+ax*ca-ay*sa,y:ocy+ax*sa+ay*ca};var ncx=ap.x-(ex*ca-ey*sa),ncy=ap.y-(ex*sa+ey*ca);
   if(e.type==='text'){if(h[0]&&h[1]){e.fs=Math.max(6,o.fs*nw/ow);e.w=nw}else if(h[0])e.w=nw;e.x=ncx-e.w/2;e.y=ncy-e.h/2;if(h[1]&&!h[0]){e.y=o.y}else{}}else{e.w=nw;e.h=nh;e.x=ncx-nw/2;e.y=ncy-nh/2}}
+  if(!e.rot&&!ev.altKey&&e.type!=='text'){var th2=8/zoom,X=[0,D.w/2,D.w],Y=[0,D.h/2,D.h];D.els.forEach(function(o){if(o===e||o.hide)return;X.push(o.x,o.x+o.w/2,o.x+o.w);Y.push(o.y,o.y+o.h/2,o.y+o.h)});
+   if(h[0]){var ed=h[0]>0?e.x+e.w:e.x,bx=null;X.forEach(function(v){if(Math.abs(v-ed)<th2&&(bx===null||Math.abs(v-ed)<Math.abs(bx-ed)))bx=v});if(bx!==null){if(h[0]>0)e.w=Math.max(20,bx-e.x);else{var r0=e.x+e.w;e.x=bx;e.w=Math.max(20,r0-bx)}guides.push(['v',bx])}}
+   if(h[1]){var ed2=h[1]>0?e.y+e.h:e.y,by=null;Y.forEach(function(v){if(Math.abs(v-ed2)<th2&&(by===null||Math.abs(v-ed2)<Math.abs(by-ed2)))by=v});if(by!==null){if(h[1]>0)e.h=Math.max(10,by-e.y);else{var b0=e.y+e.h;e.y=by;e.h=Math.max(10,b0-by)}guides.push(['h',by])}}}
  draw()}
 function pup(){if(!drag)return;var d=drag;drag=null;guides=[];if(d.m!=='mv'||d.moved)push();draw();props()}
 function key(ev){if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||!root||!root.isConnected)return;var k=ev.key,c=ev.ctrlKey||ev.metaKey;
