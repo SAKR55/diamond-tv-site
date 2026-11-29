@@ -123,6 +123,58 @@ for f in glob.glob(R+'/**/index.html',recursive=True):
     s=rd(f)
     if 'og:image' not in s and '<title>' in s and 'noindex' not in s[:4000]:
         wr(f,s.replace('</head>','<meta property="og:image" content="%s/assets/og.png"><meta name="twitter:card" content="summary_large_image"></head>'%BASE,1));bump('og')
+# ---------- 10) مقالات ذات صلة لكل مقال + أوصاف قصيرة ----------
+STOP=set('هذا هذه التي الذي على من في إلى عن مع أو كيف ماذا لماذا دليل شرح مجانا مجانًا بالعربية الموقع أداة أدوات خطوات عملية الذكاء الاصطناعي'.split())
+def toks(t): return set(w for w in re.findall(r'[\u0600-\u06FFa-zA-Z0-9]{3,}',t) if w not in STOP)
+art={}
+for f in glob.glob(R+'/articles/*/index.html'):
+    s=rd(f)
+    if re.search(r'name="robots"[^>]*noindex',s): continue
+    slug=f.split('/')[-2];t=title_of(s);m=re.search(r'name="description" content="(.*?)"',s)
+    art[slug]=dict(f=f,t=t,d=html.unescape(m.group(1)) if m else '',tk=toks(t+' '+(m.group(1) if m else '')),inl=0)
+for a in art.values():
+    for x in re.findall(r'href="/articles/([^"/]+)/"',rd(a['f'])):
+        if x in art and x!=a['f'].split('/')[-2]: art[x]['inl']+=1
+for slug,a in art.items():
+    s=rd(a['f'])
+    if len(a['d'])<70:
+        m=re.search(r'<article.*?<p>(.*?)</p>',s,re.S) or re.search(r'<p>(.{80,}?)</p>',s,re.S)
+        if m:
+            nd=re.sub(r'<[^>]+>','',m.group(1)).strip()
+            nd=(nd[:155].rsplit(' ',1)[0]+'…') if len(nd)>158 else nd
+            if len(nd)>=70:
+                o=re.search(r'name="description" content="(.*?)"',s)
+                if o: s=s.replace(o.group(0),'name="description" content="%s"'%esc(nd),1);wr(a['f'],s);bump('desc')
+    if 'data-rel2' in s or '</article></main>' not in s: continue
+    sc=[]
+    for o,b in art.items():
+        if o==slug: continue
+        j=len(a['tk']&b['tk'])/(len(a['tk']|b['tk']) or 1)
+        sc.append((j-0.012*b['inl'],o))
+    sc.sort(reverse=True);pick=[o for _,o in sc[:5]]
+    for o in pick: art[o]['inl']+=1
+    blk='<section data-rel2="1" style="margin-top:28px"><h2 class="h2">اقرأ أيضًا</h2><ul style="line-height:2">'+''.join('<li><a href="/articles/%s/">%s</a></li>'%(o,esc(art[o]['t'])) for o in pick)+'</ul><p><a href="/articles/">كل المقالات</a> · <a href="/tools/">الأدوات المجانية</a> · <a href="/site-index/">فهرس الموقع</a></p></section>'
+    wr(a['f'],s.replace('</article></main>',blk+'</article></main>',1));bump('rel2')
+# ---------- 11) معايير المحاسبة: روابط أشقاء + صفحات الإنجليزية من مركز الأدوات ----------
+std=sorted(glob.glob(R+'/accounting/standards/*/index.html'))
+info=[]
+for f in std:
+    s=rd(f);info.append((f,'/'+os.path.relpath(f,R).replace('index.html',''),title_of(s)))
+for i,(f,u,t) in enumerate(info):
+    s=rd(f)
+    if 'data-rel3' in s or '<footer class="pf"' not in s: continue
+    pick=[info[(i+k)%len(info)] for k in (1,2,3,-1,-2,7) if info[(i+k)%len(info)][1]!=u][:6]
+    blk='<section class="sec" data-rel3="1"><div class="wrap"><h2>معايير ذات صلة</h2><ul style="columns:2;line-height:2">'+''.join('<li><a href="%s">%s</a></li>'%(x[1],esc(x[2])) for x in pick)+'</ul><p><a href="/accounting/">مرجع المحاسب</a> · <a href="/business/finance/">أدوات المحاسبة والمالية</a></p></div></section>'
+    wr(f,s.replace('<footer class="pf"',blk+'<footer class="pf"',1));bump('rel3')
+tf=R+'/tools/index.html'
+if os.path.exists(tf):
+    s=rd(tf)
+    if 'data-en="1"' not in s and '<footer class="pf"' in s:
+        en=[]
+        for f in sorted(glob.glob(R+'/en/*/index.html')):
+            t=re.search(r'<title>(.*?)</title>',rd(f),re.S);en.append(('/en/'+f.split('/')[-2]+'/',html.unescape(t.group(1)).split('|')[0].strip() if t else f.split('/')[-2]))
+        blk='<section class="sec" data-en="1"><div class="wrap" dir="ltr" style="text-align:left"><h2>Free tools in English</h2><ul style="columns:2;line-height:2">'+''.join('<li><a hreflang="en" href="%s">%s</a></li>'%(u,esc(t)) for u,t in en)+'</ul></div></section>'
+        wr(tf,s.replace('<footer class="pf"',blk+'<footer class="pf"',1));bump('en')
 # ---------- 7) llms.txt + robots ----------
 L=R+'/llms.txt';s=rd(L)
 if 'استوديو التصميم' not in s:
