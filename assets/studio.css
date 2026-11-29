@@ -156,3 +156,4 @@ body:has(#studio),body:has(#vstudio){overflow:hidden}
 @media(max-width:900px){#st-hbar #st-tabs button{width:60px}}
 #vstudio input:not([type=range]):not([type=color]),#studio input:not([type=range]):not([type=color]){background:#fff!important;color:#1e293b!important;border:1px solid #dbe3ee}
 #vstudio [style*="#c4b5fd"],#vstudio [style*="#a78bfa"]{color:#6d28d9!important}
+.ps-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ps-row button,#e-rs{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}#e-rs{width:100%;margin-top:6px}
