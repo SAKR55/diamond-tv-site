@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private ProgressBar bar;
+    private TextView starTv;
     private SwipeRefreshLayout swipe;
     private TextView titleTv;
     private LinearLayout nav;
@@ -124,6 +125,7 @@ public class MainActivity extends Activity {
                 bar.setVisibility(View.GONE);
                 swipe.setRefreshing(false);
                 updateChrome(url);
+                if (url != null && url.startsWith("https://")) Store.addRecent(MainActivity.this, v.getTitle() == null ? url : v.getTitle(), url);
                 if (url != null && url.startsWith("https://")) v.evaluateJavascript(hookJs, null);
             }
 
@@ -230,7 +232,7 @@ public class MainActivity extends Activity {
         top.setBackgroundColor(Color.parseColor("#7c3aed"));
         top.setPadding(dp(6), 0, dp(6), 0);
         top.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        TextView back = icon("→", v -> { if (web.canGoBack()) web.goBack(); else web.loadUrl(HOME); });
+        TextView back = icon("→", v -> { if (web.canGoBack()) web.goBack(); else finish(); });
         titleTv = new TextView(this);
         titleTv.setText("DIAMOND HUB");
         titleTv.setTextColor(Color.WHITE);
@@ -239,10 +241,18 @@ public class MainActivity extends Activity {
         titleTv.setSingleLine(true);
         titleTv.setEllipsize(android.text.TextUtils.TruncateAt.END);
         titleTv.setPadding(dp(8), 0, dp(8), 0);
+        starTv = icon("☆", v -> {
+            String u = web.getUrl();
+            if (u == null || u.contains("android_asset")) return;
+            boolean on = Store.toggleFav(this, web.getTitle() == null ? u : web.getTitle(), u);
+            starTv.setText(on ? "★" : "☆");
+            android.widget.Toast.makeText(this, on ? "أُضيفت للمفضلة" : "أُزيلت من المفضلة", android.widget.Toast.LENGTH_SHORT).show();
+        });
         TextView share = icon("⤴", v -> shareCurrent());
         TextView menu = icon("⋮", v -> showMenu(v));
         top.addView(back, new LinearLayout.LayoutParams(dp(44), dp(52)));
         top.addView(titleTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        top.addView(starTv, new LinearLayout.LayoutParams(dp(44), dp(52)));
         top.addView(share, new LinearLayout.LayoutParams(dp(44), dp(52)));
         top.addView(menu, new LinearLayout.LayoutParams(dp(44), dp(52)));
         top.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
@@ -273,7 +283,14 @@ public class MainActivity extends Activity {
             t.setTextSize(11);
             t.setTextColor(Color.parseColor("#64748b"));
             t.setPadding(0, dp(6), 0, dp(6));
-            t.setOnClickListener(v -> web.loadUrl("https://" + HOST + path + "?source=app"));
+            final boolean isHome = path.equals("/");
+            t.setOnClickListener(v -> {
+                if (isHome) {
+                    Intent h = new Intent(this, HomeActivity.class);
+                    h.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(h);
+                } else web.loadUrl("https://" + HOST + path + "?source=app");
+            });
             nav.addView(t, new LinearLayout.LayoutParams(0, dp(56), 1f));
             navItems[i] = t;
         }
@@ -282,6 +299,7 @@ public class MainActivity extends Activity {
 
     private void updateChrome(String url) {
         if (url == null) return;
+        if (starTv != null) starTv.setText(Store.isFav(this, url) ? "★" : "☆");
         Uri u = Uri.parse(url);
         String p = u.getPath() == null ? "/" : u.getPath();
         int active = -1;
@@ -328,7 +346,7 @@ public class MainActivity extends Activity {
                     break;
                 case 5:
                     new AlertDialog.Builder(this).setTitle("DIAMOND HUB")
-                            .setMessage("الإصدار 1.1.0\nأدوات واستوديو وتعلّم بالعربية.\nالموقع: diamond-tv.shop")
+                            .setMessage("الإصدار 1.2.0\nأدوات واستوديو وتعلّم بالعربية.\nالموقع: diamond-tv.shop")
                             .setPositiveButton("حسنًا", null).show();
                     break;
             }

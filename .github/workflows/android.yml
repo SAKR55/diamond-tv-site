@@ -18,6 +18,8 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
+      - name: Bundle search index
+        run: mkdir -p android/app/src/main/assets && cp search-index.json android/app/src/main/assets/
       - name: Build debug APK (installable)
         run: gradle -p android assembleDebug --no-daemon
       - name: Publish APK as a GitHub Release (public download link)
