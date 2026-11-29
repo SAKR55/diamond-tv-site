@@ -270,4 +270,21 @@
       Z.forEach(function (z) { var s = new Intl.DateTimeFormat(AR ? 'ar-EG-u-nu-latn' : 'en-US', { timeZone: z[0], weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(u)); html += row(t(z[1], z[2]), s) }); out(html) })
   };
   if (T[tool]) T[tool]();
+  /* مشترك: رابط مشاركة النتيجة + طباعة + نسخ + حفظ آخر مدخلات */
+  (function () {
+    if (!T[tool] || tool === 'timer' || tool === 'password' || tool === 'random') return;
+    var KEY = 'dhu_' + tool, els = function () { return [].slice.call(root.querySelectorAll('input:not([type=color]):not([type=range]),select,textarea')).filter(function (e) { return e.id }) };
+    function save() { var o = {}; els().forEach(function (e) { o[e.id] = e.type === 'checkbox' ? (e.checked ? 1 : 0) : e.value }); return o }
+    function load(o) { var ch = false; els().forEach(function (e) { if (o[e.id] == null) return; if (e.type === 'checkbox') e.checked = !!+o[e.id]; else e.value = o[e.id]; ch = true }); els().forEach(function (e) { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })) }); return ch }
+    var shared = null; try { var m = /[#&]s=([^&]+)/.exec(location.hash); if (m) shared = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))) } catch (e) { }
+    if (shared) load(shared); else { try { var sv = localStorage.getItem(KEY); if (sv) load(JSON.parse(sv)) } catch (e) { } }
+    var bar = document.createElement('div'); bar.className = 'u-tb'; bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0';
+    bar.innerHTML = '<button type="button" class="u-b u-s" data-a="lnk">🔗 ' + t('رابط مشاركة', 'Share link') + '</button><button type="button" class="u-b u-s" data-a="prt">🖨 ' + t('طباعة النتيجة', 'Print') + '</button><button type="button" class="u-b u-s" data-a="rst">↺ ' + t('مسح', 'Reset') + '</button>';
+    var o = $('.u-out'); if (o) o.parentNode.insertBefore(bar, o.nextSibling);
+    var tm; root.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(save())) } catch (e) { } }, 400) });
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var a = b.getAttribute('data-a');
+      if (a === 'lnk') { var u = location.href.split('#')[0] + '#s=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(save()))))); try { navigator.clipboard.writeText(u) } catch (x) { var ta = document.createElement('textarea'); ta.value = u; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove() } var ot = b.textContent; b.textContent = '✓ ' + t('تم نسخ الرابط', 'Link copied'); setTimeout(function () { b.textContent = ot }, 1600) }
+      if (a === 'prt') { var w = window.open('', '_blank'); if (!w) return; w.document.write('<!doctype html><html dir="' + (AR ? 'rtl' : 'ltr') + '"><meta charset="utf-8"><title>' + document.title + '</title><body style="font-family:system-ui,Segoe UI,Tahoma;padding:24px;max-width:640px;margin:auto"><h2>' + document.title.split('|')[0] + '</h2>' + (($('.u-out') || {}).innerHTML || '') + '<p style="color:#888;font-size:12px;margin-top:24px">diamond-tv.shop · ' + new Date().toLocaleString() + '</p><style>.u-r{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:6px 0}.u-big{font-size:34px;font-weight:800}button,.u-cp{display:none}</style></body></html>'); w.document.close(); w.focus(); setTimeout(function () { w.print() }, 300) }
+      if (a === 'rst') { try { localStorage.removeItem(KEY) } catch (x) { } history.replaceState(null, '', location.pathname + location.search); location.reload() } });
+  })();
 })();
