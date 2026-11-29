@@ -108,3 +108,55 @@ var old2=A.bgPost;
 A.bgPost=function(c,id,W,H,hz,t,u){var P=A._cur;if(P&&P.real!==0&&TREEBG[id]){var wd=A.windAt(P,t),lv=P.real==null?1:P.real,auto=id==='autumn',snow=id==='snowvillage',pal=auto?['#fbbf24','#ea580c','#9a3412']:snow?['#e2e8f0','#94a3b8','#475569']:['#8bd35a','#3f9a3a','#1f5f2b'];c.save();[[.07,.9,.9],[.93,1.0,.95],[.2,.55,.7],[.82,.6,.72]].forEach(function(p){realTree(c,W*p[0],hz+(p[2]>.8?26:6)*u*p[1],p[1]*(p[2]>.8?1.15:.8),u,t,wd,pal)});if(!snow)grass(c,W,H,hz,u,t,wd,id==='castle'&&false||auto);c.restore()}
  if(old2)old2(c,id,W,H,hz,t,u)};
 })();
+/* ===== إخراج سينمائي، خامات، كاميرا، أدوات حركة ===== */
+(function(){var A=window.DHAnim;if(!A)return;
+function R(x){return Math.round(x*100)/100}
+var tmp=null,prev=null,prevT=-9;
+function cv2(W,H){var c=document.createElement('canvas');c.width=W;c.height=H;return c}
+A.POSTS=[['glow','✨ توهّج (Bloom)',0,1,.5],['dof','🎯 عمق ميدان',0,1,.5],['tilt','🏙 تلسكوب مصغّر (Tilt-shift)',0,1,.5],['mblur','💨 ضبابية حركة',0,1,.4],['ca','🌈 انحراف لوني',0,1,.4],['comic','💥 كوميك (نقاط)',0,1,.6],['sketch','✏ رسم قلم/ورق',0,1,.8],['pixel','👾 بكسل',0,1,.5],['filmgrain','🎞 حبيبات فيلم',0,1,.5],['vhs','📼 VHS قديم',0,1,.6]];
+var oldDraw=A.draw;
+A.draw=function(c,P,t,o){oldDraw(c,P,t,o);var po=P.post;if(!po)return;var keys=Object.keys(po).filter(function(k){return po[k]>0});if(!keys.length){prev=null;return}
+ var W=c.canvas.width,H=c.canvas.height;if(!tmp||tmp.width!==W||tmp.height!==H)tmp=cv2(W,H);var x=tmp.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(c.canvas,0,0);
+ function blurred(px){var L=cv2(W,H),l=L.getContext('2d');l.filter='blur('+px+'px)';l.drawImage(tmp,0,0);l.filter='none';return L}
+ c.save();
+ if(po.mblur>0&&prev&&Math.abs(t-prevT)<.15&&Math.abs(t-prevT)>0){c.globalAlpha=Math.min(.7,po.mblur*.7);c.drawImage(prev,0,0);c.globalAlpha=1}
+ if(po.glow>0){var B=blurred(Math.round(10*H/720));c.globalCompositeOperation='screen';c.globalAlpha=po.glow*.8;c.filter='brightness(1.25)';c.drawImage(B,0,0);c.filter='none';c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+ if(po.dof>0||po.tilt>0){var B2=blurred(Math.round((po.dof>0?6*po.dof:5*po.tilt)*2*H/720)),m=cv2(W,H),mx=m.getContext('2d');mx.drawImage(B2,0,0);mx.globalCompositeOperation='destination-in';var g;if(po.tilt>0){g=mx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)')}else{g=mx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.85);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+Math.min(1,po.dof+.2)+')')}mx.fillStyle=g;mx.fillRect(0,0,W,H);c.drawImage(m,0,0)}
+ if(po.ca>0){var d=Math.round(po.ca*7*H/720);var r=cv2(W,H),rx=r.getContext('2d');rx.drawImage(tmp,0,0);rx.globalCompositeOperation='multiply';rx.fillStyle='#f00';rx.fillRect(0,0,W,H);var bl=cv2(W,H),bx=bl.getContext('2d');bx.drawImage(tmp,0,0);bx.globalCompositeOperation='multiply';bx.fillStyle='#00f';bx.fillRect(0,0,W,H);c.globalCompositeOperation='screen';c.globalAlpha=.6;c.drawImage(r,d,0);c.drawImage(bl,-d,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+ if(po.comic>0){c.filter='contrast('+(1+po.comic*.5)+') saturate('+(1+po.comic*.6)+')';c.drawImage(tmp,0,0);c.filter='none';var st=Math.round(9*H/720),dots=cv2(W,H),dx=dots.getContext('2d');dx.fillStyle='rgba(0,0,0,'+(.18*po.comic)+')';for(var yy=0;yy<H;yy+=st)for(var xx=((yy/st)%2)*st/2;xx<W;xx+=st){dx.beginPath();dx.arc(xx,yy,st*.28,0,7);dx.fill()}c.drawImage(dots,0,0)}
+ if(po.sketch>0){c.globalAlpha=po.sketch;c.filter='grayscale(1) contrast(1.7) brightness(1.05)';c.drawImage(tmp,0,0);c.filter='none';c.globalCompositeOperation='multiply';c.fillStyle='rgb(246,238,220)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';c.globalAlpha=1}
+ if(po.pixel>0){var n=Math.max(2,Math.round(2+po.pixel*7*H/720)),sm=cv2(Math.ceil(W/n),Math.ceil(H/n));sm.getContext('2d').drawImage(c.canvas,0,0,sm.width,sm.height);c.imageSmoothingEnabled=false;c.drawImage(sm,0,0,sm.width*n,sm.height*n);c.imageSmoothingEnabled=true}
+ if(po.vhs>0){c.fillStyle='rgba(0,0,0,'+(.18*po.vhs)+')';for(var sy=0;sy<H;sy+=3)c.fillRect(0,sy,W,1);var by=(t*140)%H;c.fillStyle='rgba(255,255,255,'+(.08*po.vhs)+')';c.fillRect(0,by,W,22*H/720);c.globalCompositeOperation='screen';c.globalAlpha=.25*po.vhs;c.drawImage(tmp,4*H/720,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+ if(po.filmgrain>0){var gr=cv2(128,128),gx=gr.getContext('2d'),id=gx.createImageData(128,128);for(var i=0;i<id.data.length;i+=4){var v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=60*po.filmgrain}gx.putImageData(id,0,0);c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H)}
+ c.restore();
+ if(po.mblur>0){if(!prev||prev.width!==W||prev.height!==H)prev=cv2(W,H);var px=prev.getContext('2d');px.clearRect(0,0,W,H);px.drawImage(tmp,0,0);prevT=t}};
+/* خامات */
+A.MATS=[['gold','🥇 ذهب',{skin:'#f6c945',hairC:'#b8860b',shirt:'#d4a017',pants:'#b8860b',shoes:'#8a6508',accC:'#fff3b0'}],['silver','🥈 فضة',{skin:'#d9dde3',hairC:'#9ca3af',shirt:'#c0c6cf',pants:'#8b93a1',shoes:'#5b6270',accC:'#f8fafc'}],['bronze','🥉 برونز',{skin:'#cd8b54',hairC:'#7c4a1e',shirt:'#b06a32',pants:'#7c4a1e',shoes:'#4a2a10',accC:'#e8b27a'}],['clay','🧱 طين',{skin:'#d9a07a',hairC:'#7a4a30',shirt:'#c26a4a',pants:'#8f5a3c',shoes:'#5a3a28',accC:'#e8c4a0'}],['jade','💚 يشم',{skin:'#7fd1a8',hairC:'#1f6f4a',shirt:'#34a37a',pants:'#1f6f4a',shoes:'#134a32',accC:'#d1fae5'}],['neon','💡 نيون',{skin:'#7df9ff',hairC:'#ff2bd6',shirt:'#9d4dff',pants:'#1a1a40',shoes:'#ff2bd6',accC:'#fffc4d'}],['lava','🌋 حمم',{skin:'#ff7a30',hairC:'#7a1d00',shirt:'#d7260f',pants:'#3a0d00',shoes:'#1f0600',accC:'#ffd24d'}],['ice','🧊 جليد',{skin:'#cfeeff',hairC:'#8fd0f5',shirt:'#9bd3f7',pants:'#5aa8d8',shoes:'#2f6f9a',accC:'#ffffff'}],['wood','🪵 خشب',{skin:'#c8956a',hairC:'#5a3a1e',shirt:'#a0703c',pants:'#6e4a28',shoes:'#3e2812',accC:'#e0b886'}],['stone','🪨 حجر',{skin:'#a8a29e',hairC:'#57534e',shirt:'#78716c',pants:'#57534e',shoes:'#292524',accC:'#d6d3d1'}],['candy','🍬 حلوى',{skin:'#ffd1e8',hairC:'#ff6fb5',shirt:'#8be9fd',pants:'#ffb86c',shoes:'#ff79c6',accC:'#f1fa8c'}],['shadow','🕶 ظل',{skin:'#262033',hairC:'#0f0b18',shirt:'#1a1526',pants:'#0f0b18',shoes:'#000',accC:'#7c3aed'}],['robotm','🤖 معدن روبوت',{skin:'#b8c4d0',hairC:'#64748b',shirt:'#475569',pants:'#334155',shoes:'#1e293b',accC:'#22d3ee'}],['zombie','🧟 زومبي',{skin:'#9bbf7a',hairC:'#3b4a2a',shirt:'#6b5b45',pants:'#3f3a30',shoes:'#221f1a',accC:'#b91c1c'}]];
+/* كاميرا سينمائية */
+function camAdd(P,t,c,e){P.camKeys=P.camKeys||[];P.camKeys=P.camKeys.filter(function(k){return Math.abs(k.t-t)>.02});P.camKeys.push({t:R(t),c:Object.assign({},c),e:e||'io'});P.camKeys.sort(function(a,b){return a.t-b.t})}
+A.CAMOPS=[['orbit','🔄 دوران حول المشهد 360°'],['push','🎬 اقتراب بطيء (Push-in)'],['pull','🎬 ابتعاد (Pull-out)'],['vertigo','🌀 دولي زووم (Vertigo)'],['crane','🏗 رافعة للأعلى'],['whip','💨 سحب سريع (Whip pan)'],['hand','📹 كاميرا محمولة'],['reveal','🎭 كشف من التفاصيل']];
+A.camOp=function(P,id,t0,dur){var c0=Object.assign({},A.camAt(P,t0)),t1=t0+dur;camAdd(P,t0,c0,'lin');
+ if(id==='orbit'){if(P.mode!=='3d')P.mode='3d';for(var i=1;i<=8;i++)camAdd(P,t0+dur*i/8,Object.assign({},c0,{yaw:(c0.yaw||0)+45*i}),'lin')}
+ else if(id==='push')camAdd(P,t1,Object.assign({},c0,{zoom:c0.zoom*1.6}));
+ else if(id==='pull')camAdd(P,t1,Object.assign({},c0,{zoom:Math.max(.5,c0.zoom/1.6)}));
+ else if(id==='vertigo'){camAdd(P,t1,Object.assign({},c0,{zoom:c0.zoom*1.9,pitch:(c0.pitch||0)+4}),'io')}
+ else if(id==='crane')camAdd(P,t1,Object.assign({},c0,{pitch:(c0.pitch||0)+28,ty:(c0.ty||85)+60,zoom:c0.zoom*.8}));
+ else if(id==='whip'){camAdd(P,t0+dur*.4,c0,'io');camAdd(P,t0+dur*.6,Object.assign({},c0,{tx:(c0.tx||0)+420}),'in');camAdd(P,t1,Object.assign({},c0,{tx:(c0.tx||0)+420}))}
+ else if(id==='hand'){for(var j=1;j<=Math.round(dur*4);j++)camAdd(P,t0+j*.25,Object.assign({},c0,{tx:(c0.tx||0)+Math.sin(j*2.3)*10,ty:(c0.ty||85)+Math.cos(j*1.7)*6,yaw:(c0.yaw||0)+Math.sin(j*1.1)*1.6}),'io')}
+ else if(id==='reveal'){var s=Object.assign({},c0,{zoom:c0.zoom*2.6});camAdd(P,t0,s,'lin');camAdd(P,t1,c0)}};
+/* واجهة إضافية داخل تبويب المونتاج */
+var oldPane=A.paneEdit;
+A.paneEdit=function(pn,X){oldPane(pn,X);var P=X.P(),S=X.S,d=document.createElement('div');
+ d.innerHTML='<h4>🎥 حركات كاميرا سينمائية (من المؤشر)</h4><div class="an-grid2"><div class="an-sl"><label>المدة (ث)</label><input type="number" class="an-in" id="c2-d" step=".5" value="3"></div></div><div class="an-grid">'+A.CAMOPS.map(function(o){return'<button data-co="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>'+
+ '<h4>🎞 إخراج سينمائي (مؤثرات على الإطار كله)</h4>'+A.POSTS.map(function(p){var v=(P.post||{})[p[0]]||0;return'<div class="an-sl"><label>'+p[1]+'</label><input type="range" data-po="'+p[0]+'" min="0" max="1" step=".05" value="'+v+'"><output>'+v+'</output></div>'}).join('')+'<div class="an-row"><button id="po-off">إلغاء كل المؤثرات</button></div>'+
+ '<h4>🧱 خامات الشخصية</h4><div class="an-grid">'+A.MATS.map(function(m){return'<button data-mt="'+m[0]+'">'+m[1]+'</button>'}).join('')+'</div><label><input type="checkbox" id="mt-all"> تطبيق على كل الشخصيات</label>'+
+ '<h4>🚶 مشي إلى نقطة</h4><div class="an-grid2"><div class="an-sl"><label>الموضع س</label><input type="number" class="an-in" id="w-x" value="200" step="20"></div><button id="w-go">🚶 امشِ من المؤشر</button></div>';
+ pn.appendChild(d);
+ function done(){X.changed();X.renderLeft()}
+ d.querySelectorAll('[data-co]').forEach(function(b){b.onclick=function(){X.snap();A.camOp(P,b.dataset.co,S.t,Math.max(.5,+d.querySelector('#c2-d').value||3));done()}});
+ d.querySelectorAll('[data-po]').forEach(function(r){r.oninput=function(){P.post=P.post||{};P.post[r.dataset.po]=+r.value;r.nextElementSibling.textContent=r.value;X.save();X.draw()}});
+ d.querySelector('#po-off').onclick=function(){X.snap();P.post=null;done()};
+ d.querySelectorAll('[data-mt]').forEach(function(b){b.onclick=function(){X.snap();var m=A.MATS.filter(function(x){return x[0]===b.dataset.mt})[0][2],all=d.querySelector('#mt-all').checked;(all?P.actors:[X.AC()]).forEach(function(a){Object.assign(a.ch,m)});done()}});
+ d.querySelector('#w-go').onclick=function(){X.snap();var a=X.AC(),t0=S.t,b0=A.evalKeys(a.keys,t0),x0=b0.p[0],x1=+d.querySelector('#w-x').value,dist=Math.abs(x1-x0);if(dist<5){return}var dur=Math.max(1,dist/140),p=JSON.parse(JSON.stringify(b0));p.b.hip=p.b.hip||[0,0,0];p.b.hip[1]=x1>x0?90:-90;A.setKey(a,t0,p);A.applyPreset(P,a,'walk',t0,dur,{});P.dur=Math.max(P.dur,Math.ceil(t0+dur+1));done()};
+};
+})();
