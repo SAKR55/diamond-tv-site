@@ -25,6 +25,17 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.TextView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
@@ -40,6 +51,14 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private ProgressBar bar;
+    private SwipeRefreshLayout swipe;
+    private TextView titleTv;
+    private LinearLayout nav;
+    private LinearLayout rootCol;
+    private View customView;
+    private WebChromeClient.CustomViewCallback customCb;
+    private final String[][] TABS = {{"🏠","الرئيسية","/"},{"🛠","الأدوات","/tools/"},{"🎨","الاستوديو","/studio/"},{"🧭","المسارات","/paths/"},{"🛍","المتجر","/store/"}};
+    private final TextView[] navItems = new TextView[5];
     private ValueCallback<Uri[]> fileCb;
     private PermissionRequest pendingPerm;
     private String hookJs = "";
@@ -51,14 +70,24 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        FrameLayout root = new FrameLayout(this);
+        rootCol = new LinearLayout(this);
+        rootCol.setOrientation(LinearLayout.VERTICAL);
+        rootCol.setBackgroundColor(Color.WHITE);
+        rootCol.addView(buildTopBar());
+        FrameLayout body = new FrameLayout(this);
         web = new WebView(this);
+        swipe = new SwipeRefreshLayout(this);
+        swipe.setColorSchemeColors(Color.parseColor("#7c3aed"));
+        swipe.addView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        swipe.setOnRefreshListener(() -> web.reload());
+        swipe.setOnChildScrollUpCallback((p, c) -> web.getScrollY() > 0);
+        body.addView(swipe, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
-        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 8);
-        root.addView(bar, lp);
-        setContentView(root);
+        body.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
+        rootCol.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        rootCol.addView(buildNav());
+        setContentView(rootCol);
 
         try (InputStream in = getAssets().open("hook.js")) {
             byte[] d = new byte[in.available()];
@@ -75,6 +104,7 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setBuiltInZoomControls(false);
         s.setUserAgentString(s.getUserAgentString() + " DiamondHubApp/1.0");
+        s.setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
         web.setWebViewClient(new WebViewClient() {
@@ -86,11 +116,14 @@ public class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView v, String url, Bitmap f) {
                 bar.setVisibility(View.VISIBLE);
+                updateChrome(url);
             }
 
             @Override
             public void onPageFinished(WebView v, String url) {
                 bar.setVisibility(View.GONE);
+                swipe.setRefreshing(false);
+                updateChrome(url);
                 if (url != null && url.startsWith("https://")) v.evaluateJavascript(hookJs, null);
             }
 
@@ -105,6 +138,30 @@ public class MainActivity extends Activity {
             public void onProgressChanged(WebView v, int p) {
                 bar.setProgress(p);
                 bar.setVisibility(p >= 100 ? View.GONE : View.VISIBLE);
+            }
+
+            @Override
+            public void onReceivedTitle(WebView v, String t) {
+                if (t != null) titleTv.setText(t.replace(" | DIAMOND HUB", "").replace("| DIAMOND HUB", "").trim());
+            }
+
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback cb) {
+                if (customView != null) { cb.onCustomViewHidden(); return; }
+                customView = view; customCb = cb;
+                rootCol.setVisibility(View.GONE);
+                ((ViewGroup) getWindow().getDecorView()).addView(view);
+                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            }
+
+            @Override
+            public void onHideCustomView() {
+                if (customView == null) return;
+                ((ViewGroup) getWindow().getDecorView()).removeView(customView);
+                customView = null;
+                rootCol.setVisibility(View.VISIBLE);
+                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                if (customCb != null) customCb.onCustomViewHidden();
             }
 
             @Override
@@ -147,6 +204,139 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        Uri d = i == null ? null : i.getData();
+        if (d != null && HOST.equals(d.getHost())) web.loadUrl(d.toString());
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density + .5f);
+    }
+
+    private boolean isOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
+            return ni != null && ni.isConnected();
+        } catch (Exception e) { return true; }
+    }
+
+    private View buildTopBar() {
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setBackgroundColor(Color.parseColor("#7c3aed"));
+        top.setPadding(dp(6), 0, dp(6), 0);
+        top.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        TextView back = icon("→", v -> { if (web.canGoBack()) web.goBack(); else web.loadUrl(HOME); });
+        titleTv = new TextView(this);
+        titleTv.setText("DIAMOND HUB");
+        titleTv.setTextColor(Color.WHITE);
+        titleTv.setTextSize(16);
+        titleTv.setTypeface(Typeface.DEFAULT_BOLD);
+        titleTv.setSingleLine(true);
+        titleTv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        titleTv.setPadding(dp(8), 0, dp(8), 0);
+        TextView share = icon("⤴", v -> shareCurrent());
+        TextView menu = icon("⋮", v -> showMenu(v));
+        top.addView(back, new LinearLayout.LayoutParams(dp(44), dp(52)));
+        top.addView(titleTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        top.addView(share, new LinearLayout.LayoutParams(dp(44), dp(52)));
+        top.addView(menu, new LinearLayout.LayoutParams(dp(44), dp(52)));
+        top.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
+        return top;
+    }
+
+    private TextView icon(String t, View.OnClickListener l) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextColor(Color.WHITE);
+        v.setTextSize(22);
+        v.setGravity(Gravity.CENTER);
+        v.setOnClickListener(l);
+        return v;
+    }
+
+    private View buildNav() {
+        nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setBackgroundColor(Color.WHITE);
+        nav.setElevation(dp(8));
+        nav.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        for (int i = 0; i < TABS.length; i++) {
+            final String path = TABS[i][2];
+            TextView t = new TextView(this);
+            t.setText(TABS[i][0] + "\n" + TABS[i][1]);
+            t.setGravity(Gravity.CENTER);
+            t.setTextSize(11);
+            t.setTextColor(Color.parseColor("#64748b"));
+            t.setPadding(0, dp(6), 0, dp(6));
+            t.setOnClickListener(v -> web.loadUrl("https://" + HOST + path + "?source=app"));
+            nav.addView(t, new LinearLayout.LayoutParams(0, dp(56), 1f));
+            navItems[i] = t;
+        }
+        return nav;
+    }
+
+    private void updateChrome(String url) {
+        if (url == null) return;
+        Uri u = Uri.parse(url);
+        String p = u.getPath() == null ? "/" : u.getPath();
+        int active = -1;
+        for (int i = 1; i < TABS.length; i++) if (p.startsWith(TABS[i][2])) active = i;
+        if (p.equals("/") || p.isEmpty()) active = 0;
+        for (int i = 0; i < navItems.length; i++) {
+            boolean on = i == active;
+            navItems[i].setTextColor(Color.parseColor(on ? "#7c3aed" : "#64748b"));
+            navItems[i].setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
+        }
+        // سحب للتحديث يتعارض مع المحررات التفاعلية (السحب داخل اللوحة)
+        boolean editor = p.startsWith("/studio/") && !p.equals("/studio/") || p.startsWith("/tools/landing-page-builder");
+        swipe.setEnabled(!editor);
+    }
+
+    private void shareCurrent() {
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_SUBJECT, titleTv.getText().toString());
+        i.putExtra(Intent.EXTRA_TEXT, titleTv.getText() + "\n" + web.getUrl());
+        startActivity(Intent.createChooser(i, "مشاركة"));
+    }
+
+    private void showMenu(View anchor) {
+        PopupMenu m = new PopupMenu(this, anchor);
+        m.getMenu().add(0, 1, 0, "تحديث الصفحة");
+        m.getMenu().add(0, 2, 1, "فتح في المتصفح");
+        m.getMenu().add(0, 3, 2, "نسخ الرابط");
+        m.getMenu().add(0, 4, 3, "مسح الذاكرة المؤقتة");
+        m.getMenu().add(0, 5, 4, "عن التطبيق");
+        m.setOnMenuItemClickListener(it -> {
+            switch (it.getItemId()) {
+                case 1: web.reload(); break;
+                case 2:
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(web.getUrl()))); } catch (Exception ignored) {}
+                    break;
+                case 3:
+                    ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("url", web.getUrl()));
+                    Toast.makeText(this, "تم نسخ الرابط", Toast.LENGTH_SHORT).show();
+                    break;
+                case 4:
+                    web.clearCache(true);
+                    Toast.makeText(this, "تم مسح الذاكرة المؤقتة", Toast.LENGTH_SHORT).show();
+                    break;
+                case 5:
+                    new AlertDialog.Builder(this).setTitle("DIAMOND HUB")
+                            .setMessage("الإصدار 1.1.0\nأدوات واستوديو وتعلّم بالعربية.\nالموقع: diamond-tv.shop")
+                            .setPositiveButton("حسنًا", null).show();
+                    break;
+            }
+            return true;
+        });
+        m.show();
+    }
+
     private boolean route(Uri u) {
         String scheme = u.getScheme() == null ? "" : u.getScheme();
         String host = u.getHost() == null ? "" : u.getHost();
@@ -186,6 +376,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
         if (web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }

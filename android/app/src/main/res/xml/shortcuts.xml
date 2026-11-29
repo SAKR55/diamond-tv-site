@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="anim" android:enabled="true" android:shortcutShortLabel="@string/sc_anim" android:shortcutLongLabel="@string/sc_anim">
+        <intent android:action="android.intent.action.VIEW" android:data="https://diamond-tv.shop/studio/animation/" android:targetPackage="com.diamondhub.app" android:targetClass="com.diamondhub.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="video" android:enabled="true" android:shortcutShortLabel="@string/sc_video" android:shortcutLongLabel="@string/sc_video">
+        <intent android:action="android.intent.action.VIEW" android:data="https://diamond-tv.shop/studio/video/" android:targetPackage="com.diamondhub.app" android:targetClass="com.diamondhub.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="photos" android:enabled="true" android:shortcutShortLabel="@string/sc_photos" android:shortcutLongLabel="@string/sc_photos">
+        <intent android:action="android.intent.action.VIEW" android:data="https://diamond-tv.shop/studio/photos/" android:targetPackage="com.diamondhub.app" android:targetClass="com.diamondhub.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="cv" android:enabled="true" android:shortcutShortLabel="@string/sc_cv" android:shortcutLongLabel="@string/sc_cv">
+        <intent android:action="android.intent.action.VIEW" android:data="https://diamond-tv.shop/cv/builder/" android:targetPackage="com.diamondhub.app" android:targetClass="com.diamondhub.app.MainActivity" />
+    </shortcut>
+</shortcuts>
