@@ -114,4 +114,16 @@ function visemeFor(P,cp){var key=cp.text+'|'+cp.t0+'|'+cp.t1,c=VCC.get(cp);if(c&
 A.engViseme=function(P,ac,t){var cs=P.caps||[];for(var i=0;i<cs.length;i++){var cp=cs[i];if(cp.a!==ac.id||t<cp.t0||t>=cp.t1)continue;var ks=visemeFor(P,cp).keys;if(!ks.length)return null;if(t<=ks[0].c){var s0=Math.max(0,1-(ks[0].c-t)/.06);return{o:ks[0].o*s0,w:ks[0].w*s0}}for(var j=0;j<ks.length-1;j++){var a=ks[j],b=ks[j+1];if(t>=a.c&&t<b.c){var s=(t-a.c)/(b.c-a.c),e=(1-Math.cos(Math.PI*s))/2;return{o:lerp(a.o,b.o,e),w:lerp(a.w,b.w,e)}}}var L=ks[ks.length-1],f=Math.max(0,1-(t-L.c)/.08);return{o:L.o*f,w:L.w*f}}return null};
 var Lp2=A.livePose;A.livePose=function(P,ac,t){var p=Lp2(P,ac,t);if(!P.engAr)return p;var v=A.engViseme(P,ac,t);if(v){var hasClip=A.clipMouth&&A.clipMouth(P,ac,t)!=null;p.f[1]=hasClip?Math.max(p.f[1]*.5,p.f[1]):Math.max(0,Math.min(1,v.o*(ac.eng&&ac.eng.f?.95:1)));p.f[2]=Math.max(-.25,Math.min(1,(p.f[2]||0)*.6+v.w*.4));p.b.head=p.b.head||[0,0,0];p.b.head[0]+=v.o*1.6}return p};
 A.realP=RP;
+/* ===== أثاث واقعي: كرسي/مقعد/كنبة/طاولة ===== */
+A.realP=A.realP||{};
+A.realP.seat=function(c,pr,s,u){var ty=pr.type,fl=pr.flip?-1:1,wood=pr.col||'#a16207',dk='#713f12';
+ function box(x,y,w,h,col,r){var g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,.28)');c.fillStyle=col;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r||2);else c.rect(x,y,w,h);c.fill();c.fillStyle=g;c.fill()}
+ c.save();c.scale(fl,1);
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(0,0,(ty==='sofa'?72:ty==='bench'?56:ty==='table'?44:24)*s,5*s,0,0,7);c.fill();
+ if(ty==='chair'){box(-14*s,-72*s,5*s,40*s,wood);box(-14*s,-74*s,26*s,5*s,dk);box(-16*s,-34*s,34*s,5*s,wood,2);box(-14*s,-29*s,5*s,29*s,dk);box(11*s,-29*s,5*s,29*s,dk);box(-14*s,-60*s,26*s,3*s,dk)}
+ else if(ty==='bench'){box(-52*s,-36*s,104*s,6*s,wood,2);box(-52*s,-64*s,104*s,5*s,wood);box(-52*s,-52*s,104*s,5*s,wood);box(-46*s,-30*s,6*s,30*s,'#374151');box(40*s,-30*s,6*s,30*s,'#374151');box(-47*s,-64*s,5*s,34*s,'#374151');box(41*s,-64*s,5*s,34*s,'#374151')}
+ else if(ty==='sofa'){var sc='#be185d';if(pr.col)sc=pr.col;box(-66*s,-74*s,132*s,44*s,sc,10*s);box(-72*s,-52*s,16*s,38*s,sc,8*s);box(56*s,-52*s,16*s,38*s,sc,8*s);box(-56*s,-40*s,112*s,12*s,sc,6*s);c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1.5*s;c.beginPath();c.moveTo(0,-40*s);c.lineTo(0,-28*s);c.stroke();box(-62*s,-14*s,6*s,14*s,dk);box(56*s,-14*s,6*s,14*s,dk)}
+ else if(ty==='table'){box(-46*s,-48*s,92*s,7*s,wood,3);box(-42*s,-41*s,7*s,41*s,dk);box(35*s,-41*s,7*s,41*s,dk);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(-40*s,-47*s,80*s,2*s)}
+ c.restore()};
+
 })();

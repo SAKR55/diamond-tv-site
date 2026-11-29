@@ -76,7 +76,7 @@ A.bgPost=function(c,id,W,H,hz,t,u){if(id==='sky'){[.06,.14,.84,.93].forEach(func
  c.strokeStyle='rgba(0,0,0,.05)';c.lineWidth=u;for(var i=1;i<7;i++){var y=hz+Math.pow(i/7,2)*(H-hz);c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}};
 /* ---------- عناصر المشهد ---------- */
 A.PROPS=[['tree','شجرة','🌳'],['pine','صنوبر','🌲'],['palm','نخلة','🌴'],['bush','شجيرة','🌿'],['flower','وردة','🌸'],['rock','صخرة','🪨'],['chair','كرسي','🪑'],['table','طاولة','🍽️'],['crate','صندوق','📦'],['lamp','عمود إنارة','💡'],['sign','لافتة','🪧'],['balloon','بالون','🎈'],['house','بيت','🏠'],['car','سيارة','🚗'],['star','نجمة','⭐'],['heart','قلب','❤️'],['ball','كرة','⚽'],['tower','برج إيفل','🗼'],['pyramid','هرم','🔺'],['bigben','بيج بن','🕰️'],['burj','برج خليفة','🏙️'],['liberty','تمثال الحرية','🗽'],['taj','تاج محل','🕌'],['fuji','جبل فوجي','🗻'],['kingdom','برج المملكة','🏢']];
-function drawProp(c,pr,k,u,t){var x=0;var o=k;c.save();c.scale(1,1);if(pr.type==='image'&&A.imgProp){A.imgProp(c,pr,k,u);c.restore();return}
+function drawProp(c,pr,k,u,t){var x=0;var o=k;c.save();c.scale(1,1);if(A._cur&&A._cur.engAr&&A.realP&&A.realP.seat&&/^(chair|table|bench|sofa)$/.test(pr.type)){A.realP.seat(c,pr,k,u);c.restore();return}if(pr.type==='image'&&A.imgProp){A.imgProp(c,pr,k,u);c.restore();return}
  var s=k;
  switch(pr.type){
  case'tree':tree(c,0,0,s*.9,u,t,pr.col);break;case'pine':pine(c,0,0,s*.9,u,pr.col);break;case'palm':palm(c,0,0,s*.9,u,t);break;case'bush':bush(c,0,0,s,u,pr.col);break;

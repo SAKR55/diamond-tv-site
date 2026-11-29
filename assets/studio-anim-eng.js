@@ -129,10 +129,10 @@ A.engScenario=scenario;
 var GEST=[[/wave/i,'wave'],[/point/i,'point'],[/clap/i,'clap'],[/laugh/i,'laugh'],[/think/i,'think'],[/jump/i,'jump'],[/celebrate/i,'celebrate'],[/bow/i,'bow'],[/smile/i,'smile'],[/surprise/i,'surprise']];
 function parse(text){var sc=[],cur=null,title='';String(text).split(/\n/).forEach(function(l){l=l.trim();if(!l)return;if(l.slice(0,7)==='@@vocab'){if(cur)cur.vocab=l.slice(7).trim();return}
  if(l[0]==='#'){if(!title)title=l.replace(/^#+\s*/,'');return}
- if(l[0]==='@'){var w=l.slice(1).trim().toLowerCase().split(/\s+/),bgw=w[0]||'field',mode=w.indexOf('walk')>=0||w.indexOf('talk')<0&&false?'walk':'talk';if(w.indexOf('walk')>=0)mode='walk';cur={bg:BGN[bgw]||(A.BGS.some(function(b){return b[0]===bgw})?bgw:'sky'),theme:bgw,mode:mode,lines:[]};sc.push(cur);return}
+ if(l[0]==='@'){var w=l.slice(1).trim().toLowerCase().split(/\s+/),bgw=w[0]||'field',mode=w.indexOf('walk')>=0||w.indexOf('talk')<0&&false?'walk':'talk';if(w.indexOf('walk')>=0)mode='walk';cur={bg:BGN[bgw]||(A.BGS.some(function(b){return b[0]===bgw})?bgw:'sky'),theme:bgw,mode:mode,lines:[],sit:w.indexOf('sit')>=0};sc.push(cur);return}
  if(!cur){cur={bg:'sky',theme:'field',mode:'talk',lines:[]};sc.push(cur)}
  var m=l.match(/^([^:：]+)[:：]\s*(.*)$/);if(!m)return;var rest=m[2],act='',am=rest.match(/[\(（]([^\)）]+)[\)）]\s*$/);if(am){act=am[1].trim();rest=rest.replace(am[0],'').trim()}cur.lines.push({who:m[1].trim(),text:rest,act:act})});
- return{title:title,scenes:sc.filter(function(s){return s.lines.length})}}
+ sc.forEach(function(s){if(s.mode==='talk'&&!s.sit&&/^(classroom|school|room|kitchen|night|camping|field|market|restaurant)$/.test(s.theme)&&!s.lines.some(function(l){return/jump|dance|clap|celebrate/i.test(l.act)}))s.sit=true});return{title:title,scenes:sc.filter(function(s){return s.lines.length})}}
 function lineDur(t){var w=String(t).split(/\s+/).length;return Math.max(2,w*.42+.7)}
 var WSPD=112; /* وحدات/ث للمشي السعيد (spd 150 × .75) */
 function propsFor(theme,x0,dist){var L=[],types={field:['tree','tree','bush','flower','pine','bush','flower'],city:['house','lamp','house','sign','house','lamp','car'],beach:['palm','rock','palm','bush','rock'],snow:['pine','pine','rock','pine'],village:['house','tree','house','bush'],forest:['pine','tree','tree','bush','pine']}[theme]||['tree','bush','flower'];
@@ -154,10 +154,13 @@ function build(P,text,cfg){cfg=cfg||{};var ps=parse(text);if(!ps.scenes.length)r
   if(sc.mode==='walk'){sp.forEach(function(nm){A.applyPreset(P,byName[nm],'wlk_happy',ts+.05,T-.1,{speed:.75,ret:false,sfx:true})});
    var mid=X0+(sp.length-1)*62;P.camKeys.push({t:R(ts),c:{yaw:0,pitch:0,zoom:1.75*zk,tx:mid+30,ty:92,tz:0},e:'lin'});P.camKeys.push({t:R(ts+T-.1),c:{yaw:0,pitch:0,zoom:1.75*zk,tx:mid+dist*.97+30,ty:92,tz:0},e:'lin'});
    propsFor(sc.theme,X0,dist).forEach(function(p){P.props.push(p)})}
+  else if(sc.sit){var indoor=/^(classroom|room|kitchen)$/.test(sc.bg);sp.forEach(function(nm){var ac=byName[nm],fl=xs[nm]>=X0;if(indoor||sp.length<2)P.props.push({type:'chair',x:Math.round(xs[nm]+(fl?18:-18)),y:0,z:-6,s:1,col:'',text:'',flip:fl});A.applyPreset(P,ac,'sit',ts+.15,1,{ret:false,sfx:false})});
+   if(!indoor&&sp.length>1)P.props.push({type:'bench',x:X0,y:0,z:-8,s:1.35,col:'#92400e',text:''});if(indoor&&sp.length>1)P.props.push({type:'table',x:X0,y:0,z:-70,s:.9,col:'',text:''});
+   propsFor(sc.theme,X0-900,1700).filter(function(p){return/^(tree|pine|palm|house|lamp)$/.test(p.type)&&Math.abs(p.x-X0-80)>260}).forEach(function(p){if(!indoor){p.z=-300;P.props.push(p)}})}
   else if(/^(classroom|room|kitchen)$/.test(sc.bg)){[['table',X0+430,-110,1.3],['chair',X0-380,-90,1.2]].forEach(function(q){P.props.push({type:q[0],x:q[1],y:0,z:q[2],s:q[3],col:'',text:''})})}
   else{propsFor(sc.theme,X0-900,1700).filter(function(p){return/^(tree|pine|palm|house|lamp)$/.test(p.type)&&Math.abs(p.x-X0-80)>260}).forEach(function(p){p.z=-300;P.props.push(p)})}
   var tt=ts+.15;sc.lines.forEach(function(l,li){var d=durs[li],ac=byName[l.who];P.caps.push({t0:R(tt),t1:R(tt+d-.08),a:ac?ac.id:null,text:l.text});
-   if(sc.mode==='talk'){if(ac){var id='talk';for(var k=0;k<GEST.length;k++)if(GEST[k][0].test(l.act)){id=GEST[k][1];break}
+   if(sc.mode==='talk'){if(ac&&!sc.sit){var id='talk';for(var k=0;k<GEST.length;k++)if(GEST[k][0].test(l.act)){id=GEST[k][1];break}
      if(id==='smile'||id==='surprise'){var base=A.evalKeys(ac.keys,tt),np=A.clonePose(base);np.f=id==='surprise'?[1.25,1,1,0]:[1,.2,.3,1];A.setKey(ac,tt+.15,np,'io');A.applyPreset(P,ac,'talk',tt+.45,Math.max(.8,d-.6),{ret:true,sfx:false})}
      else A.applyPreset(P,ac,id,tt,Math.min(d,id==='talk'?d:Math.max(d,A.PRESETS.filter(function(p){return p.id===id})[0].dur||d)),{speed:1,ret:true,sfx:false})}
     var cx=X0+((xs[l.who]||X0)-X0)*.35+(sp.length>1?0:0);P.camKeys.push({t:R(tt+.1),c:{yaw:0,pitch:0,zoom:(sp.length>2?2.0:2.35)*zk,tx:cx+ (sp.length>1?0:0),ty:88,tz:0},e:'io'})}
