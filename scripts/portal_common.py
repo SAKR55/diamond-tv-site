@@ -49,6 +49,7 @@ NAV_GROUPS = [
 def nav(active=""):
     def on(u): return u == active or (u != "/" and active and u.startswith(active) and active != "/") or (active and active.startswith(u) and u != "/" and len(u) > 1)
     parts = ['<a href="/"%s>🏠 الرئيسية</a>' % (' class="on"' if active == "/" else "")]
+    parts.append('<a href="/paths/"%s>🧭 المسارات</a>' % (' class="on"' if active.startswith("/paths") else ""))
     parts.append('<a href="/tools/"%s>🛠️ الأدوات</a>' % (' class="on"' if active.startswith("/tools") else ""))
     for ic, t, items in NAV_GROUPS:
         cur = any(on(u) for u, _ in items)
