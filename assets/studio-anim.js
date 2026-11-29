@@ -240,7 +240,7 @@ A.draw=function(c,P,t,o){o=o||{};var W=P.w,H=P.h,mode=P.mode,flat=mode!=='3d',u=
   function hl(x,y,z){return ad(hc,mv(HR,[x*hr,y*hr,z*hr]))}
   sk.forEach(function(b,i){var col=colOf(ch,b.c),pa=PR(f[i].o),pb=PR(f[i].e),mid=(pa[2]+pb[2])/2;if(ch.dress&&/^(th|sh)[LR]$/.test(b.n))col=ch.legC||colOf(ch,'skin');
    if(b.n==='hip'){push(pa[2],function(){sph(pa,b.r,col)});return}
-   if(b.n==='head'){var pc=PR(hc);push(pc[2],function(){sph(pc,hr,colOf(ch,'skin'));faceDraw(c,PR,hc,HR,hr,pose,ch,sp,flat,u,ol,olc)});return}
+   if(b.n==='head'){var pc=PR(hc);push(pc[2],function(){sph(pc,hr,colOf(ch,'skin'));(A.faceHook&&A.faceHook(c,PR,hc,HR,hr,pose,ch,sp,flat,u,ol,olc))||faceDraw(c,PR,hc,HR,hr,pose,ch,sp,flat,u,ol,olc)});return}
    if(b.ear){var pe=PR(f[i].e);push(mid-.5,function(){cap(pa,pb,b.r,col);if(flat)cap(PR(ad(f[i].o,mv(f[i].R,[0,b.len*.12,.05*hr]))),PR(ad(f[i].o,mv(f[i].R,[0,b.len*.85,.05*hr]))),b.r*.45,'#f9a8d4')})}
    else if(ch.real&&/^(ua|fa|th|sh)[LR]$/.test(b.n)){push(mid,function(){capT(pa,pb,b.r,col,b.n[0]==='f'||b.n[0]==='s'?.7:.82)})}
    else if(sp==='skeleton'&&/^(ua|fa|th|sh|sp|ch|ne)/.test(b.n)){push(mid,function(){capT(pa,pb,b.r*.55,'#f1f5f9',1)})}
