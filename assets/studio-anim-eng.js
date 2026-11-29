@@ -169,7 +169,9 @@ function build(P,text,cfg){cfg=cfg||{};var ps=parse(text);if(!ps.scenes.length)r
    if(sc.mode==='talk'){if(ac&&!sc.sit){var id='talk';for(var k=0;k<GEST.length;k++)if(GEST[k][0].test(l.act)){id=GEST[k][1];break}
      if(id==='smile'||id==='surprise'){var base=A.evalKeys(ac.keys,tt),np=A.clonePose(base);np.f=id==='surprise'?[1.25,1,1,0]:[1,.2,.3,1];A.setKey(ac,tt+.15,np,'io');A.applyPreset(P,ac,'talk',tt+.45,Math.max(.8,d-.6),{ret:true,sfx:false})}
      else A.applyPreset(P,ac,id,tt,Math.min(d,id==='talk'?d:Math.max(d,A.PRESETS.filter(function(p){return p.id===id})[0].dur||d)),{speed:1,ret:true,sfx:false})}
-    var cx=X0+((xs[l.who]||X0)-X0)*.35+(sp.length>1?0:0);P.camKeys.push({t:R(tt+.1),c:{yaw:0,pitch:0,zoom:(sp.length>2?2.0:2.35)*zk,tx:cx+ (sp.length>1?0:0),ty:88,tz:0},e:'io'})}
+    var sx0=xs[l.who]!=null?xs[l.who]:X0,ot=sp.filter(function(n){return n!==l.who})[0],ox=ot!=null&&xs[ot]!=null?xs[ot]:X0,sd=sx0<=ox?1:-1,shot=(li+si)%4,cz,ctx,cyw=0,cty=90;
+    if(sp.length<2||shot===3){cz=2.3*zk;ctx=(sx0+ox)/2;cty=88}else if(shot===0){cz=4.3*zk;ctx=sx0;cty=102}else if(shot===1){cz=3.4*zk;ctx=sx0+(ox-sx0)*.22;cyw=-.32*sd;cty=96}else{cz=3.8*zk;ctx=sx0;cty=100;cyw=.18*sd}
+    P.camKeys.push({t:R(tt+.1),c:{yaw:cyw,pitch:0,zoom:cz,tx:ctx,ty:cty,tz:0},e:'io'});P.camKeys.push({t:R(tt+d-.12),c:{yaw:cyw*1.1,pitch:0,zoom:cz*1.07,tx:ctx+(ox-sx0)*.03,ty:cty,tz:0},e:'io'})}
    tt+=d});
   if(VT){P.vocab.push({t0:R(tt+.1),t1:R(tt+VT-.1),id:sc.vocab});P.sfx.push({t:R(tt+.1),id:'pop',v:.5,auto:1})}
   if(sc.mode==='talk'&&P.camKeys.length){var lk=P.camKeys[P.camKeys.length-1],cz=VT?Object.assign({},lk.c,{zoom:1.4*zk,ty:70,tx:X0+(sp.length>1?0:0)+82}):Object.assign({},lk.c);if(VT)P.camKeys.push({t:R(tt+.15),c:cz,e:'io'});P.camKeys.push({t:R(ts+T+.25),c:cz,e:'io'})}
