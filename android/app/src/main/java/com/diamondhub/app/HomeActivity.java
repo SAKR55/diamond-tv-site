@@ -27,7 +27,7 @@ public class HomeActivity extends Activity {
     private LinearLayout favBox, recBox;
 
     private static final String[][] SECTIONS = {
-            {"🛠", "كل الأدوات", "/tools/"}, {"🎭", "أنيميشن", "/studio/animation/"},
+            {"🛠", "كل الأدوات", "/tools/"}, {"📗", "إكسل ذكي", "/tools/smart-excel/"}, {"📘", "وورد ذكي", "/tools/smart-word/"}, {"🗓", "الاجتماعات والمواعيد", "/tools/meetings-pro/"}, {"🎭", "أنيميشن", "/studio/animation/"},
             {"🎬", "صانع الفيديو", "/studio/video/"}, {"🖼", "أدوات الصور", "/studio/photos/"},
             {"🎨", "محرر التصميم", "/studio/design/"}, {"🏪", "مصمم المتاجر", "/tools/landing-page-builder/"},
             {"💼", "السيرة الذاتية", "/cv/builder/"}, {"🧭", "المسارات", "/paths/"},

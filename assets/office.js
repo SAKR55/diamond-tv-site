@@ -180,6 +180,7 @@ var LET={
  'استقالة':'التاريخ: {{تاريخ}}\n\nالسادة/ {{الاسم}}\nالسلام عليكم ورحمة الله وبركاته\n\nأتقدّم باستقالتي من منصبي {{البند}} اعتبارًا من تاريخه، شاكرًا لكم الثقة والتعاون.\n\nمقدّمه/ {{المرسل}}',
  'إفادة':'إفادة\n\nتشهد {{المرسل}} بأن/ {{الاسم}} يعمل لديها بوظيفة {{البند}} وبراتب إجمالي {{المبلغ}} ريال ({{تفقيط:المبلغ}}).\nوأعطيت له هذه الإفادة بناءً على طلبه دون مسؤولية.\n\nالتاريخ: {{تاريخ}}'};
 function init(){
+ if(!$('gout'))return;
  document.querySelectorAll('.tb').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tb').forEach(function(x){x.classList.remove('on')});b.classList.add('on');document.querySelectorAll('.pn').forEach(function(p){p.style.display=p.id===b.dataset.p?'block':'none'})}});
  ['gt','gk','gv','g1','g2'].forEach(function(i){$(i).addEventListener('input',genRender)});
  document.querySelectorAll('.ex1').forEach(function(b){b.onclick=function(){$('gt').value=b.textContent;genRender()}});
@@ -197,5 +198,5 @@ function init(){
  demo();genRender();expRender();
 }
 document.addEventListener('DOMContentLoaded',init);
-window.__office={gen:gen,ev:ev,setG:function(g){G=g},tafq:tafq,explain:explain,problems:problems,clean:clean};
+window.__office={money:money,gen:gen,ev:ev,setG:function(g){G=g},tafq:tafq,explain:explain,problems:problems,clean:clean};
 })();

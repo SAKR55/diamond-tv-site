@@ -346,7 +346,7 @@ public class MainActivity extends Activity {
                     break;
                 case 5:
                     new AlertDialog.Builder(this).setTitle("DIAMOND HUB")
-                            .setMessage("الإصدار 1.2.0\nأدوات واستوديو وتعلّم بالعربية.\nالموقع: diamond-tv.shop")
+                            .setMessage("الإصدار 1.3.0\nأدوات واستوديو وتعلّم بالعربية.\nالموقع: diamond-tv.shop")
                             .setPositiveButton("حسنًا", null).show();
                     break;
             }
