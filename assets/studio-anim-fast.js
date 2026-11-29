@@ -50,7 +50,7 @@ A.fastExport=function(P,o){o=o||{};var W=even(P.w),H=even(P.h),fps=P.fps||30,N=M
  var ae=new AudioEncoder({output:function(ch,meta){var d=new Uint8Array(ch.byteLength);ch.copyTo(d);if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!asc)asc=new Uint8Array(meta.decoderConfig.description.buffer||meta.decoderConfig.description);asamples.push(d)},error:function(e){aerr=e}});
  var useA=!o.noAudio;if(useA)ae.configure({codec:'mp4a.40.2',sampleRate:44100,numberOfChannels:2,bitrate:160000});
  prog(0,'تجهيز الصوت…');
- return renderAudio(P).then(function(buf){
+ return new Promise(function(r){A.restoreClips?A.restoreClips(P,r):r()}).then(function(){return renderAudio(P)}).then(function(buf){
   if(buf&&useA){var off=Math.round(.1*44100),len=Math.min(buf.length-off,Math.ceil(P.dur*44100)),L=buf.getChannelData(0).subarray(off,off+len),R=(buf.numberOfChannels>1?buf.getChannelData(1):buf.getChannelData(0)).subarray(off,off+len),step=44100;
    for(var p=0;p<len;p+=step){var n=Math.min(step,len-p),pl=new Float32Array(n*2);pl.set(L.subarray(p,p+n),0);pl.set(R.subarray(p,p+n),n);ae.encode(new AudioData({format:'f32-planar',sampleRate:44100,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(p/44100*1e6),data:pl}))}}
   return useA?ae.flush():0}).then(function(){
