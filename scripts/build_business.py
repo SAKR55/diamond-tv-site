@@ -20,6 +20,7 @@ import biz_tools13
 import biz_tools14
 import biz_tools15
 import biz_tools16
+T[:] = [t for t in T if t['slug'] != 'invoice-generator']  # دُمجت في /tools/quotation-maker/
 from biz_articles import BIZ
 from prompt_articles import PROMPT
 from extra_articles import CV, AI, ACC

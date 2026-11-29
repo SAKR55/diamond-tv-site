@@ -5,6 +5,7 @@ for b in home studio business library accounting claude_academy cv ecommerce ext
   python3 scripts/build_$b.py >/dev/null 2>&1 || echo "FAILED: build_$b"
 done
 python3 scripts/update_sitemap.py
+python3 scripts/merge_invoice.py
 python3 scripts/seo_boost.py >/dev/null
 python3 scripts/seo_apps.py
 python3 scripts/seo_pass.py
