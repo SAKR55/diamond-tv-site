@@ -10,7 +10,7 @@ for pat in ("claude/course/*/index.html","articles/*/index.html","ecommerce/**/i
         h=open(f,encoding="utf-8",errors="ignore").read()
         if "noindex" in h[:3000]: continue
         cands.append(u)
-cands+=["/paths/","/ecommerce/","/business/","/search/","/app/","/cv/","/library/","/accounting/","/studio/","/studio/animation/","/map/","/studio/design/","/studio/video/","/studio/photos/","/studio/presentation/","/site-index/","/studio/portfolio/","/tools/"]
+cands+=["/paths/","/ecommerce/","/business/","/search/","/app/","/cv/","/library/","/accounting/","/studio/","/studio/animation/","/map/","/studio/design/","/studio/video/","/studio/photos/","/studio/presentation/","/site-index/","/studio/portfolio/","/tools/","/tools/office-assistant/","/tools/meetings-pro/"]
 add=[u for u in sorted(set(cands)) if u not in have]
 ent="".join('  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n'%(B,u,D) for u in add)
 sm=sm.replace("</urlset>",ent+"</urlset>")
