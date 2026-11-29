@@ -3,7 +3,7 @@
 'use strict';var A=window.DHAnim;if(!A)return;
 var AU=A.AU={ctx:null,master:null,src:[],buf:{},env:{}};
 function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
-function ctxGet(){if(!AU.ctx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AU.ctx=new C()}if(AU.ctx.state==='suspended')AU.ctx.resume();return AU.ctx}
+function ctxGet(){if(AU.off)return AU.ctx;if(!AU.ctx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AU.ctx=new C()}if(AU.ctx.state==='suspended')AU.ctx.resume();return AU.ctx}
 var NB=null;function nb(c){if(!NB||NB.sampleRate!==c.sampleRate){NB=c.createBuffer(1,c.sampleRate*2,c.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
 function G(c,out,v,w,dur,att){var g=c.createGain();g.gain.setValueAtTime(.0001,w);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),w+(att||.005));g.gain.exponentialRampToValueAtTime(.0001,w+Math.max(.02,dur));g.connect(out);return g}
 function osc(c,out,type,f0,f1,w,dur,v,att){var o=c.createOscillator(),g=G(c,out,v,w,dur,att);o.type=type;o.frequency.setValueAtTime(f0,w);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,w+dur);o.connect(g);o.start(w);o.stop(w+dur+.05);AU.src.push(o)}
