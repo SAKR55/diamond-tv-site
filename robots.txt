@@ -6,3 +6,12 @@ Disallow: /mugharrid-app/admin/
 Disallow: /scripts/
 
 Sitemap: https://diamond-tv.shop/sitemap.xml
+
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /

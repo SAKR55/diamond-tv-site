@@ -11,3 +11,4 @@ python3 scripts/seo_boost.py >/dev/null
 python3 scripts/seo_apps.py
 python3 scripts/seo_pass.py
 python3 scripts/rename_studio.py
+python3 scripts/seo_max.py
