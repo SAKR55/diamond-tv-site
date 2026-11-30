@@ -27,6 +27,7 @@ for f in glob.glob('**/*.html',recursive=True):
         if 'Content-Security-Policy' not in s:add+=CSP
         if 'name="referrer"' not in s:add+=REF
         if add:s=s.replace('</head>',add+'</head>',1)
+        if f.startswith(ADMIN) and 'frame-bust' not in s:s=s.replace('</head>','<script>/*frame-bust*/if(top!==self){try{top.location=self.location}catch(e){document.documentElement.style.display="none"}}</script></head>',1)
         if f.startswith(ADMIN) and 'noindex' not in s:s=s.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>',1)
     s=re.sub(r'<a\s[^>]*>',fix_a,s)
     if s!=o:open(f,'w',encoding='utf-8').write(s);n+=1
