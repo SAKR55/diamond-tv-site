@@ -56,8 +56,17 @@
     return l + '<h2>' + tyn(p.type) + ' ' + esc(p.no) + '</h2><table class="dm"><tr><td>' + T('الشريك', 'Partner') + '</td><td>' + esc(party(p.party)) + '</td></tr><tr><td>' + T('من', 'From') + '</td><td>' + esc(A.locName(p.from)) + '</td></tr><tr><td>' + T('إلى', 'To') + '</td><td>' + esc(A.locName(p.to)) + '</td></tr><tr><td>' + T('التاريخ', 'Date') + '</td><td>' + (p.dd || p.d) + '</td></tr>' + (p.addr ? '<tr><td>' + T('عنوان التسليم', 'Delivery address') + '</td><td>' + esc(p.addr) + '</td></tr>' : '') + (p.carrier ? '<tr><td>' + T('الناقل', 'Carrier') + '</td><td>' + esc(p.carrier) + ' ' + esc(p.track) + '</td></tr>' : '') + '</table>' +
       U.table([T('الصنف', 'Item'), T('المطلوب', 'Demand'), T('المنجز', 'Done')], p.lines.map(function (x) { return [esc(x.n || iname(x.item)), m(x.q, 2), p.st === 'done' ? m(x.dq, 2) : '']; }), { n: [1, 2] }) + '<div class="sig"><div>' + T('المسلِّم', 'Delivered by') + '</div><div>' + T('المستلم', 'Received by') + '</div></div>';
   }
+  function trk(l) { return (A.S.items.find(function (x) { return x.id === l.item; }) || {}).track || ''; }
+  function lotRow(l, i, open) {
+    var t = trk(l); if (!t) return '';
+    if (!open) return (l.lots && l.lots.length) ? '<tr><td colspan="3" class="hint">' + (t === 'sn' ? T('أرقام تسلسلية: ', 'Serials: ') : T('دفعات: ', 'Lots: ')) + esc(l.lots.map(function (z) { return z.lot + (t === 'sn' ? '' : '×' + z.q); }).join('، ')) + '</td></tr>' : '';
+    return '<tr><td colspan="3"><input class="pk-lot" data-i="' + i + '" placeholder="' + (t === 'sn' ? T('أرقام تسلسلية مفصولة بفاصلة أو سطر', 'Serial numbers separated by comma/newline') : T('دفعة:كمية، دفعة:كمية  (مثال: L1:5, L2:3)', 'lot:qty, lot:qty (e.g. L1:5, L2:3)')) + '" style="width:100%"></td></tr>';
+  }
+  function parseLots(v, t) {
+    var out = []; String(v || '').split(/[,،\n;]+/).forEach(function (x) { x = x.trim(); if (!x) return; if (t === 'sn') out.push({ lot: x, q: 1 }); else { var a = x.split(/[:×x*]/); var q = U.num(a[1] == null ? 1 : a[1]); out.push({ lot: a[0].trim(), q: q }); } }); return out;
+  }
   U.acts.pkopen = function (el) {
-    var p = A.pick(el.dataset.id), st = A.pickSt(p), open = st === 'ready', rows = p.lines.map(function (l, i) { return '<tr><td>' + esc(l.n || iname(l.item)) + '</td><td class="n">' + m(l.q, 2) + '</td><td class="n">' + (open ? '<input data-i="' + i + '" class="pk-q" type="number" step="any" min="0" value="' + l.q + '" style="width:90px">' : m(l.dq, 2)) + '</td></tr>'; }).join('');
+    var p = A.pick(el.dataset.id), st = A.pickSt(p), open = st === 'ready', rows = p.lines.map(function (l, i) { return '<tr><td>' + esc(l.n || iname(l.item)) + '</td><td class="n">' + m(l.q, 2) + '</td><td class="n">' + (open ? '<input data-i="' + i + '" class="pk-q" type="number" step="any" min="0" value="' + l.q + '" style="width:90px">' : m(l.dq, 2)) + '</td></tr>' + lotRow(l, i, open); }).join('');
     var body = '<div class="frow"><div><b>' + tyn(p.type) + '</b> ' + pill(p) + (p.ret ? ' <span class="pill">↩ ' + T('مرتجع', 'Return') + '</span>' : '') + (p.back ? ' <span class="pill">' + T('أمر متأخر', 'Backorder') + '</span>' : '') + '</div></div><div class="hint">' + esc(A.locName(p.from)) + ' ← → ' + esc(A.locName(p.to)) + ' · ' + esc(party(p.party)) + (p.origin ? ' · ' + T('المصدر: ', 'Source: ') + esc((A.doc(p.origin) || {}).no || '') : '') + ' · ' + p.d + '</div>' +
       '<div class="sc"><table class="t"><thead><tr><th>' + T('الصنف', 'Item') + '</th><th class="n">' + T('المطلوب', 'Demand') + '</th><th class="n">' + T('المنجز', 'Done') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     if (p.type === 'out') body += '<div class="frow">' + U.field('pk-ca', T('شركة الشحن', 'Carrier'), '<input id="pk-ca" value="' + esc(p.carrier || '') + '"' + (open ? '' : ' disabled') + '>') + U.field('pk-tr', T('رقم التتبع', 'Tracking ref'), '<input id="pk-tr" value="' + esc(p.track || '') + '"' + (open ? '' : ' disabled') + '>') + U.field('pk-ad', T('عنوان التسليم', 'Delivery address'), '<input id="pk-ad" value="' + esc(p.addr || '') + '"' + (open ? '' : ' disabled') + '>') + '</div>';
@@ -67,7 +76,7 @@
     function keep() { p.carrier = $('#pk-ca', ov) ? $('#pk-ca', ov).value : p.carrier; p.track = $('#pk-tr', ov) ? $('#pk-tr', ov).value : p.track; p.addr = $('#pk-ad', ov) ? $('#pk-ad', ov).value : p.addr; }
     $('#pk-p', ov).onclick = function () { U.print(p.no, slip(p)); };
     if ($('#pk-v', ov)) $('#pk-v', ov).onclick = function () {
-      try { keep(); var q = []; ov.querySelectorAll('.pk-q').forEach(function (i) { q[+i.dataset.i] = U.num(i.value); }); if (p.type === 'out') p.lines.forEach(function (l, i) { /* warn only */ }); var b = A.validatePick(p.id, q, $('#pk-bo', ov).checked); U.close(); U.render(); U.toast('✓ ' + T('تم الاعتماد', 'Validated') + (b ? ' — ' + b.no : '')); } catch (e) { U.err(e); }
+      try { keep(); var q = []; ov.querySelectorAll('.pk-q').forEach(function (i) { q[+i.dataset.i] = U.num(i.value); }); if (p.type === 'out') p.lines.forEach(function (l, i) { /* warn only */ }); var lots = []; ov.querySelectorAll('.pk-lot').forEach(function (i) { lots[+i.dataset.i] = parseLots(i.value, trk(p.lines[+i.dataset.i])); }); var b = A.validatePick(p.id, q, $('#pk-bo', ov).checked, lots); U.close(); U.render(); U.toast('✓ ' + T('تم الاعتماد', 'Validated') + (b ? ' — ' + b.no : '')); } catch (e) { U.err(e); }
     };
     if ($('#pk-c', ov)) $('#pk-c', ov).onclick = function () { p.st = 'cancel'; A.mutate('cancel ' + p.no); U.close(); U.render(); };
     if ($('#pk-r', ov)) $('#pk-r', ov).onclick = function () { var r = A.returnPick(p.id); U.close(); U.render(); U.pkSetOpen(r.id); };
@@ -200,6 +209,11 @@
   addRep('recon', 'مطابقة المحاسبة مع المواقع', 'Accounting vs locations', function () {
     var rows = A.stock().map(function (s) { var oh = A.onHand(s.it.id), df = s.q - oh; return [esc(s.it.n), m(s.q, 2), m(oh, 2), '<span class="' + (Math.abs(df) > 1e-6 ? 'pill warn' : 'pill ok') + '">' + m(df, 2) + '</span>']; });
     return rep(T('مطابقة المخزون', 'Stock reconciliation'), [T('الصنف', 'Item'), T('كمية المحاسبة', 'Accounting qty'), T('كمية المواقع', 'Location qty'), T('الفرق', 'Difference')], rows, [1, 2, 3]);
+  });
+
+  addRep('lots', 'الدفعات والأرقام التسلسلية', 'Lots & serial numbers', function () {
+    var R = A.lotStock(), rows = []; Object.keys(R).forEach(function (it) { Object.keys(R[it]).forEach(function (lot) { Object.keys(R[it][lot]).forEach(function (loc) { var q = R[it][lot][loc]; if (Math.abs(q) > 1e-9) rows.push([esc(iname(it)), esc(lot), esc(A.locName(loc)), m(q, 2)]); }); }); });
+    return rep(T('الدفعات والأرقام التسلسلية', 'Lots & serials'), [T('الصنف', 'Item'), T('الدفعة / الرقم', 'Lot / serial'), T('الموقع', 'Location'), T('الكمية', 'Qty')], rows, [3]);
   });
 
   /* ===== nav + icon ===== */

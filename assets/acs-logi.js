@@ -30,10 +30,10 @@
   };
   A.confirmOrder = function (d) { if (d.conf) return null; d.conf = true; var p = A.docPick(d); A.docLog && A.docLog(d, (A.L === 'en' ? 'Confirmed' : 'تم التأكيد') + (p ? ' → ' + p.no : '')); A.mutate('confirm ' + d.no); return p; };
   A.pickDone = function (p) { return p.type === 'adj' ? 1 : 0; };
-  A.validatePick = function (id, dqs, back) {
+  A.validatePick = function (id, dqs, back, lots) {
     var p = A.pick(id); if (!p || p.st === 'done' || p.st === 'cancel') throw new Error('x');
     var rest = [];
-    p.lines.forEach(function (l, i) { var q = Math.max(0, +dqs[i] || 0); l.dq = q; if (q < l.q - 1e-9) rest.push({ item: l.item, n: l.n, q: l.q - q, dq: 0, sl: l.sl }); });
+    p.lines.forEach(function (l, i) { var q = Math.max(0, +dqs[i] || 0); l.dq = q; var it = A.S.items.find(function (x) { return x.id === l.item; }) || {}, lt = lots && lots[i] || []; if (it.track && q > 0) { var sm = lt.reduce(function (a, z) { return a + z.q; }, 0); if (Math.abs(sm - q) > 1e-9) throw new Error((A.L === 'en' ? 'Lot/serial quantities must equal done qty for ' : 'كميات الدفعات/التسلسل يجب أن تساوي المنجز للصنف ') + (it.n || '')); if (it.track === 'sn' && lt.some(function (z) { return z.q !== 1; })) throw new Error(A.L === 'en' ? 'Serial numbers are one per unit' : 'الرقم التسلسلي لكل وحدة مرة واحدة'); l.lots = lt; } else l.lots = undefined; if (q < l.q - 1e-9) rest.push({ item: l.item, n: l.n, q: l.q - q, dq: 0, sl: l.sl }); });
     if (p.lines.every(function (l) { return !l.dq; })) throw new Error(A.L === 'en' ? 'Enter at least one done quantity' : 'أدخل كمية منجزة واحدة على الأقل');
     p.st = 'done'; p.dd = A.today(); var b = null;
     if (rest.length && back) b = A.mkPick({ type: p.type, party: p.party, origin: p.origin, from: p.from, to: p.to, lines: rest, d: p.d, addr: p.addr, carrier: p.carrier, back: p.id });
@@ -41,7 +41,7 @@
     A.mutate('validate ' + p.no); return b;
   };
   A.returnPick = function (id) {
-    var p = A.pick(id), lines = p.lines.filter(function (l) { return l.dq > 0; }).map(function (l) { return { item: l.item, n: l.n, q: l.dq, dq: 0, sl: l.sl }; });
+    var p = A.pick(id), lines = p.lines.filter(function (l) { return l.dq > 0; }).map(function (l) { return { item: l.item, n: l.n, q: l.dq, dq: 0, sl: l.sl, lots: l.lots ? JSON.parse(JSON.stringify(l.lots)) : undefined }; });
     var r = A.mkPick({ type: p.type === 'out' ? 'in' : 'out', party: p.party, origin: p.origin, from: p.to, to: p.from, lines: lines, ret: p.id, note: (A.L === 'en' ? 'Return of ' : 'مرتجع ') + p.no });
     A.mutate('return ' + p.no); return r;
   };
@@ -50,6 +50,11 @@
     var R = {}; function add(loc, it, q) { if (A.isVirt(loc)) return; (R[loc] = R[loc] || {})[it] = ((R[loc] || {})[it] || 0) + q; }
     ens().picks.forEach(function (p) { if (p.st !== 'done') return; p.lines.forEach(function (l) { if (!l.dq) return; add(p.from, l.item, -l.dq); add(p.to, l.item, l.dq); }); });
     return R;
+  };
+  /* lot / serial stock: {item:{lot:{loc:qty}}} from validated transfers */
+  A.lotStock = function () {
+    var R = {}; function add(loc, it, lot, q) { if (A.isVirt(loc)) return; var a = R[it] = R[it] || {}, b = a[lot] = a[lot] || {}; b[loc] = (b[loc] || 0) + q; }
+    ens().picks.forEach(function (p) { if (p.st !== 'done') return; p.lines.forEach(function (l) { (l.lots || []).forEach(function (z) { add(p.from, l.item, z.lot, -z.q); add(p.to, l.item, z.lot, z.q); }); }); }); return R;
   };
   A.onHand = function (item) { var t = 0, R = A.locStock(); Object.keys(R).forEach(function (k) { t += R[k][item] || 0; }); return t; };
   /* delivered/received qty per order line (returns subtract) */
