@@ -8,7 +8,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 T, CATS = BB.T, BB.CATS
 HERE = os.path.dirname(os.path.abspath(__file__))
 NEW = set()
-for f in ('biz_tools14.py', 'biz_tools15.py', 'biz_tools16.py'):
+for f in ('biz_tools14.py', 'biz_tools15.py', 'biz_tools16.py', 'biz_tools17.py'):
     NEW |= set(re.findall(r"^add\('([a-z0-9-]+)'", open(os.path.join(HERE, f), encoding='utf-8').read(), re.M))
 
 EXTRA = [
@@ -104,6 +104,10 @@ for c, (ic, nm, ds) in CATS.items():
 for g, ic, nm, ds, items in EXTRA:
     groups.append((g, ic, nm, ds, [card(u, i, t, d, u) for u, i, t, d in items]))
 total = sum(len(g[4]) for g in groups)
+_idx = [{'u': t_['url'], 't': t_['title'], 'd': t_['desc'], 'g': c_} for c_, t_ in [(t['cat'], dict(url='/business/tools/%s/' % t['slug'], title=t['title'], desc=t['desc'])) for t in T]]
+_idx += [{'u': u, 't': ti, 'd': de, 'g': g[0]} for g in EXTRA for u, ic, ti, de in g[4]]
+with open(os.path.join(ROOT, 'assets', 'tools-index.json'), 'w', encoding='utf-8') as _f:
+    json.dump(_idx, _f, ensure_ascii=False, separators=(',', ':'))
 newc = sum(1 for g in groups for c in g[4] if 'data-new' in c)
 chips = '<button type="button" class="chip on" data-f="all">الكل <i>%d</i></button><button type="button" class="chip" data-f="fav">⭐ المفضلة <i id="favn">0</i></button><button type="button" class="chip" data-f="new">🆕 جديد <i>%d</i></button>' % (total, newc)
 chips += ''.join(f'<button type="button" class="chip" data-f="{g[0]}">{g[1]} {g[2]} <i>{len(g[4])}</i></button>' for g in groups)
@@ -127,16 +131,16 @@ cards.forEach(function(c){var b=c.querySelector('.fav'),k=c.dataset.k;if(F.index
 function nz(x){return String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase()}
 cards.forEach(function(c){c._n=nz(c.dataset.t)});
 function apply(){var ws=nz(q.value.trim()).split(/\s+/).filter(Boolean),n=0;cards.forEach(function(c){var g=c.closest('.tsec').dataset.g,ok=ws.every(function(w){return c._n.indexOf(w)>=0})&&(cur==='all'||(cur==='fav'?F.indexOf(c.dataset.k)>=0:cur==='new'?c.hasAttribute('data-new'):g===cur));c.style.display=ok?'':'none';if(ok)n++});
- secs.forEach(function(s){s.style.display=[].some.call(s.querySelectorAll('.tc'),function(c){return c.style.display!=='none'})?'':'none'});em.style.display=n?'none':'block';document.getElementById('tcount').textContent=n+' أداة'+(q.value?' مطابقة':'');document.getElementById('tclr').style.display=q.value?'':'none'}
+ secs.forEach(function(s){s.style.display=[].some.call(s.querySelectorAll('.tc'),function(c){return c.style.display!=='none'})?'':'none'});em.style.display=n?'none':'block';document.getElementById('treq').href='/tools/request/'+(q.value.trim()?'?q='+encodeURIComponent(q.value.trim()):'');document.getElementById('tcount').textContent=n+' أداة'+(q.value?' مطابقة':'');document.getElementById('tclr').style.display=q.value?'':'none'}
 document.getElementById('tclr').onclick=function(){q.value='';apply();q.focus()};var ch=document.getElementById('chs'),tm=document.getElementById('tmore');tm.onclick=function(){var o=ch.classList.toggle('open');tm.textContent=o?'طيّ الفئات ▴':'كل الفئات ▾'};var u0=new URLSearchParams(location.search).get('q');if(u0)q.value=u0;
 q.oninput=apply;[].forEach.call(document.querySelectorAll('.chip'),function(b){b.onclick=function(){cur=b.dataset.f;[].forEach.call(document.querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===b)});apply();if(window.scrollY>260)document.querySelector('.tbar').scrollIntoView({behavior:'smooth'})}});
 (function(){var R=[];try{R=JSON.parse(localStorage.getItem('dh-recent')||'[]')}catch(e){}if(!R.length)return;var g=document.getElementById('recentg');R.slice(0,6).forEach(function(r){var a=document.createElement('a');a.className='card';a.href='/business/tools/'+r.s+'/';a.innerHTML='<div class="ic"></div><h3></h3><span class="more">افتح ←</span>';a.querySelector('.ic').textContent=r.i;a.querySelector('h3').textContent=r.t;g.appendChild(a)});document.getElementById('recent').style.display=''})();
-apply();sv();var h=location.hash.slice(1);if(h&&document.querySelector('.chip[data-f="'+h+'"]'))document.querySelector('.chip[data-f="'+h+'"]').click();
+(function(){var u=new URLSearchParams(location.search).get('q');if(u)q.value=u})();apply();sv();var h=location.hash.slice(1);if(h&&document.querySelector('.chip[data-f="'+h+'"]'))document.querySelector('.chip[data-f="'+h+'"]').click();
 document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}})})();</script>'''
 body = (f'<header class="thub-hero"><div class="wrap narrow"><div class="crumbs"><a href="/">الرئيسية</a> › الأدوات</div><h1>🛠️ كل <span class="g-text">الأدوات</span> في مكان واحد</h1>'
-        f'<p>{total} أداة مجانية تعمل في متصفحك، مرتّبة بالفئات. ابحث، رشّح، وأضف المفضلة لتعود إليها بسرعة. اضغط «/» للبحث.</p></div></header>'
+        f'<p>{total} أداة مجانية تعمل في متصفحك، مرتّبة بالفئات. ابحث، رشّح، وأضف المفضلة لتعود إليها بسرعة. اضغط «/» للبحث.</p><p><a class="btn btn-o" href="/tools/request/">💡 لم تجد أداتك؟ اطلبها</a></p></div></header>'
         f'<div class="tbar"><div class="wrap"><input id="tq" type="search" placeholder="ابحث في {total} أداة: ضريبة، سيرة، تصميم، شحن…" aria-label="بحث في الأدوات"><div class="chips" id="chs">{chips}</div><div class="tmeta"><span id="tcount"></span><span><button type="button" id="tclr" style="display:none">مسح البحث ✕</button> <button type="button" id="tmore">كل الفئات ▾</button></span></div></div></div>'
-        f'<main class="wrap"><section class="tsec" id="recent" style="display:none"><div class="thead"><h2>🕘 آخر ما استخدمت</h2><p>أدوات فتحتها مؤخرًا على هذا الجهاز.</p></div><div class="grid g3" id="recentg"></div></section>{sections}<div class="tempty" id="tempty">لا توجد أدوات مطابقة. جرّب كلمة أخرى أو اختر «الكل».</div></main>' + JS)
+        f'<main class="wrap"><section class="tsec" id="recent" style="display:none"><div class="thead"><h2>🕘 آخر ما استخدمت</h2><p>أدوات فتحتها مؤخرًا على هذا الجهاز.</p></div><div class="grid g3" id="recentg"></div></section>{sections}<div class="tempty" id="tempty">لا توجد أدوات مطابقة. جرّب كلمة أخرى أو اختر «الكل».<br><a class="btn btn-g" id="treq" href="/tools/request/" style="margin-top:12px">💡 اطلب هذه الأداة</a></div></main>' + JS)
 t = f'كل الأدوات المجانية ({total}) — أعمال وتصميم وسيرة ذاتية وذكاء اصطناعي | DIAMOND HUB'
 d = f'دليل منظّم لـ {total} أداة مجانية بالعربية: حاسبات مالية وتسويق وتجارة إلكترونية واستيراد وموارد بشرية، محرر تصميم وفيديو، سيرة ذاتية، وأدوات الذكاء الاصطناعي.'
 items = [(u, ti) for g in EXTRA for u, ic, ti, de in g[4]][:0]

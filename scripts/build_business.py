@@ -20,6 +20,7 @@ import biz_tools13
 import biz_tools14
 import biz_tools15
 import biz_tools16
+import biz_tools17
 T[:] = [t for t in T if t['slug'] not in ('invoice-generator', 'writing-prompts')]  # دُمجت في /tools/quotation-maker/
 from biz_articles import BIZ
 from prompt_articles import PROMPT
