@@ -49,4 +49,4 @@ $('#pb').addEventListener('click',function(e){var d=e.target.dataset.del;if(d==n
 ['#gs','#ge','#gc'].forEach(function(i){$(i).oninput=draw});$('#add').onclick=function(){E.push({n:'موظف '+(E.length+1),b:0,h:0,o:0,s:1,d:0});draw()};$('#prt').onclick=function(){window.print()};
 $('#csv').onclick=function(){var s='﻿الموظف,أساسي,سكن,بدلات,سعودي,خصومات أخرى,التأمينات,الصافي,تكلفة المنشأة\r\n'+E.map(function(e){var c=calc(e);return[e.n,e.b,e.h,e.o,e.s?'نعم':'لا',e.d,c.ded.toFixed(2),c.net.toFixed(2),c.er.toFixed(2)].join(',')}).join('\r\n');dl(new Blob([s],{type:'text/csv'}),'payroll.csv')};draw();
 
-</script><script src="/assets/tool-entries.js?v=1"></script></body></html>
+</script><script src="/assets/payroll-pro.js?v=1"></script><script src="/assets/tool-entries.js?v=1"></script></body></html>

@@ -97,9 +97,35 @@ add('journal-entry-validator','finance','✅','مدقّق القيود اليو�
  [F('d','القيود (رقم | حساب | مدين | دائن | وصف)','textarea','J1 | النقدية | 5000 | 0 | تحصيل\nJ1 | الذمم المدينة | 0 | 5000 | تحصيل\nJ2 | مصروف متنوع | 3000 | 0 | \nJ2 | النقدية | 0 | 2900 | سداد',r=8)],
  r'''function compute(v){const R=lines(v.d).map(r=>({j:r[0],a:r[1],d:num(r[2]),c:num(r[3]),t:r[4]||''}));const g={};R.forEach(x=>{g[x.j]=g[x.j]||{d:0,c:0,r:[]};g[x.j].d+=x.d;g[x.j].c+=x.c;g[x.j].r.push(x)});const rows=Object.entries(g).map(([j,o])=>{const iss=[];if(Math.abs(o.d-o.c)>0.005)iss.push('غير متوازن بفرق '+f(o.d-o.c));if(o.r.some(x=>!x.t.trim()))iss.push('بدون وصف');if(o.r.some(x=>/متنوع|أخرى|اخرى/.test(x.a)&&(x.d>=2000||x.c>=2000)))iss.push('حساب «متنوع» بمبلغ كبير');if(o.d>=1000&&o.d%1000===0)iss.push('مبلغ مدوّر: تحقق من المستند');return[j,f(o.d),f(o.c),iss.length?'🔴 '+iss.join('؛ '):'🟢 سليم']});return tbl(['القيد','مدين','دائن','الملاحظات'],rows)+rec(['كل قيد يدوي يحتاج وصفًا ومستندًا وموافقة.','راجع القيود قرب الإقفال وخارج ساعات العمل.'])}''')
 
-add('inventory-count-reconciliation','finance','📋','مطابقة الجرد الفعلي مع سجلات المخزون','فروق الكمية والقيمة وأسباب محتملة وقيد التسوية.',
- [F('d','الأصناف (صنف | رصيد النظام | الجرد الفعلي | تكلفة الوحدة)','textarea','لابتوب | 50 | 48 | 3000\nماوس | 200 | 205 | 40\nكرسي | 30 | 30 | 400',r=6)],
- r'''function compute(v){let net=0;const rows=lines(v.d).map(r=>{const s=num(r[1]),a=num(r[2]),c=num(r[3]),d=a-s,val=d*c;net+=val;return[r[0],s,a,d,f(val),d<0?'🔴 عجز':d>0?'🟡 زيادة':'🟢 مطابق']});return tbl(['الصنف','النظام','الفعلي','الفرق','قيمة الفرق','الحالة'],rows)+kpis([kpi('صافي فرق الجرد',f(net),net<0?'bad':'good')])+'<h4>قيد التسوية</h4>'+tbl(['الحساب','مدين','دائن'],[[net<0?'مصروف عجز مخزون':'المخزون',f(Math.abs(net)),''],[net<0?'المخزون':'إيراد زيادة مخزون','',f(Math.abs(net))]])+rec(['حقق في الأصناف ذات العجز الكبير قبل التسوية.','راجع قيود الاستلام والإرجاع قرب الجرد.'])}''')
+add('inventory-count-reconciliation','finance','📋','مطابقة الجرد الفعلي مع سجلات المخزون','ارفع ملف المخزن (Excel) وملف الكميات المجرودة (Excel) أو الصقهما: تُطابَق الأصناف بالكود أو الاسم، وتظهر فروق الكمية والقيمة والأصناف غير المجرودة وغير المسجلة وقيد التسوية.',
+ [F('s','سجل المخزن — يمكنك رفع ملف Excel (اسم الصنف | كود الصنف | كمية النظام | تكلفة الوحدة)','textarea','لابتوب | LP1 | 50 | 3000\nماوس | MS1 | 200 | 40\nكرسي | CH1 | 30 | 400\nطابعة | PR1 | 12 | 900\nكيبورد | KB1 | 80 | 120',r=6),
+  F('c','الكميات المجرودة فعليًا — ارفع ملف الجرد (اسم الصنف | كود الصنف | كمية مجرودة)','textarea','لابتوب | LP1 | 48\nماوس | MS1 | 205\nكرسي | CH1 | 30\nطابعة | PR1 | 11\nشاشة | MN1 | 3',r=6),
+  F('tq','حد التسامح بالوحدات (فرق أقل أو يساويه يُعد مطابقًا)','n',0),
+  F('tp','حد التسامح بالنسبة % من رصيد النظام','n',0),
+  S('un','الأصناف الموجودة في المخزن ولم تُجرد',[('i','تجاهلها (لا تدخل في الفروق) واعرضها قائمة مراجعة'),('z','اعتبر كميتها صفرًا (عجز كامل)')])],
+ r'''function compute(v){
+const E=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const nk=t=>String(t||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\s\-_\/.]+/g,'');
+const ck=t=>String(t||'').toUpperCase().replace(/\s+/g,'');
+const SY=[],byC={},byN={};
+lines(v.s).forEach(r=>{const nm=r[0]||'',cd=ck(r[1]),q=num(r[2]),c=num(r[3]);if(!nm&&!cd)return;let i=(cd&&byC[cd]!=null)?byC[cd]:byN[nk(nm)];if(i==null){i=SY.length;SY.push({n:nm,cd:cd,q:0,c:c||0,cnt:null,dup:0,lines:0});if(cd)byC[cd]=i;byN[nk(nm)]=i}const o=SY[i];o.q+=isNaN(q)?0:q;if(c)o.c=c;o.lines++});
+const UN=[];let dupLines=0;
+lines(v.c).forEach(r=>{const nm=r[0]||'',cd=ck(r[1]),q=num(r[2]);if(!nm&&!cd)return;const qq=isNaN(q)?0:q;let i=(cd&&byC[cd]!=null)?byC[cd]:byN[nk(nm)];if(i==null){const u=UN.find(x=>(cd&&x.cd===cd)||nk(x.n)===nk(nm));if(u){u.q+=qq;u.dup++}else UN.push({n:nm||cd,cd:cd,q:qq,dup:0});return}const o=SY[i];if(o.cnt==null)o.cnt=0;else{o.dup++;dupLines++}o.cnt+=qq});
+const tq=Math.abs(+v.tq||0),tp=Math.abs(+v.tp||0),zero=v.un==='z';
+let sv=0,cv=0,sh=0,ov=0,ok=0,counted=0,bad=0;const V=[],U=[];
+SY.forEach(o=>{const hasC=o.cnt!=null;if(!hasC&&!zero){U.push(o);return}const a=hasC?o.cnt:0,d=a-o.q,val=d*o.c,lim=Math.max(tq,o.q*tp/100);counted++;sv+=o.q*o.c;cv+=a*o.c;if(Math.abs(d)<=lim+1e-9){ok++;return}bad++;if(val<0)sh+=-val;else ov+=val;V.push({o:o,a:a,d:d,val:val,pc:o.q?d/o.q*100:null})});
+V.sort((x,y)=>Math.abs(y.val)-Math.abs(x.val));
+const net=ov-sh,acc=counted?ok/counted*100:0,absT=sh+ov,top5=V.slice(0,5).reduce((s,x)=>s+Math.abs(x.val),0);
+let h=kpis([kpi('صافي فرق الجرد',f(net),net<0?'bad':net>0?'':'good'),kpi('إجمالي العجز',f(sh),sh?'bad':'good'),kpi('إجمالي الزيادة',f(ov)),kpi('دقة المخزون (أصناف مطابقة)',f(acc)+'%',acc>=98?'good':acc>=90?'':'bad'),kpi('أصناف بها فروق',bad+' من '+counted),kpi('قيمة المخزون بالنظام',f(sv)),kpi('قيمة الجرد الفعلي',f(cv))]);
+if(U.length)h+='<p>⚠ '+U.length+' صنفًا في المخزن لم تُجرد (راجع القائمة أدناه) — لم تدخل في الفروق.</p>';
+if(UN.length)h+='<p>⚠ '+UN.length+' صنفًا مجرودًا غير مسجل في المخزن.</p>';
+if(dupLines)h+='<p>ℹ '+dupLines+' سطرًا مكررًا في ملف الجرد جُمعت كمياته للصنف نفسه.</p>';
+h+='<h4>الفروق (الأعلى قيمة أولًا)</h4>'+(V.length?tbl(['الصنف','الكود','النظام','الفعلي','الفرق','نسبة الفرق','قيمة الفرق','الحالة'],V.slice(0,80).map(x=>[E(x.o.n),E(x.o.cd||'—'),x.o.q,x.a,(x.d>0?'+':'')+x.d,x.pc==null?'—':f(x.pc)+'%',f(x.val),x.d<0?'🔴 عجز':'🟡 زيادة'])):'<p>🟢 لا توجد فروق خارج حد التسامح.</p>')+(V.length>80?'<p>عُرض أعلى 80 فرقًا من '+V.length+'.</p>':'');
+if(V.length>=5&&absT)h+='<p>أعلى 5 أصناف تمثل '+f(top5/absT*100)+'% من إجمالي قيمة الفروق — ركّز إعادة العد عليها أولًا.</p>';
+if(U.length)h+='<h4>أصناف لم تُجرد</h4>'+tbl(['الصنف','الكود','رصيد النظام','قيمتها'],U.slice(0,80).map(o=>[E(o.n),E(o.cd||'—'),o.q,f(o.q*o.c)]));
+if(UN.length)h+='<h4>مجرودة وغير مسجلة بالنظام</h4>'+tbl(['الصنف','الكود','الكمية المجرودة'],UN.slice(0,80).map(o=>[E(o.n),E(o.cd||'—'),o.q]));
+if(sh||ov)h+='<h4>قيد التسوية المقترح</h4>'+tbl(['الحساب','مدين','دائن'],[].concat(sh?[['مصروف عجز مخزون',f(sh),''],['المخزون','',f(sh)]]:[],ov?[['المخزون',f(ov),''],['إيراد زيادة مخزون','',f(ov)]]:[]));
+return h+rec(['أعد عدّ الأصناف ذات الفروق الكبيرة قبل التسوية.','راجع قيود الاستلام والإرجاع والتحويلات بين المستودعات قرب تاريخ الجرد.','لا تُرحّل قيد التسوية قبل اعتماد الإدارة.'])}''')
 
 add('loan-amortization-schedule','finance','🏧','جدول سداد القروض','قسط ثابت وجدول بالفائدة والأصل.',
  [F('p','أصل القرض','n',200000),F('r','الفائدة السنوية %','n',6),F('y','المدة (سنوات)','n',4)],
