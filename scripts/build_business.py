@@ -21,6 +21,7 @@ import biz_tools14
 import biz_tools15
 import biz_tools16
 import biz_tools17
+import biz_tools18
 T[:] = [t for t in T if t['slug'] not in ('invoice-generator', 'writing-prompts')]  # دُمجت في /tools/quotation-maker/
 from biz_articles import BIZ
 from prompt_articles import PROMPT
@@ -129,7 +130,9 @@ for t in T:
         seo_ld = faq_ld(ga['faq']) + ld({"@context": "https://schema.org", "@type": "HowTo", "name": "كيف تستخدم " + t['title'], "inLanguage": "ar", "step": [{"@type": "HowToStep", "position": i + 1, "name": x} for i, x in enumerate(["افتح الأداة", "أدخل بياناتك في الحقول أو اختر قالبًا جاهزًا", "راجع النتيجة التي تظهر فورًا", "انسخ النتيجة أو اطبعها أو نزّلها"])]})
     if rel: b += '<h2 class="h2 center" style="margin-top:30px">اقرأ أيضًا</h2><br><div class="grid g3">' + ''.join(acard(a) for a in rel) + '</div>'
     b += '<h2 class="h2 center" style="margin-top:30px">أدوات أخرى في ' + nm + '</h2><br><div class="grid g3">' + ''.join(tcard(x) for x in same) + '</div></div></section></main>'
+    if t['slug'] == 'saudi-marketplace-pricing': b += '<script src="/assets/marketplace-fees.js"></script>'
     b += '<script>const PRESETS=' + json.dumps(presets(t), ensure_ascii=False) + ';const SLUG=' + json.dumps(t['slug']) + ';const FIELDS=' + json.dumps(t['fields'], ensure_ascii=False) + ';' + t['js'] + RT + '</script>' + '<script src="/assets/cv-import.js" defer></script><script src="/assets/doc-smart.js" defer></script><script src="/assets/biz-import.js" defer></script>'
+    if t['slug'] == 'saudi-marketplace-pricing': b += '<script src="/assets/marketplace-sheet.js" defer></script>'
     ldx = seo_ld + breadcrumb([("الرئيسية", "/"), ("أدوات الأعمال", "/business/"), (t['title'], f"/business/tools/{t['slug']}/")]) + ld({"@context": "https://schema.org", "@type": "WebApplication", "name": t['title'], "url": BASE + f"/business/tools/{t['slug']}/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "ar", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "SAR"}, "description": t['desc']})
     write(f"business/tools/{t['slug']}/index.html", page(f"/business/tools/{t['slug']}/", f"{t['title']} مجانًا — {t['desc'][:60]} | DIAMOND HUB", t['desc'] + " أداة مجانية بالعربية تعمل في متصفحك مع قوالب جاهزة وتنزيل وطباعة.", b, ldx, "/business/"))
     URLS.append((f"/business/tools/{t['slug']}/", "0.7"))

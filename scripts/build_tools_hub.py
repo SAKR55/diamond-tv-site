@@ -8,7 +8,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 T, CATS = BB.T, BB.CATS
 HERE = os.path.dirname(os.path.abspath(__file__))
 NEW = set()
-for f in ('biz_tools14.py', 'biz_tools15.py', 'biz_tools16.py', 'biz_tools17.py'):
+for f in ('biz_tools14.py', 'biz_tools15.py', 'biz_tools16.py', 'biz_tools17.py', 'biz_tools18.py'):
     NEW |= set(re.findall(r"^add\('([a-z0-9-]+)'", open(os.path.join(HERE, f), encoding='utf-8').read(), re.M))
 
 EXTRA = [

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://diamond-tv.shop/app/</loc><lastmod>2026-11-26</lastmod></url>
+  <url><loc>https://diamond-tv.shop/app/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://diamond-tv.shop/arabic.html</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/about-app/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/activate/</loc><lastmod>2026-11-26</lastmod></url>
@@ -19,7 +19,7 @@
   <url><loc>https://diamond-tv.shop/articles/free-english-listening-practice.html</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/free-english-speaking-practice-alone.html</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/help-child-name-feelings.html</loc><lastmod>2026-11-26</lastmod></url>
-  <url><loc>https://diamond-tv.shop/articles/</loc><lastmod>2026-11-27</lastmod></url>
+  <url><loc>https://diamond-tv.shop/articles/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/kids-safe-home-chores.html</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/language-grows-in-conversation.html</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/learn-english-with-mugharrid-app.html</loc><lastmod>2026-11-26</lastmod></url>
@@ -50,7 +50,7 @@
   <url><loc>https://diamond-tv.shop/import/book1/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/import/book2/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/import/calc.html</loc><lastmod>2026-11-26</lastmod></url>
-  <url><loc>https://diamond-tv.shop/import/</loc><lastmod>2026-11-26</lastmod></url>
+  <url><loc>https://diamond-tv.shop/import/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://diamond-tv.shop/import/service/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://diamond-tv.shop/movies.html</loc><lastmod>2026-11-26</lastmod></url>
@@ -73,8 +73,8 @@
   <url><loc>https://diamond-tv.shop/articles/prompt-build-a-tutor/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/prompt-compare-prompts/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/articles/prompt-analyze-feedback/</loc><lastmod>2026-11-26</lastmod></url>
-  <url><loc>https://diamond-tv.shop/claude/</loc><lastmod>2026-11-26</lastmod><priority>0.8</priority></url>
-  <url><loc>https://diamond-tv.shop/claude/course/</loc><lastmod>2026-11-26</lastmod><priority>0.8</priority></url>
+  <url><loc>https://diamond-tv.shop/claude/</loc><lastmod>2026-11-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://diamond-tv.shop/claude/course/</loc><lastmod>2026-11-30</lastmod><priority>0.8</priority></url>
   <url><loc>https://diamond-tv.shop/claude/prompt-builder/</loc><lastmod>2026-11-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://diamond-tv.shop/claude/course/api-and-tools-intro/</loc><lastmod>2026-11-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://diamond-tv.shop/claude/course/assign-a-role/</loc><lastmod>2026-11-26</lastmod><priority>0.8</priority></url>
@@ -1113,4 +1113,8 @@
   <url><loc>https://diamond-tv.shop/business/tools/time-block-day-planner/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://diamond-tv.shop/tools/request/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://diamond-tv.shop/tools/accounting-system/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://diamond-tv.shop/articles/guide-saudi-marketplace-pricing/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://diamond-tv.shop/business/tools/saudi-marketplace-pricing/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://diamond-tv.shop/en/lead-follow-up-planner/</loc><lastmod>2026-11-26</lastmod></url>
+  <url><loc>https://diamond-tv.shop/tools/lead-follow-up-planner/</loc><lastmod>2026-11-26</lastmod></url>
 </urlset>
