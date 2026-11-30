@@ -44,7 +44,8 @@
   function convTo(el, ty) {
     var q = A.doc(el.dataset.id), pol = A.S.co.invPol || 'ord'; if (!q.conf && !q.conv) { /* allow invoicing before confirm like Odoo draft->confirm */ }
     var lines = A.remLines(q, pol); if (!lines.length) return U.toast(T('لا توجد كميات متبقية للفوترة', 'Nothing left to invoice') + (pol === 'del' ? T(' (سياسة: حسب المسلَّم)', ' (policy: delivered qty)') : ''));
-    var o = JSON.parse(JSON.stringify(q)); o.id = A.uid(); o.type = ty; o.no = ''; o.conv = ''; o.d = today(); o.fromQ = q.id; o.items = lines; o.log = []; o.conf = false; U.docModal(ty, null, o);
+    var o = JSON.parse(JSON.stringify(q)); o.id = A.uid(); o.type = ty; o.no = ''; o.conv = ''; o.d = today(); o.fromQ = q.id; o.items = lines; o.log = []; o.conf = false;
+    if (ty === 'inv') { var dsum = 0; A.S.docs.forEach(function (x) { if (x.downOf === q.id && !x.cancel && x.items[0]) dsum += (+x.items[0].p || 0); }); if (dsum > 0) { o.items.push({ n: T('خصم الدفعات المقدمة', 'Down payments deducted'), q: 1, p: -dsum, vr: lines[0].vr }); } } U.docModal(ty, null, o);
   }
   U.acts.conv = function (el) { var q = A.doc(el.dataset.id); if (q.type === 'so') return convTo(el, 'inv'); var o = JSON.parse(JSON.stringify(q)); o.id = A.uid(); o.type = 'inv'; o.no = ''; o.conv = ''; o.d = today(); o.fromQ = q.id; U.docModal('inv', null, o); };
   U.acts.convpo = function (el) { convTo(el, 'bill'); };
