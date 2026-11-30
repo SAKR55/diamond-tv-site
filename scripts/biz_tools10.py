@@ -61,9 +61,38 @@ add('ar-ap-aging-report','finance','⏳','تقرير أعمار الذمم ال�
  [F('d','الفواتير (عميل | مبلغ | تاريخ الاستحقاق)','textarea','شركة أ | 12000 | 2026-10-01\nشركة ب | 8000 | 2026-11-10\nمؤسسة ج | 15000 | 2026-08-15\nشركة د | 5000 | 2026-11-30',r=6),F('t','تاريخ التقرير','date','2026-11-26')],
  r'''function compute(v){const R=lines(v.d).map(r=>{const days=Math.floor((new Date(v.t)-new Date(r[2]))/864e5);return{n:r[0],a:num(r[1]),dd:days}});const B=[['لم يستحق',x=>x.dd<=0,0],['1-30',x=>x.dd>0&&x.dd<=30,2],['31-60',x=>x.dd>30&&x.dd<=60,8],['61-90',x=>x.dd>60&&x.dd<=90,20],['+90',x=>x.dd>90,50]];const rows=B.map(b=>{const L=R.filter(b[1]),s=L.reduce((a,x)=>a+x.a,0);return[b[0],L.length,f(s),b[2]+'%',f(s*b[2]/100)]});const tot=R.reduce((a,x)=>a+x.a,0),pr=rows.reduce((a,r)=>a+num(String(r[4]).replace(/,/g,'')),0);return kpis([kpi('إجمالي الذمم',f(tot)),kpi('مخصص مقترح',f(pr),'bad')])+tbl(['الفئة','عدد','المبلغ','نسبة المخصص','المخصص'],rows)+'<h4>أولوية التحصيل</h4>'+tbl(['العميل','المبلغ','أيام التأخير'],R.filter(x=>x.dd>0).sort((a,b)=>b.a*b.dd-a.a*a.dd).map(x=>[x.n,f(x.a),x.dd]))+rec(['نسب المخصص افتراضية: اضبطها من تجربتك (IFRS 9).','تواصل شخصيًا مع كبار المتأخرين أولًا.'])}''')
 
-add('three-way-match','finance','🔗','المطابقة الثلاثية: أمر شراء + استلام + فاتورة','اكتشف فروق الكمية والسعر قبل الدفع.',
- [F('d','البنود (صنف | كمية أمر الشراء | كمية مستلمة | كمية الفاتورة | سعر الأمر | سعر الفاتورة)','textarea','لابتوب | 10 | 10 | 10 | 3000 | 3000\nطابعة | 5 | 4 | 5 | 800 | 850\nشاشة | 8 | 8 | 8 | 600 | 600',r=5),F('tol','تسامح السعر %','n',1)],
- r'''function compute(v){let ex=0;const rows=lines(v.d).map(r=>{const [po,gr,iq,pp,ip]=[num(r[1]),num(r[2]),num(r[3]),num(r[4]),num(r[5])],q=iq>gr,p=Math.abs(ip-pp)/pp*100>v.tol;if(q)ex+=(iq-gr)*ip;if(p)ex+=(ip-pp)*iq;return[r[0],po,gr,iq,pp,ip,q?'🔴 فاتورة > استلام':p?'🟡 فرق سعر':'🟢 مطابق']});return tbl(['الصنف','أمر','استلام','فاتورة','سعر أمر','سعر فاتورة','الحالة'],rows)+kpis([kpi('مبلغ معرّض للدفع الزائد',f(ex),ex?'bad':'good')])+rec(['لا تعتمد الدفع للبنود الحمراء قبل تسوية مع المورد.','الفروق الصغيرة ضمن التسامح تُعتمد بتصريح.'])}''')
+add('three-way-match','finance','🔗','المطابقة الثلاثية: أمر شراء + استلام + فاتورة','ارفع أمر الشراء ومستند الاستلام وفاتورة المورد (Excel أو CSV أو PDF أو Word أو صورة) أو الصقها: تُطابَق الأصناف بالكود أو الاسم (حتى مع اختلاف الصياغة)، وتُجمع الاستلامات الجزئية، ويُحدَّد ما يُدفع وما يُعلَّق وسببه.',
+ [F('po','أمر الشراء — ارفع الملف أو الصق (اسم الصنف | كود الصنف | كمية الأمر | سعر الأمر)','textarea','لابتوب | LP1 | 10 | 3000\nطابعة | PR1 | 5 | 800\nشاشة | MN1 | 8 | 600\nماوس | MS1 | 20 | 40',r=5),
+  F('gr','مستند الاستلام — ارفع الملف أو الصق، ويمكن تعدد الاستلامات (اسم الصنف | كود الصنف | كمية مستلمة)','textarea','لابتوب | LP1 | 10\nطابعة | PR1 | 4\nشاشة | MN1 | 8\nماوس | MS1 | 6\nماوس | MS1 | 4',r=5),
+  F('iv','فاتورة المورد — ارفع الملف أو الصق (اسم الصنف | كود الصنف | كمية الفاتورة | سعر الفاتورة)','textarea','لابتوب | LP1 | 10 | 3000\nطابعة | PR1 | 5 | 850\nشاشة | MN1 | 8 | 600\nماوس | MS1 | 20 | 40\nكيبل HDMI | CB1 | 3 | 25',r=5),
+  F('qt','تسامح الكمية %','n',0),
+  F('tol','تسامح السعر %','n',1),
+  S('vat','أسعار الفاتورة',[('n','بدون ضريبة (مثل أمر الشراء)'),('y','شاملة ضريبة 15% (تُحوَّل لمقارنتها)')])],
+ r'''function compute(v){
+const E=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const nk=t=>String(t||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\s\-_\/.]+/g,'');
+const ck=t=>String(t||'').toUpperCase().replace(/\s+/g,'');
+const tk=t=>String(t||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').split(/[\s\-_\/.،,()]+/).filter(x=>x&&!/^(ال|من|في|مع|و|ذو|for|the|of)$/.test(x)).map(x=>x.replace(/^ال/,''));
+const sim=(a,b)=>{const x=nk(a),y=nk(b);if(!x||!y)return 0;if(x===y)return 1;if(x.length>=3&&y.length>=3&&(x.indexOf(y)>-1||y.indexOf(x)>-1))return .9;const A=tk(a),B=tk(b);if(!A.length||!B.length)return 0;const I=A.filter(t=>B.indexOf(t)>-1||B.some(u=>u.length>=3&&t.length>=3&&(u.indexOf(t)>-1||t.indexOf(u)>-1))).length;return I/Math.max(A.length,B.length)};
+const PO=[];lines(v.po).forEach(r=>{const nm=r[0]||'',cd=ck(r[1]),q=num(r[2]),p=num(r[3]);if(!nm&&!cd)return;const ex=PO.find(o=>(cd&&o.cd===cd)||nk(o.n)===nk(nm));if(ex){ex.q+=isNaN(q)?0:q;return}PO.push({n:nm||cd,cd:cd,q:isNaN(q)?0:q,p:isNaN(p)?0:p,g:0,iq:0,ia:0,gl:0,il:0,fz:[]})});
+const find=(cd,nm)=>{let o=cd&&PO.find(x=>x.cd===cd);if(o)return[o,0];o=PO.find(x=>nk(x.n)===nk(nm));if(o)return[o,0];let best=null,bs=0,tie=false;PO.forEach(x=>{const s=sim(nm,x.n);if(s>bs+1e-9){bs=s;best=x;tie=false}else if(Math.abs(s-bs)<1e-9&&s>0)tie=true});return best&&bs>=.6&&!tie?[best,bs]:[null,0]};
+const XG=[],XI=[],notes=[],vf=v.vat==='y'?1.15:1;
+lines(v.gr).forEach(r=>{const nm=r[0]||'',cd=ck(r[1]),q=num(r[2]);if(!nm&&!cd)return;const qq=isNaN(q)?0:q,[o,s]=find(cd,nm);if(!o){const u=XG.find(x=>nk(x.n)===nk(nm));if(u)u.q+=qq;else XG.push({n:nm||cd,q:qq});return}o.g+=qq;o.gl++;if(s&&o.fz.indexOf(nm)<0){o.fz.push(nm);notes.push('استلام: «'+nm+'» ← «'+o.n+'»')}});
+const XIV=[];lines(v.iv).forEach(r=>{const nm=r[0]||'',cd=ck(r[1]),q=num(r[2]),p=num(r[3])/vf;if(!nm&&!cd)return;const qq=isNaN(q)?0:q,pp=isNaN(p)?0:p,[o,s]=find(cd,nm);if(!o){const u=XIV.find(x=>nk(x.n)===nk(nm));if(u){u.q+=qq;u.a+=qq*pp}else XIV.push({n:nm||cd,q:qq,a:qq*pp});return}o.iq+=qq;o.ia+=qq*pp;o.il++;if(s&&o.fz.indexOf(nm)<0){o.fz.push(nm);notes.push('فاتورة: «'+nm+'» ← «'+o.n+'»')}});
+const qt=Math.abs(+v.qt||0)/100,pt=Math.abs(+v.tol||0)/100;
+let poV=0,grV=0,ivT=0,pay=0,hold=0,grni=0;const R=[],P=[];
+PO.forEach(o=>{const ip=o.iq?o.ia/o.iq:0,tot=o.ia,over=o.iq>o.g*(1+qt)+1e-9,priceBad=o.iq&&o.p&&ip>o.p*(1+pt)+1e-9,payQ=Math.min(o.iq,o.g),payP=priceBad?o.p:Math.min(ip||o.p,o.p),pl=payQ*(o.iq?payP:0),hl=tot-pl;poV+=o.q*o.p;grV+=o.g*o.p;ivT+=tot;pay+=pl;hold+=Math.max(hl,0);if(o.g>o.iq)grni+=(o.g-o.iq)*o.p;
+ const st=[];if(!o.il&&o.g)st.push('🟡 استُلم ولم يُفوتر');else if(!o.il)st.push('⚪ لم يُفوتر');if(o.il&&!o.gl)st.push('🔴 فاتورة بلا استلام');else if(over)st.push('🔴 فاتورة > استلام ('+(o.iq-o.g)+')');if(priceBad)st.push('🔴 سعر أعلى '+f((ip/o.p-1)*100)+'%');if(o.g>o.q*(1+qt)+1e-9)st.push('🟡 استلام أكبر من الأمر');if(o.g&&o.g<o.q)st.push('🟡 استلام ناقص ('+(o.q-o.g)+' متبقٍ)');if(o.iq>o.q*(1+qt)+1e-9)st.push('🔴 فاتورة > أمر الشراء');
+ R.push([E(o.n),E(o.cd||'—'),o.q,o.g,o.iq,f(o.p),o.iq?f(ip):'—',f(pl),f(Math.max(hl,0)),st.length?st.join('؛ '):'🟢 مطابق']);if(Math.max(hl,0)>0.004)P.push([o,Math.max(hl,0)])});
+let xv=0;XIV.forEach(x=>{xv+=x.a;ivT+=x.a;hold+=x.a});
+let h=kpis([kpi('إجمالي الفاتورة',f(ivT)),kpi('موصى بدفعه',f(pay),'good'),kpi('مبلغ يُعلَّق',f(hold),hold>0.004?'bad':'good'),kpi('قيمة مستلم لم يُفوتر (التزام مستحق)',f(grni)),kpi('إجمالي أمر الشراء',f(poV))]);
+h+='<p><b>التوصية:</b> '+(hold<=0.004?'🟢 اعتمد الفاتورة كاملة — الكميات والأسعار مطابقة للأمر والاستلام.':pay>0.004?'🟡 ادفع '+f(pay)+' وعلّق '+f(hold)+' حتى يصحّح المورد الفروق أدناه.':'🔴 لا تدفع الآن — لا يوجد ما يطابق الأمر والاستلام.')+'</p>';
+h+=tbl(['الصنف','الكود','أمر','استلام','فاتورة','سعر أمر','سعر فاتورة','قابل للدفع','يُعلَّق','الحالة'],R);
+if(P.length)h+='<h4>أين يُعلَّق المبلغ؟</h4>'+tbl(['الصنف','المبلغ المعلّق','السبب المطلوب من المورد'],P.sort((a,b)=>b[1]-a[1]).map(x=>[E(x[0].n),f(x[1]),x[0].iq>x[0].g?'إشعار دائن أو تسليم الكمية الناقصة':'تصحيح السعر أو إشعار دائن']));
+if(XIV.length)h+='<h4>🔴 أصناف في الفاتورة بلا أمر شراء</h4>'+tbl(['الصنف','الكمية','المبلغ'],XIV.map(x=>[E(x.n),x.q,f(x.a)]));
+if(XG.length)h+='<h4>🟡 أصناف مستلمة بلا أمر شراء</h4>'+tbl(['الصنف','الكمية'],XG.map(x=>[E(x.n),x.q]));
+if(notes.length)h+='<p>ℹ طُبِّق تطابق تقريبي بين الأسماء، راجعه:<br>'+notes.slice(0,12).map(E).join('<br>')+'</p>';
+return h+rec(['لا تعتمد الدفع للبنود الحمراء قبل تسوية مع المورد.','الاستلام الجزئي يُدفع بقدر ما استُلم فقط، والباقي عند التسليم.','فروق الأسعار الصغيرة ضمن التسامح تُعتمد بتصريح مكتوب.'])}''')
 
 add('budget-vs-actual-variance','finance','📉','تحليل انحراف الموازنة عن الفعلي','انحرافات مطلقة ونسبية وأحكام وتوصيات لكل بند.',
  [F('d','البنود (بند | موازنة | فعلي | نوع: إيراد/مصروف)','textarea','المبيعات | 500000 | 460000 | إيراد\nالرواتب | 150000 | 158000 | مصروف\nالتسويق | 40000 | 52000 | مصروف\nالإيجار | 30000 | 30000 | مصروف',r=6)],
