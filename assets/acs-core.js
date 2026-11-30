@@ -134,7 +134,7 @@
   function build() {
     var S = ACS.S, R = S.roles, out = [], dec = S.co.dec, DS = {}, SK = {}, ev = [];
     S.je.forEach(function (j, i) { out.push({ id: j.id, no: j.no, d: j.d, desc: j.desc, ref: j.ref, src: j.src || 'manual', lines: j.cc ? j.lines.map(function (l) { return l.cc ? l : Object.assign({ cc: j.cc }, l); }) : j.lines, o: 0 }); });
-    S.docs.forEach(function (d, i) { if (!ACS.isDraft(d.type)) ev.push({ k: 'doc', d: d.d, o: 1, i: i, x: d }); });
+    S.docs.forEach(function (d, i) { if (!ACS.isDraft(d)) ev.push({ k: 'doc', d: d.d, o: 1, i: i, x: d }); });
     S.pays.forEach(function (p, i) { ev.push({ k: 'pay', d: p.d, o: 2, i: i, x: p }); });
     S.stk.forEach(function (s, i) { ev.push({ k: 'stk', d: s.d, o: 1, i: i, x: s }); });
     S.assets.forEach(function (a, i) { ev.push({ k: 'asset', d: a.d, o: 1, i: i, x: a }); if (a.disp && a.disp.d) ev.push({ k: 'disp', d: a.disp.d, o: 3, i: i, x: a }); });
@@ -210,8 +210,8 @@
     cache.ds = DS; cache.sk = SK;
     return out;
   }
-  ACS.isDraft = function (t) { return t === 'qt' || t === 'po'; };
-  ACS.docTitle = function (t) { return { inv: ACS.t('فاتورة مبيعات', 'Sales invoice'), bill: ACS.t('فاتورة مشتريات', 'Purchase bill'), cn: ACS.t('إشعار دائن (مردودات مبيعات)', 'Credit note'), dn: ACS.t('إشعار مدين (مردودات مشتريات)', 'Debit note'), qt: ACS.t('عرض سعر', 'Quotation'), po: ACS.t('أمر شراء', 'Purchase order') }[t] || t; };
+  ACS.isDraft = function (x) { var t = typeof x === 'string' ? x : (x && x.type); return t === 'qt' || t === 'po' || t === 'so' || !!(x && typeof x === 'object' && (x.draft || x.cancel)); };
+  ACS.docTitle = function (t) { return { inv: ACS.t('فاتورة مبيعات', 'Sales invoice'), bill: ACS.t('فاتورة مشتريات', 'Purchase bill'), cn: ACS.t('إشعار دائن (مردودات مبيعات)', 'Credit note'), dn: ACS.t('إشعار مدين (مردودات مشتريات)', 'Debit note'), qt: ACS.t('عرض سعر', 'Quotation'), po: ACS.t('أمر شراء', 'Purchase order'), so: ACS.t('أمر بيع', 'Sales order') }[t] || t; };
   ACS.doc = function (id) { return ACS.S.docs.find(function (d) { return d.id === id; }) || {}; };
   ACS.all = function () {
     if (cache.ver !== ACS.ver || cache.id !== ACS.id) { cache.all = build(); cache.ver = ACS.ver; cache.id = ACS.id; cache.idx = null; }
@@ -290,12 +290,12 @@
   };
   ACS.vat = function (from, to) {
     var S = ACS.S, R = S.roles, by = { out: {}, inn: {} }, o = 0, i = 0;
-    S.docs.forEach(function (d) { if (ACS.isDraft(d.type) || d.d < from || d.d > to) return; var T = docTotals(d), fx = +d.fx || 1, sale = d.type === 'inv' || d.type === 'cn', sg = (d.type === 'cn' || d.type === 'dn') ? -1 : 1, bag = sale ? by.out : by.inn; T.lines.forEach(function (l) { var k = String(l.vr); bag[k] = bag[k] || { base: 0, tax: 0 }; bag[k].base += sg * r(l.n * fx); bag[k].tax += sg * r(l.t * fx); }); });
+    S.docs.forEach(function (d) { if (ACS.isDraft(d) || d.d < from || d.d > to) return; var T = docTotals(d), fx = +d.fx || 1, sale = d.type === 'inv' || d.type === 'cn', sg = (d.type === 'cn' || d.type === 'dn') ? -1 : 1, bag = sale ? by.out : by.inn; T.lines.forEach(function (l) { var k = String(l.vr); bag[k] = bag[k] || { base: 0, tax: 0 }; bag[k].base += sg * r(l.n * fx); bag[k].tax += sg * r(l.t * fx); }); });
     var so = sums(R.taxOut, from, to), si = sums(R.taxIn, from, to); o = r(so.cr - so.dr); i = r(si.dr - si.cr);
     return { by: by, out: o, inn: i, net: r(o - i) };
   };
   ACS.openDocs = function (kind, party) {
-    var out = []; ACS.S.docs.forEach(function (d) { if (ACS.isDraft(d.type)) return; if (kind === 'ar' && d.type !== 'inv' && d.type !== 'cn') return; if (kind === 'ap' && d.type !== 'bill' && d.type !== 'dn') return; if (party && d.party !== party) return; var s = ACS.docState(d.id); if (s.remFc > 1e-9) out.push({ d: d, s: s }); });
+    var out = []; ACS.S.docs.forEach(function (d) { if (ACS.isDraft(d)) return; if (kind === 'ar' && d.type !== 'inv' && d.type !== 'cn') return; if (kind === 'ap' && d.type !== 'bill' && d.type !== 'dn') return; if (party && d.party !== party) return; var s = ACS.docState(d.id); if (s.remFc > 1e-9) out.push({ d: d, s: s }); });
     return out.sort(function (a, b) { return a.d.d < b.d.d ? -1 : 1; });
   };
   ACS.aging = function (kind, asOf) {
@@ -449,7 +449,7 @@
     var S = ACS.S, out = [], R = S.roles, today = ACS.today(), t = ACS.t;
     function add(sev, msg, go) { out.push({ sev: sev, msg: msg, go: go || '' }); }
     var tb = ACS.trialBalance('', today); if (Math.abs(tb.tot.cd - tb.tot.cc) > 0.01) add('hi', t('ميزان المراجعة غير متوازن: الفرق ', 'Trial balance out of balance by ') + ACS.fmt(tb.tot.cd - tb.tot.cc), 'tb');
-    var seen = {}; S.docs.forEach(function (d) { if (ACS.isDraft(d.type)) return; var T = docTotals(d), k = [d.type, d.party, T.total, d.d].join('|'); if (seen[k]) add('md', t('احتمال تكرار: ', 'Possible duplicate: ') + d.no + ' / ' + seen[k], 'docs'); else seen[k] = d.no; });
+    var seen = {}; S.docs.forEach(function (d) { if (ACS.isDraft(d)) return; var T = docTotals(d), k = [d.type, d.party, T.total, d.d].join('|'); if (seen[k]) add('md', t('احتمال تكرار: ', 'Possible duplicate: ') + d.no + ' / ' + seen[k], 'docs'); else seen[k] = d.no; });
     var bn = {}; S.docs.forEach(function (d) { if (d.type !== 'bill' || !d.ref) return; var k = d.party + '|' + d.ref.toLowerCase(); if (bn[k]) add('md', t('رقم فاتورة مورد مكرر: ', 'Duplicate supplier invoice no.: ') + d.ref, 'docs'); else bn[k] = 1; });
     var ar = ACS.aging('ar', today); if (ar.tot.b90p > 0) add('hi', t('ذمم عملاء متأخرة أكثر من 90 يومًا: ', 'Receivables over 90 days: ') + ACS.fmt(ar.tot.b90p), 'aging'); else if (ar.tot.b60 + ar.tot.b90 > 0) add('md', t('ذمم متأخرة 31–90 يومًا: ', 'Receivables 31–90 days late: ') + ACS.fmt(ar.tot.b60 + ar.tot.b90 + ar.tot.b30), 'aging');
     var ap = ACS.aging('ap', today); if (ap.tot.b30 + ap.tot.b60 + ap.tot.b90 + ap.tot.b90p > 0) add('md', t('فواتير موردين متأخرة السداد: ', 'Overdue supplier bills: ') + ACS.fmt(ap.tot.b30 + ap.tot.b60 + ap.tot.b90 + ap.tot.b90p), 'aging');

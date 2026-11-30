@@ -55,7 +55,7 @@
   U.acts.books = function () {
     var S = A.S, rg = { from: '2000-01-01', to: '2099-12-31' }, tb = A.trialBalance(rg.from, rg.to), je = [['No', 'Date', 'Description', 'Account', 'Account name', 'Debit', 'Credit', 'Source']];
     A.all().forEach(function (j) { j.lines.forEach(function (l) { je.push([j.no || '', j.d, j.desc || '', l.a, A.aname(l.a), l.dr, l.cr, j.src || '']); }); });
-    var docs = [['Type', 'No', 'Date', 'Due', 'Party', 'Currency', 'Net', 'Tax', 'Total', 'Remaining']]; S.docs.forEach(function (d) { var t = A.docTotals(d), p = A.party(d.party) || {}; docs.push([d.type, d.no, d.d, d.due || '', p.n || '', d.cur, t.net, t.tax, t.total, A.isDraft(d.type) ? '' : A.docState(d.id).remFc]); });
+    var docs = [['Type', 'No', 'Date', 'Due', 'Party', 'Currency', 'Net', 'Tax', 'Total', 'Remaining']]; S.docs.forEach(function (d) { var t = A.docTotals(d), p = A.party(d.party) || {}; docs.push([d.type, d.no, d.d, d.due || '', p.n || '', d.cur, t.net, t.tax, t.total, A.isDraft(d) ? '' : A.docState(d.id).remFc]); });
     var pays = [['Type', 'No', 'Date', 'Party', 'Currency', 'Amount']]; S.pays.forEach(function (p) { pays.push([p.type, p.no, p.d, (A.party(p.party) || {}).n || '', p.cur, p.amt]); });
     var pr = [['Name', 'Type', 'Tax ID', 'Phone', 'Email', 'Balance']]; S.parties.forEach(function (p) { pr.push([p.n, p.k === 's' ? 'Supplier' : 'Customer', p.tax || '', p.ph || '', p.email || '', A.partyBalance(p.id)]); });
     var cd = [['Code', 'Account', 'Type']]; S.accts.forEach(function (a) { cd.push([a.c, a.n, a.t]); });
@@ -138,6 +138,7 @@
   /* ---------- collections & reminders ---------- */
   var DIAL = { SA: '966', AE: '971', EG: '20', KW: '965', BH: '973', OM: '968', QA: '974', JO: '962', GB: '44', DE: '49', FR: '33', TR: '90', IN: '91', US: '1' };
   function waNum(ph) { var d = String(ph || '').replace(/[^\d]/g, ''); if (!d) return ''; if (d.indexOf('00') === 0) d = d.slice(2); var cc = DIAL[A.S.co.country]; if (d.charAt(0) === '0' && cc) d = cc + d.slice(1); return d; }
+  U.waNum = waNum;
   function remMsg(row) { var co = A.S.co, lines = row.docs.filter(function (x) { return x.days > 0; }).map(function (x) { return '• ' + x.d.no + ' (' + x.d.due + ') ' + m(x.v) + ' ' + co.base; }); return T('السلام عليكم ' + ((row.p || {}).n || '') + '،\nتذكير ودّي من ' + co.name + ' بوجود مبلغ مستحق: ' + m(row.all) + ' ' + co.base + (lines.length ? '\n' + lines.join('\n') : '') + '\nنرجو السداد في أقرب وقت. شكرًا لتعاونكم.', 'Dear ' + ((row.p || {}).n || '') + ',\nFriendly reminder from ' + co.name + ': an outstanding balance of ' + m(row.all) + ' ' + co.base + (lines.length ? '\n' + lines.join('\n') : '') + '\nKindly arrange payment at your earliest convenience. Thank you.'); }
   U.views.collect = function () {
     var S = A.S, ag = A.aging('ar', A.today()), over = ag.rows.filter(function (r) { return r.all > 0; });
@@ -160,7 +161,7 @@
   function checklist() {
     var S = A.S, ym = U.range().to.slice(0, 7), f = ym + '-01', t = A.monthEnd(ym), tb = A.trialBalance('2000-01-01', t), chk = [];
     var bal = Math.abs(tb.tot.cd - tb.tot.cc) < 0.005; chk.push([bal, T('ميزان المراجعة متوازن', 'Trial balance balanced'), 'reports', 'tb']);
-    var drafts = S.docs.filter(function (d) { return !A.isDraft(d.type) && d.d >= f && d.d <= t && (!d.party); }).length; chk.push([!drafts, T('كل مستند له عميل/مورد', 'Every document has a party'), 'sales']);
+    var drafts = S.docs.filter(function (d) { return !A.isDraft(d) && d.d >= f && d.d <= t && (!d.party); }).length; chk.push([!drafts, T('كل مستند له عميل/مورد', 'Every document has a party'), 'sales']);
     var od = A.openDocs('ar').filter(function (o) { return (o.d.due || o.d.d) < t; }).length; chk.push([!od, T('لا فواتير مبيعات متأخرة (' + od + ')', 'No overdue sales invoices (' + od + ')'), 'collect']);
     var cl = Object.keys(S.cleared || {}).length; chk.push([cl > 0 || !S.pays.length, T('مطابقة البنك أُجريت', 'Bank reconciliation done'), 'banking']);
     var dep = !S.assets.length || (S.depUpto && S.depUpto >= t.slice(0, 7)); chk.push([!!dep, T('إهلاك الأصول مُرحَّل للشهر', 'Depreciation posted for the month'), 'assets']);
