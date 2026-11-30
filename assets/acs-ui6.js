@@ -222,5 +222,5 @@
     });
   }
   (function () { var r = U.render; U.render = function () { r(); try { enhance(); } catch (e) { } }; })();
-  (function () { var N = U.NAV, i = N.findIndex(function (n) { return n[0] === 'tools'; }); N.splice(i, 0, ['consol', '🧮', 'التجميع متعدد الشركات', 'Consolidation'], ['help', '❓', 'دليل العمل', 'How it works']); })();
+  (function () { var N = U.NAV, i = N.findIndex(function (n) { return n[0] === 'settings'; }); N.splice(i, 0, ['consol', '🧮', 'التجميع متعدد الشركات', 'Consolidation'], ['help', '❓', 'دليل العمل', 'How it works']); })();
 })(window);

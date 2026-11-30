@@ -48,7 +48,7 @@
   /* ---------- shell ---------- */
   var NAV = [['dash', '🏠', 'لوحة التحكم', 'Dashboard'], ['_s1', '', 'العمليات', 'Operations'], ['sales', '🧾', 'المبيعات', 'Sales'], ['purchases', '🛒', 'المشتريات', 'Purchases'], ['vouchers', '💵', 'سندات القبض والصرف', 'Vouchers'], ['parties', '👥', 'العملاء والموردون', 'Customers & suppliers'], ['items', '📦', 'المخزون والأصناف', 'Inventory'], ['banking', '🏦', 'البنوك والمطابقة', 'Banking'], ['assets', '🏭', 'الأصول الثابتة', 'Fixed assets'], ['payroll', '👨‍💼', 'الرواتب', 'Payroll'],
     ['_s2', '', 'الدفاتر والتقارير', 'Books & reports'], ['journal', '📒', 'القيود اليومية', 'Journal'], ['coa', '🗂️', 'دليل الحسابات', 'Chart of accounts'], ['reports', '📊', 'التقارير المالية', 'Reports'], ['tax', '🏛️', 'الضريبة والإقفال', 'Tax & closing'],
-    ['_s3', '', 'النظام', 'System'], ['tools', '🧩', 'الأدوات المتكاملة', 'Integrated tools'], ['settings', '⚙️', 'الإعدادات والنسخ', 'Settings & backup']];
+    ['_s3', '', 'النظام', 'System'], ['settings', '⚙️', 'الإعدادات والنسخ', 'Settings & backup']];
   U.NAV = NAV;
   U.go = function (v, sub) { U.cur = v; if (arguments.length > 1) U.sub[v] = sub; var s = $('#side'); if (s) s.classList.remove('open'); U.render(); window.scrollTo(0, 0); try { history.replaceState(null, '', '#' + v + (sub ? '/' + sub : '')); } catch (e) { } };
   U.render = function () {
@@ -63,7 +63,7 @@
   document.addEventListener('click', function (e) { var el = e.target.closest('[data-act]'); if (!el) return; var f = U.acts[el.dataset.act]; if (f) { e.preventDefault(); try { f(el, e); } catch (x) { U.err(x); } } });
   document.addEventListener('change', function (e) { var el = e.target; if (el.id === 'co-sel') { if (el.value === '+') { U.onboard(true); el.value = A.id; } else { A.load(el.value); U.render(); } } if (el.dataset && el.dataset.chg && U.acts[el.dataset.chg]) { try { U.acts[el.dataset.chg](el, e); } catch (x) { U.err(x); } } });
   document.addEventListener('keydown', function (e) { if (e.target.id === 'nl' && e.key === 'Enter') U.acts.nl(); });
-  window.addEventListener('message', function (e) { if (e.data && e.data.acs === 'inbox') U.render(); });
+  
   U.acts.close = function () { U.close(); };
   U.acts.go = function (el) { U.go(el.dataset.v, el.dataset.s); };
   U.acts.menu = function () { $('#side').classList.toggle('open'); };
@@ -326,7 +326,7 @@
     var cos = A.companies(), cur = A.ls('acs:cur');
     if (!cos.length) { U.onboard(false); return; }
     if (!A.load(cur) && !A.load(cos[0].id)) { U.onboard(false); return; }
-    var h = (location.hash || '').replace('#', '').split('/'); if (h[0] && (U.views[h[0]] || h[0] === 'tools')) { U.cur = h[0]; if (h[1]) U.sub[h[0]] = h[1]; }
+    var h = (location.hash || '').replace('#', '').split('/'); if (h[0] && (U.views[h[0]])) { U.cur = h[0]; if (h[1]) U.sub[h[0]] = h[1]; }
     U.render();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(U.boot, 0); }); else setTimeout(U.boot, 0);
