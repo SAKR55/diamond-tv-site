@@ -191,4 +191,4 @@ $('#dReset').onclick=function(){['c2on','c2','tx','pp','ts','dn','hal','rad','bw
 $('#print').onclick=function(){ls('qt_seq_'+PF.type,String(seqOf()));window.print()};
 $('#copy').onclick=function(){var c=calc(),t=(PF.name||'')+'\n'+TY[PF.type][0]+' '+$('#qn').value+' — '+$('#qd').value+'\n'+IT.map(function(r,i){return (i+1)+'. '+r.n+' × '+r.q+' = '+nf(r.q*r.p)}).join('\n')+'\nالإجمالي: '+nf(c.tot)+' ر.س'+(c.v!=='0'?' (شامل الضريبة)':'');try{navigator.clipboard.writeText(t).then(function(){toast('تم النسخ')},function(){toast('تعذّر النسخ')})}catch(e){toast('تعذّر النسخ')}};
 rows();syncUI();$('#dColor').value=PF.color;draw();
-</script><script src="/assets/seal-place.js"></script><script>SealPlace.init({host:"#docwrap",box:"#doc",mount:"#sealpanel",key:"quote"});</script><script src="/assets/acs-bridge.js?v=1" defer></script></body></html>
+</script><script src="/assets/seal-place.js"></script><script>SealPlace.init({host:"#docwrap",box:"#doc",mount:"#sealpanel",key:"quote"});</script></body></html>
