@@ -13,7 +13,7 @@
     var d = $('#pf-d'); if (!d) return; var host = d.closest('label') || d.parentNode, p = id ? A.party(id) : null;
     if (!(p ? p.k === 'c' : k === 'c')) return;
     host.insertAdjacentHTML('afterend', U.field('pf-cl', T('حد الائتمان (0 = بلا حد)', 'Credit limit (0 = none)'), '<input id="pf-cl" type="number" step="any" value="' + ((p && p.limit) || '') + '">'));
-    var ok = $('#pf-ok'); if (ok) ok.addEventListener('click', function () { var n = $('#pf-n') ? $('#pf-n').value.trim() : ''; var q = id ? A.party(id) : A.S.parties.find(function (x) { return x.n === n && x.k === 'c'; }); if (q) { q.limit = U.num(($('#pf-cl') || { value: 0 }).value); A.save(); } });
+    var ok = $('#pf-ok'); if (ok) ok.addEventListener('click', function () { var n = $('#pf-n') ? $('#pf-n').value.trim() : '', lim = U.num($('#pf-cl').value); setTimeout(function () { var q = id ? A.party(id) : A.S.parties.find(function (x) { return x.n === n && x.k === 'c'; }); if (q) { q.limit = lim; A.save(); } }, 0); }, true);
   };
   function over(d) {
     var p = A.party(d.party); if (!p || !(p.limit > 0)) return null;

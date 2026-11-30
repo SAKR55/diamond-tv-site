@@ -3,7 +3,7 @@
   'use strict';
   var A = g.ACS;
   function S() { return A.S; }
-  function ens() { var s = S(); if (!s.whs || !s.whs.length) s.whs = [{ id: 'wh1', n: 'المستودع الرئيسي', c: 'WH' }]; if (!s.locs || !s.locs.length) s.locs = [{ id: 'l1', wh: 'wh1', n: 'المخزون' }]; if (!s.picks) s.picks = []; return s; }
+  function ens() { var s = S(); if (!s.whs || !s.whs.length) s.whs = [{ id: 'wh1', n: 'المستودع الرئيسي', c: 'WH' }]; if (!s.locs || !s.locs.length) s.locs = [{ id: 'l1', wh: 'wh1', n: 'المخزون' }]; if (!s.picks) s.picks = []; if (!s.plists) s.plists = []; if (!s.reps) s.reps = []; return s; }
   A.logiEnsure = ens;
   var VIRT = { vend: ['المورّدون', 'Vendors'], cust: ['العملاء', 'Customers'], loss: ['فقد / تسوية جرد', 'Inventory loss / adjustment'] };
   A.isVirt = function (id) { return !!VIRT[id]; };
