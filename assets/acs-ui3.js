@@ -19,7 +19,7 @@
     if (w === 'm') r = { from: t.slice(0, 8) + '01', to: A.monthEnd(t.slice(0, 7)) }; else if (w === 'q') { var mo = +t.slice(5, 7), q0 = Math.floor((mo - 1) / 3) * 3 + 1, ys = t.slice(0, 4); r = { from: ys + '-' + ('0' + q0).slice(-2) + '-01', to: A.monthEnd(ys + '-' + ('0' + (q0 + 2)).slice(-2)) }; } else if (w === 'y') r = { from: fr[0], to: fr[1] }; else if (w === 'p') { var pr = A.fyRange(y - 1); r = { from: pr[0], to: pr[1] }; } else r = { from: '2000-01-01', to: '2099-12-31' };
     U.rng = r; U.render();
   };
-  U.acts.rprint = function () { var R = U.lastRep, rg = U.range(); U.print(R.title, U.letterhead() + '<h3>' + R.title + '</h3><p>' + (R.asof ? T('كما في ', 'As of ') + rg.to : rg.from + ' → ' + rg.to) + ' — ' + A.S.co.base + '</p>' + R.html); };
+  U.acts.rprint = function () { var R = U.lastRep, rg = U.range(); U.print(R.title, U.letterhead() + '<div style="background:var(--a);color:#fff;padding:11px 18px;border-radius:10px;margin:8px 0 12px"><b style="font-size:1.12rem">' + R.title + '</b><div style="opacity:.88;font-size:.82rem">' + (R.asof ? T('كما في ', 'As of ') + rg.to : rg.from + ' → ' + rg.to) + ' — ' + A.S.co.base + '</div></div>' + R.html); };
   U.acts.rcsv = function () { U.csv(U.lastRep.title, U.lastRep.csv || []); };
   function sect(title, rows, tot, totLabel) { var o = [{ _c: 'sub', c: [title, '']}]; rows.forEach(function (x) { o.push([esc('   ' + x.a.c + ' ' + (A.L === 'en' ? x.a.e || x.a.n : x.a.n)), m(x.v)]); }); o.push({ _c: 'tot', c: [totLabel, m(tot)] }); return o; }
   function report(k) {

@@ -13,7 +13,7 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + x + ' ' + (h || 46) + '" width="' + Math.min(260, x * 1.4) + '" height="' + (h || 46) + '" fill="#000" preserveAspectRatio="none">' + bars + '</svg>';
   };
   var oh = U.docHTML;
-  U.docHTML = function (d, pr) { var h = oh(d, pr); if (!d || !d.no || A.S.co.nobc || d.type === 'x') return h; return h + '<div style="text-align:center;margin-top:14px;direction:ltr">' + U.barcode(d.no) + '<div style="font-size:.78rem;letter-spacing:.12em">' + esc(d.no) + '</div></div>'; };
+  U.docHTML = function (d, pr) { var h = oh(d, pr); if (!d || !d.no || !A.S.co.bc) return h; return h + '<div style="text-align:center;margin-top:14px;direction:ltr">' + U.barcode(d.no) + '<div style="font-size:.78rem;letter-spacing:.12em">' + esc(d.no) + '</div></div>'; };
   /* scan an invoice barcode (keyboard-wedge scanner types the number + Enter) */
   function openByNo(no) { no = String(no || '').trim().toUpperCase(); var d = A.S.docs.find(function (x) { return String(x.no).toUpperCase() === no; }); if (!d) return U.toast('⚠ ' + T('لا يوجد مستند بالرقم ', 'No document numbered ') + no); U.acts.viewdoc({ dataset: { id: d.id } }); }
   document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'bc-scan' && e.key === 'Enter') { e.preventDefault(); var v = e.target.value; e.target.value = ''; openByNo(v); } });
@@ -96,6 +96,7 @@
   }
   ['sales', 'purchases'].forEach(function (k) { var v = U.views[k]; U.views[k] = function () { var h = v(); return h.replace(/(<h2 class="vt">.*?<\/h2>)/, '$1' + cards(k)); }; });
 
+  var rv = U.views.reports; U.views.reports = function () { var h = rv(), rg = U.range(); return h.replace(/<div id="rep-body"><h3 style="margin-top:0">(.*?)<\/h3>/, function (x, t) { return '<div id="rep-body"><div class="rp-head"><h3>' + t + '</h3><small>' + rg.from + ' → ' + rg.to + ' · ' + esc(A.S.co.base) + '</small></div>'; }); };
   /* barcode scan box on the Sales list */
   var sv = U.views.sales; U.views.sales = function () { var h = sv(); return h.replace('<div class="acts">', '<div class="acts"><input id="bc-scan" placeholder="▥ ' + T('امسح باركود فاتورة (Enter)', 'Scan invoice barcode (Enter)') + '" autocomplete="off" style="max-width:230px">'); };
 })(window);

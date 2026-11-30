@@ -5,7 +5,7 @@
   function S() { return A.S; }
   function ens() { var s = S(); if (!s.whs || !s.whs.length) s.whs = [{ id: 'wh1', n: 'المستودع الرئيسي', c: 'WH' }]; if (!s.locs || !s.locs.length) s.locs = [{ id: 'l1', wh: 'wh1', n: 'المخزون' }]; if (!s.picks) s.picks = []; if (!s.plists) s.plists = []; if (!s.reps) s.reps = []; return s; }
   A.logiEnsure = ens;
-  var VIRT = { vend: ['المورّدون', 'Vendors'], cust: ['العملاء', 'Customers'], loss: ['فقد / تسوية جرد', 'Inventory loss / adjustment'] };
+  var VIRT = { vend: ['المورّدون', 'Vendors'], cust: ['العملاء', 'Customers'], loss: ['فقد / تسوية جرد', 'Inventory loss / adjustment'], prod: ['الإنتاج', 'Production'] };
   A.isVirt = function (id) { return !!VIRT[id]; };
   A.defLoc = function () { return ens().locs[0].id; };
   A.loc = function (id) { return ens().locs.find(function (l) { return l.id === id; }); };
