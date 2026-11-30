@@ -69,7 +69,7 @@
     return {
       v: 1, co: { name: name || 'شركتي', country: country, base: C.cur, taxNo: '', addr: '', phone: '', email: '', logo: '', fy: C.fy, rates: C.rates.slice(), dec: ACS.CURS[C.cur][3], inclTax: false, lang: 'ar', bank: '', iban: '' },
       accts: COA.map(function (a) { return { c: a[0], n: a[1], e: a[2], t: a[3], f: a[4] || '', on: 1 }; }), roles: JSON.parse(JSON.stringify(ROLES)),
-      je: [], docs: [], pays: [], parties: [], items: [], stk: [], assets: [], depUpto: '', lock: '', fxr: fxr, rules: [], cleared: {}, seq: {}, log: [], budget: {}, rec: [], ccs: []
+      je: [], docs: [], pays: [], parties: [], items: [], stk: [], assets: [], depUpto: '', lock: '', fxr: fxr, rules: [], cleared: {}, seq: {}, log: [], budget: {}, rec: [], ccs: [], whs: [{ id: 'wh1', n: 'المستودع الرئيسي', c: 'WH' }], locs: [{ id: 'l1', wh: 'wh1', n: 'المخزون' }], picks: []
     };
   }
   ACS.blank = blank;

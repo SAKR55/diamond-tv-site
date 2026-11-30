@@ -42,6 +42,7 @@
     if (t === 'so' && !d.conv) b('🧾', T('إنشاء فاتورة', 'Create invoice'), 'conv');
     if (t === 'po' && !d.conv) b('🧾', T('إنشاء فاتورة مشتريات', 'Create bill'), 'convpo');
     if ((t === 'inv' || t === 'bill') && !d.draft && !d.cancel) b('↺', t === 'inv' ? T('إشعار دائن (عكس)', 'Credit note (reverse)') : T('إشعار مدين (عكس)', 'Debit note (reverse)'), 'docrev');
+    if (U.menuHook) U.menuHook(d, b);
     b('⧉', T('تكرار', 'Duplicate'), 'docdup');
     var ph = U.waNum ? U.waNum(p.ph) : ''; if (ph) B.push('<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(msgFor(d)) + '" style="justify-content:flex-start">💬 ' + T('إرسال واتساب', 'Send via WhatsApp') + '</a>');
     if (p.email) B.push('<a class="btn alt" href="mailto:' + esc(p.email) + '?subject=' + encodeURIComponent(A.docTitle(t) + ' ' + d.no) + '&body=' + encodeURIComponent(msgFor(d)) + '" style="justify-content:flex-start">✉ ' + T('إرسال بالبريد', 'Send by email') + '</a>');

@@ -153,6 +153,7 @@
   var PRE = { inv: 'INV-', bill: 'BILL-', cn: 'CN-', dn: 'DN-', qt: 'QT-', po: 'PO-', so: 'SO-' };
   function status(d) {
     if (d.cancel) return ['pill bad', T('ملغي', 'Cancelled')]; if (d.draft) return ['pill warn', T('مسودة', 'Draft')];
+    var hk = U.stHook && U.stHook(d); if (hk) return hk;
     if (d.type === 'qt' || d.type === 'po' || d.type === 'so') return d.conv ? ['pill ok', T('حُوّل', 'Converted')] : ['pill', d.type === 'po' ? T('مفتوح', 'Open') : T('عرض', 'Open')];
     var s = A.docState(d.id), T0 = A.docTotals(d).total; if (s.remFc <= 1e-9) return ['pill ok', d.type === 'cn' || d.type === 'dn' ? T('مطبّق', 'Applied') : T('مسدد', 'Paid')]; if (s.remFc < T0 - 1e-9) return ['pill warn', T('جزئي', 'Partial')]; if ((d.due || d.d) < A.today() && (d.type === 'inv' || d.type === 'bill')) return ['pill bad', T('متأخر', 'Overdue')]; return ['pill', d.type === 'cn' || d.type === 'dn' ? T('رصيد دائن', 'Open credit') : T('غير مسدد', 'Unpaid')];
   }
@@ -226,7 +227,7 @@
         if (!d.d) throw new Error(T('أدخل التاريخ', 'Enter a date')); if (!d.party && type !== 'qt') throw new Error(T('اختر ' + (isS ? 'العميل' : 'المورد'), 'Select a ' + (isS ? 'customer' : 'supplier')));
         d.items = d.items.filter(function (x) { return (x.n || x.item) || (+x.p) || false; }); if (!d.items.length) throw new Error(T('أضف سطرًا واحدًا على الأقل', 'Add at least one line'));
         if (!A.isDraft(d) && (A.locked(d.d) || (ex && A.locked(ex.d)))) throw new Error(T('الفترة مقفلة حتى ', 'Period locked until ') + S.lock);
-        if (isNew) { if (d.no === A.peekNo(type, PRE[type])) A.nextNo(type, PRE[type]); S.docs.push(d); if (d.fromQ) { var q = A.doc(d.fromQ); if (q) q.conv = d.id; } } else { var i = S.docs.findIndex(function (x) { return x.id === d.id; }); S.docs[i] = d; }
+        if (isNew) { if (d.no === A.peekNo(type, PRE[type])) A.nextNo(type, PRE[type]); S.docs.push(d); if (d.fromQ) { var q = A.doc(d.fromQ); if (q) { q.conv = d.id; if (U.afterConv) U.afterConv(q, d); } } } else { var i = S.docs.findIndex(function (x) { return x.id === d.id; }); S.docs[i] = d; }
         d.items.forEach(function (x) { if (x.item && !x.n) x.n = (S.items.find(function (y) { return y.id === x.item; }) || {}).n; });
         A.mutate('doc ' + d.no); U.close(); U.render(); U.toast('✓ ' + T('تم الحفظ', 'Saved')); if (print) U.print(A.docTitle(type) + ' ' + d.no, U.docHTML(d, true));
       } catch (e) { U.err(e); }
