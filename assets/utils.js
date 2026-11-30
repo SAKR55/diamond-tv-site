@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 21831)
-Total output lines: 399
-
 /* DIAMOND HUB daily utilities: all run in the browser, no AI, no server. */
 (function () {
   var root = document.getElementById('u-app');
@@ -205,7 +202,37 @@ Total output lines: 399
     function R(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n }
     function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = R(i + 1), x = a[i]; a[i] = a[j]; a[j] = x } return a }
     $('#m').addEventListener('change', fields); fields();
-    $('#go').addEventListener('click', function () { var m = $('#m').value, L =…1831 tokens truncated…= '';
+    $('#go').addEventListener('click', function () { var m = $('#m').value, L = ($('#l') || { value: '' }).value.split('\n').map(function (s) { return s.trim() }).filter(Boolean), h = '';
+      if (m === 'p') { if (!L.length) return out(''); var c = Math.max(1, Math.min(L.length, num($('#c').value) || 1)); h = shuf(L).slice(0, c).map(function (x) { return '<div class="u-big">🏆 ' + x + '</div>' }).join('') }
+      if (m === 's') { if (!L.length) return out(''); h = '<ol>' + shuf(L).map(function (x) { return '<li>' + x + '</li>' }).join('') + '</ol>' }
+      if (m === 'g') { if (!L.length) return out(''); var k = Math.max(2, Math.min(20, num($('#c').value) || 2)), tm = []; for (var i = 0; i < k; i++)tm.push([]); shuf(L).forEach(function (x, i) { tm[i % k].push(x) }); h = tm.map(function (g, i) { return '<div class="u-r"><span>' + t('الفريق ', 'Team ') + (i + 1) + '</span><b>' + g.join('، ') + '</b></div>' }).join('') }
+      if (m === 'n') { var lo = Math.ceil(num($('#lo').value)), hi = Math.floor(num($('#hi').value)); if (isNaN(lo) || isNaN(hi) || hi < lo) return out(''); h = '<div class="u-big">' + (lo + R(hi - lo + 1)) + '</div>' }
+      if (m === 'c') h = '<div class="u-big">' + (R(2) ? t('🪙 صورة', '🪙 Heads') : t('🪙 كتابة', '🪙 Tails')) + '</div><div class="u-big">🎲 ' + (1 + R(6)) + '</div>';
+      out(h) })
+  };
+  T.timer = function () {
+    mount('<div class="u-big" id="tt" style="font-size:56px;text-align:center">25:00</div><div class="u-3">' + inp('fm', t('تركيز (دقيقة)', 'Focus (min)'), '25', 'number', '25') + inp('bm', t('راحة (دقيقة)', 'Break (min)'), '5', 'number', '5') + inp('lm', t('راحة طويلة', 'Long break'), '15', 'number', '15') + '</div><div class="u-2"><button type="button" class="u-b" id="st">▶ ' + t('ابدأ', 'Start') + '</button><button type="button" class="u-b u-s" id="rs">↺ ' + t('إعادة', 'Reset') + '</button></div><p class="u-n" id="ts"></p>');
+    var left = 1500, run = 0, ph = 'f', cnt = 0, iv = null;
+    function show() { var m = Math.floor(left / 60), s = left % 60; $('#tt').textContent = ('0' + m).slice(-2) + ':' + ('0' + s).slice(-2); document.title = $('#tt').textContent + ' · ' + t('مؤقت', 'Timer'); $('#ts').textContent = (ph === 'f' ? t('وقت التركيز', 'Focus') : t('وقت الراحة', 'Break')) + ' · ' + t('جلسات مكتملة: ', 'Done: ') + cnt }
+    function beep() { try { var c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); setTimeout(function () { o.stop() }, 600) } catch (e) { } }
+    function setP(p) { ph = p; left = 60 * (p === 'f' ? (num($('#fm').value) || 25) : p === 'b' ? (num($('#bm').value) || 5) : (num($('#lm').value) || 15)); show() }
+    $('#st').addEventListener('click', function () { if (run) { run = 0; clearInterval(iv); this.textContent = '▶ ' + t('ابدأ', 'Start'); return } run = 1; this.textContent = '⏸ ' + t('إيقاف', 'Pause'); var end = Date.now() + left * 1000; iv = setInterval(function () { left = Math.max(0, Math.round((end - Date.now()) / 1000)); show(); if (left <= 0) { beep(); if (ph === 'f') { cnt++; setP(cnt % 4 === 0 ? 'l' : 'b') } else setP('f'); end = Date.now() + left * 1000 } }, 250) });
+    $('#rs').addEventListener('click', function () { run = 0; clearInterval(iv); $('#st').textContent = '▶ ' + t('ابدأ', 'Start'); cnt = 0; setP('f') }); ['fm', 'bm', 'lm'].forEach(function (i) { $('#' + i).addEventListener('change', function () { if (!run) setP(ph) }) }); setP('f')
+  };
+  /* NEW: margin & markup */
+  T.margin = function () {
+    var PL = [['0', t('متجري الخاص (بدون عمولة منصة)', 'My own store (no platform fee)')], ['12', t('سوق إلكتروني (تقريبًا 12% — عدّلها)', 'Marketplace (about 12% — edit)')], ['x', t('عمولة أخرى (أدخلها)', 'Other (enter it)')]];
+    mount(sel('m', t('ماذا تريد؟', 'What do you need?'), [['1', t('لدي التكلفة وسعر البيع', 'I have cost and price')], ['2', t('لدي التكلفة وهامش الربح % أريد السعر', 'Cost + margin % → price')], ['3', t('لدي التكلفة ونسبة الإضافة (Markup) %', 'Cost + markup % → price')], ['4', t('تسعير منتج متكامل (شحن، جمارك، عمولة، إعلان)', 'Full product pricing (shipping, customs, fees, ads)')]], '1') + '<div class="u-2">' + inp('c', t('التكلفة', 'Cost'), '', 'number', '') + '<div id="pw">' + inp('p', t('سعر البيع', 'Selling price'), '', 'number', '') + '</div></div><div id="kw">' + inp('k', t('النسبة %', 'Percent %'), '', 'number', '') + '</div>' +
+      '<div id="g4" style="display:none;gap:12px"><div class="u-2">' + inp('sh', t('شحن/تجهيز للوحدة', 'Inbound shipping / unit'), '', 'number', '0') + inp('cu', t('جمارك ورسوم استيراد %', 'Customs & import duty %'), '', 'number', '0') + '</div><div class="u-2">' + inp('pk', t('تغليف للوحدة', 'Packaging / unit'), '', 'number', '0') + inp('ad', t('تكلفة الإعلان للوحدة', 'Ad cost / unit'), '', 'number', '0') + '</div>' + sel('pl', t('منصة البيع', 'Sales channel'), PL, '0') + '<div class="u-2">' + inp('cm', t('عمولة المنصة %', 'Platform fee %'), '', 'number', '0') + inp('rt', t('مخصص المرتجعات %', 'Returns reserve %'), '', 'number', '0') + '</div><div class="u-2">' + inp('pp', t('رسوم الدفع %', 'Payment fee %'), '', 'number', '0') + inp('pf', t('رسوم دفع ثابتة', 'Fixed payment fee'), '', 'number', '0') + '</div>' + inp('tm', t('هامش الربح المستهدف % (يُستخدم إن تركت سعر البيع فارغًا)', 'Target margin % (used if the price is left empty)'), '', 'number', '30') + '<p class="u-n">' + t('الأسعار هنا قبل الضريبة والعمولة تُحسب على السعر قبل الضريبة. نسب المنصات وتكاليف الشحن تتغير فتحقق منها من حسابك.', 'Prices are before VAT and fees are applied to the pre-VAT price. Platform rates and shipping costs change, so check them in your account.') + '</p></div>' +
+      '<div class="u-2">' + inp('q', t('الكمية', 'Quantity'), '', 'number', '1') + inp('v', t('ضريبة %', 'Tax %'), '', 'number', '0') + '</div>');
+    var ids = ['m', 'c', 'p', 'k', 'q', 'v', 'sh', 'cu', 'pk', 'ad', 'pl', 'cm', 'rt', 'pp', 'pf', 'tm'];
+    $('#pl').addEventListener('change', function () { var v = this.value; if (v !== 'x') $('#cm').value = v; });
+    on(ids, function () {
+      var m = $('#m').value, c = num($('#c').value), p = num($('#p').value), k = num($('#k').value), q = num($('#q').value) || 1, v = num($('#v').value) || 0, f4 = m === '4';
+      $('#g4').style.display = f4 ? 'grid' : 'none'; $('#kw').style.display = f4 ? 'none' : ''; $('#pw').firstChild.firstChild.textContent = f4 ? t('سعر البيع الحالي (اختياري)', 'Current selling price (optional)') : t('سعر البيع', 'Selling price');
+      if (isNaN(c)) return out('');
+      if (f4) {
+        var g = function (i) { return num($('#' + i).value) || 0; }, L = c * (1 + g('cu') / 100) + g('sh') + g('pk'), fee = (g('cm') + g('pp') + g('rt')) / 100, fixed = g('pf') + g('ad'), tm = g('tm') / 100, price = p, note = '';
         if (isNaN(price) || price <= 0) { var den = 1 - fee - tm; if (den <= 0) return out('<p class="u-w">' + t('الرسوم والهامش المستهدف يتجاوزان 100% من السعر.', 'Fees plus target margin exceed 100% of the price.') + '</p>'); price = (L + fixed) / den; note = t('سعر مقترح لتحقيق هامش ' + fmt(tm * 100) + '%', 'Suggested price for a ' + fmt(tm * 100) + '% margin'); }
         var net = price * (1 - fee) - fixed - L, mg = price ? net / price * 100 : 0, mk = L ? net / L * 100 : 0, avail = price * (1 - fee) - g('pf') - L, roas = avail > 0 ? price / avail : NaN, cls = net < 0 ? ' class="u-w"' : '';
         return out('<div class="u-big">' + fmt(price) + '</div>' + (note ? '<p class="u-n">' + note + '</p>' : '') + row(t('السعر شامل الضريبة', 'Price incl. tax'), fmt(price * (1 + v / 100))) + row(t('التكلفة الواصلة للوحدة (Landed)', 'Landed cost / unit'), fmt(L)) + row(t('رسوم المنصة والدفع والمرتجعات', 'Platform, payment & returns fees'), fmt(price * fee + g('pf'))) + row(t('الإعلان للوحدة', 'Ad cost / unit'), fmt(g('ad'))) + '<div class="u-r"><span>' + t('صافي الربح للوحدة', 'Net profit / unit') + '</span><b' + cls + '>' + fmt(net) + '</b></div>' + row(t('هامش الربح الصافي', 'Net margin'), fmt(mg) + '%') + row(t('نسبة الإضافة (Markup)', 'Markup'), fmt(mk) + '%') + row(t('إجمالي الربح للكمية', 'Total profit'), fmt(net * q)) + row(t('أقصى إعلان للوحدة قبل الخسارة', 'Max ad cost / unit at break-even'), avail > 0 ? fmt(avail) : '—') + row(t('ROAS التعادل', 'Break-even ROAS'), isFinite(roas) ? fmt(roas) + '×' : '—'));
