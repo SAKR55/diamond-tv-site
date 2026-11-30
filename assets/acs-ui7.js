@@ -133,7 +133,11 @@
   U.pkf = U.pkf || { t: 'all', s: 'open' };
   U.views.inventory = function () {
     var s = S(), sub = U.sub.inventory || 'ov', pk = s.picks.slice().sort(function (a, b) { return (b.d + b.no) < (a.d + a.no) ? -1 : 1; });
-    var head = '<h2 class="vt">' + T('المخزون والتوصيل', 'Inventory & delivery') + '</h2>' + U.tabs([['ov', T('نظرة عامة', 'Overview')], ['tr', T('التحويلات', 'Transfers')], ['loc', T('المواقع والمستودعات', 'Warehouses & locations')], ['ro', T('قواعد إعادة الطلب', 'Reordering')], ['mv', T('حركات المخزون', 'Stock moves')], ['st', T('الإعدادات', 'Settings')]], sub);
+    var head = '<h2 class="vt">' + T('المخزون', 'Inventory') + '</h2>' + U.tabs([['ov', T('نظرة عامة', 'Overview')], ['prod', T('الأصناف والأرصدة', 'Items & stock')], ['tr', T('التحويلات', 'Transfers')], ['loc', T('المواقع والمستودعات', 'Warehouses & locations')], ['ro', T('قواعد إعادة الطلب', 'Reordering')], ['mv', T('حركات المخزون', 'Stock moves')], ['adj', T('تسويات الجرد', 'Adjustments')], ['st', T('الإعدادات', 'Settings')]], sub);
+    if (sub === 'prod' || sub === 'adj') {
+      U.sub.items = sub === 'adj' ? 'adj' : 'list'; var h = U.views.items();
+      h = h.replace(/^<h2 class="vt">.*?<\/h2>/, '').replace(/<div class="tabs">.*?<\/div>/, ''); return head + h;
+    }
     function cnt(t, f) { return pk.filter(function (p) { return p.type === t && f(p); }).length; }
     if (sub === 'ov') {
       var card = function (ic, ti, t) { var rd = cnt(t, function (p) { return A.pickSt(p) === 'ready'; }), lt = cnt(t, late), bo = cnt(t, function (p) { return p.back && A.pickSt(p) === 'ready'; }); return '<div class="card"><h3 style="margin-top:0">' + ic + ' ' + ti + '</h3><div style="display:grid;gap:5px"><a data-act="pkflt" data-t="' + t + '" data-s="open" style="cursor:pointer"><b>' + rd + '</b> ' + T('للمعالجة', 'to process') + '</a><a data-act="pkflt" data-t="' + t + '" data-s="late" style="cursor:pointer;color:var(--' + (lt ? 'bad' : 'mut') + ')"><b>' + lt + '</b> ' + T('متأخرة', 'late') + '</a><a data-act="pkflt" data-t="' + t + '" data-s="back" style="cursor:pointer"><b>' + bo + '</b> ' + T('أوامر متأخرة (Backorders)', 'backorders') + '</a></div></div>'; };
@@ -216,7 +220,15 @@
     return rep(T('الدفعات والأرقام التسلسلية', 'Lots & serials'), [T('الصنف', 'Item'), T('الدفعة / الرقم', 'Lot / serial'), T('الموقع', 'Location'), T('الكمية', 'Qty')], rows, [3]);
   });
 
+  /* ===== single Inventory section: fold 'items' into 'inventory' ===== */
+  (function () {
+    var N = U.NAV, i = N.findIndex(function (n) { return n[0] === 'items'; }); if (i >= 0) N.splice(i, 1);
+    var iv = N.find(function (n) { return n[0] === 'inventory'; }); if (iv) { iv[2] = 'المخزون'; iv[3] = 'Inventory'; }
+    var r0 = U.render; U.render = function () { if (U.cur === 'items') { U.sub.inventory = (U.sub.items === 'adj') ? 'adj' : 'prod'; U.cur = 'inventory'; } return r0.apply(this, arguments); };
+    var g0 = U.go; U.go = function (v, sub) { if (v === 'items') { v = 'inventory'; sub = sub === 'adj' ? 'adj' : 'prod'; } return arguments.length > 1 || v === 'inventory' ? g0.call(U, v, sub) : g0.call(U, v); };
+  })();
+
   /* ===== nav + icon ===== */
-  (function () { var N = U.NAV, i = N.findIndex(function (n) { return n[0] === 'items'; }); if (!N.some(function (n) { return n[0] === 'inventory'; })) N.splice(i + 1, 0, ['inventory', '🚚', 'المخزون والتوصيل', 'Inventory & delivery']); })();
+  (function () { var N = U.NAV, i = N.findIndex(function (n) { return n[0] === 'parties'; }); if (!N.some(function (n) { return n[0] === 'inventory'; })) N.splice(i + 1, 0, ['inventory', '🚚', 'المخزون', 'Inventory']); })();
   var oi = U.ic; U.ic = function (k) { return k === 'inventory' ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>' : oi(k); };
 })(window);
