@@ -2,7 +2,7 @@
 """أدوات محذوفة/مدمجة: تحويل صفحاتها وأدلتها إلى البديل وتحديث الروابط وإزالتها من الخريطة (آمن للتكرار)."""
 import os, re, glob
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAIRS = [('/business/tools/writing-prompts/', '/tools/business-email-writer/'), ('/articles/guide-writing-prompts/', '/tools/business-email-writer/')]
+PAIRS = [('/business/tools/sales-message-prompts/', '/business/tools/sales-script-generator/'), ('/articles/guide-sales-message-prompts/', '/business/tools/sales-script-generator/'), ('/business/tools/work-email-templates/', '/tools/business-email-writer/'), ('/articles/guide-work-email-templates/', '/tools/business-email-writer/'), ('/business/tools/writing-prompts/', '/tools/business-email-writer/'), ('/articles/guide-writing-prompts/', '/tools/business-email-writer/')]
 for OLD, NEW in PAIRS:
     for ext in ('html', 'json', 'txt'):
         for p in glob.glob(os.path.join(R, '**', '*.' + ext), recursive=True):
