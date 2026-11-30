@@ -14,5 +14,6 @@ python3 scripts/rename_studio.py
 python3 scripts/seo_max.py
 python3 scripts/seo_security.py
 python3 scripts/seo_extra.py
+python3 scripts/build_email_seo.py
 python3 scripts/update_sitemap.py
 python3 scripts/build_site_index.py
