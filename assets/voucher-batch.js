@@ -149,6 +149,7 @@
     var p;
     if (/\.xlsx$/.test(n)) p = rd(f).then(readXlsx);
     else if (/\.pdf$/.test(n)) p = rd(f).then(readPdf);
+    else if (window.DocSmart && /\.(xls|csv|tsv|txt|html?|xml)$/.test(n)) p = DocSmart.readSheets(f).then(function (sh) { var b = null; (sh || []).forEach(function (x) { if (!x.hidden && x.rows.length && (!b || x.rows.length > b.rows.length)) b = x; }); if (!b) throw new Error('empty'); return b.rows; });
     else if (/\.xls$/.test(n)) { $('#bres').textContent = 'صيغة .xls القديمة غير مدعومة. افتح الملف في Excel واحفظه بصيغة .xlsx أو CSV ثم ارفعه.'; return; }
     else p = rd(f, true).then(parseText);
     p.then(function (r) { ROWS = r; afterParse(); }).catch(function () { $('#bres').textContent = 'تعذّر قراءة الملف. جرّب حفظه بصيغة CSV أو لصق الجدول.'; });

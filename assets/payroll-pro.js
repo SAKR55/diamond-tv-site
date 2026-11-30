@@ -56,7 +56,7 @@
   /* يعيد {rows, sheets?, load?} من ملف أو نص */
   function readFile(f) {
     var n = f.name.toLowerCase();
-    if (/\.xlsx?$/.test(n) && /\.xls$/.test(n)) return Promise.reject(new Error('xls'));
+    if (window.DocSmart && /\.(xls|csv|tsv|txt|html?|xml)$/.test(n)) return DocSmart.readSheets(f).then(function (sh) { var b = null; (sh || []).forEach(function (x) { if (!x.hidden && x.rows.length && (!b || x.rows.length > b.rows.length)) b = x; }); if (!b) throw new Error('xls'); return { rows: b.rows }; });
     if (/\.xlsx$/.test(n)) return rd(f).then(readXlsx).then(function (w) { return w.load(0).then(function (rows) { return { rows: rows, wb: w }; }); });
     if (/\.pdf$/.test(n)) return rd(f).then(readPdfLines).then(function (rows) { return { rows: rows, pdf: true }; });
     return rd(f, true).then(function (t) { return { rows: parseText(t) }; });

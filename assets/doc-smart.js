@@ -22,13 +22,13 @@
   }
   /* ---------- كلمات العناوين ---------- */
   var HK = [
-    ['skip', /ضريبه|vat|tax|خصم|discount|disc\b/],
+    ['skip', /مبلغ الضريبه|قيمه الضريبه|نسبه الضريبه|نسبه ال?ضريبه|^ال?ضريبه|^ضريبه|^vat|^tax|vat ?(amount|%|rate)|خصم|discount|disc\b/],
     ['uom', /^(الوحده|وحده|unit|uom|وحده القياس|الوحده القياسيه|u\/m)$/],
     ['serial', /^(م|#|no\.?|n|مسلسل|تسلسل|serial|sl|sn|ر\.?م|ردیف|s\.?no|sr\.?)$/],
     ['code', /كود|رقم الصنف|رقم المنتج|رقم المادهه?|رقم الماده|باركود|sku|\bcode\b|item ?(no|#|code|number)|part ?(no|number|#)|barcode|\bref\b|مرجع|الرقم/],
     ['qty', /كميه|الكميه|(^|\s)(ال)?عدد(\s|$)|\bqty\b|quantity|\bpcs\b|الوحدات|received qty|ordered qty|\bq\b/],
     ['price', /سعر|price|\brate\b|unit cost|التكلفه|تكلفه/],
-    ['total', /اجمالي|اجماله|مجموع|المجموع|المبلغ|قيمه|\btotal\b|amount|\bnet\b|الصافي|line total|extended/],
+    ['total', /قبل الضريبه|شامل الضريبه|اجمالي|اجماله|مجموع|المجموع|المبلغ|قيمه|\btotal\b|amount|\bnet\b|الصافي|line total|extended/],
     ['desc', /صنف|الاصناف|بيان|البيان|وصف|الوصف|(^|\s)اسم(\s|$)|المنتج|منتج|المادهه?|الماده|تفاصيل|description|\bitem\b|product|particulars|material|goods|\bname\b|الخدمه|service/]
   ];
   function hKind(cell) { var k = key(cell); if (!k || k.length > 40) return ''; for (var i = 0; i < HK.length; i++) if (HK[i][1].test(k)) return HK[i][0]; return ''; }
@@ -73,7 +73,7 @@
   function solve(nums) {
     var k = nums.length, best = null;
     if (k >= 3) {
-      for (var a = 0; a < k; a++) for (var b = 0; b < k; b++) { if (a === b) continue; for (var c = 0; c < k; c++) { if (c === a || c === b) continue; var qv = nums[a], pv = nums[b], tv = nums[c]; if (!(qv > 0) || !(pv > 0)) continue; var e = Math.abs(qv * pv - tv); if (e <= Math.max(0.51, tv * 0.012)) { var integ = Math.abs(qv - Math.round(qv)) < 1e-9 ? 0 : 1, sc = integ * 10 + (qv > pv ? 5 : 0) + a * 0.01 + (c < a ? 0.5 : 0); if (!best || sc < best.sc) best = { q: a, p: b, t: c, sc: sc }; } } }
+      for (var a = 0; a < k; a++) for (var b = 0; b < k; b++) { if (a === b) continue; for (var c = 0; c < k; c++) { if (c === a || c === b) continue; var qv = nums[a], pv = nums[b], tv = nums[c]; if (!(qv > 0) || !(pv > 0)) continue; var e = Math.abs(qv * pv - tv); if (e <= Math.max(0.51, tv * 0.012)) { var integ = Math.abs(qv - Math.round(qv)) < 1e-9 ? 0 : 1, sc = integ * 10 + (a > b ? 5 : 0) + a * 0.01 + (c < a ? 0.5 : 0); if (!best || sc < best.sc) best = { q: a, p: b, t: c, sc: sc }; } } }
     }
     return best;
   }
@@ -162,5 +162,114 @@
   }
   /* تحويل لأسطر الحقل: اسم | كود | كمية [| سعر] */
   function toLines(items, kind) { return items.map(function (x) { return [x.n.replace(/\|/g, '/'), (x.c || '').replace(/\|/g, '/'), x.q].concat(kind === 'gr' ? [] : [x.p == null ? '' : x.p]).join(' | '); }).join('\n'); }
-  g.DocSmart = { extract: extract, toLines: toLines, parseNum: parseNum, norm: norm };
+
+  /* ====================== قراءة الملفات ====================== */
+  function loadScript(u) { return new Promise(function (ok, no) { if (document.querySelector('script[data-ds="' + u + '"]')) return ok(); var e = document.createElement('script'); e.src = u; e.dataset.ds = u; e.onload = ok; e.onerror = function () { no(new Error('تعذّر تحميل مكتبة القراءة')); }; document.head.appendChild(e); }); }
+  function decodeText(buf) {
+    var u = new Uint8Array(buf), enc = 'utf-8', off = 0;
+    if (u[0] === 0xEF && u[1] === 0xBB && u[2] === 0xBF) { off = 3; }
+    else if (u[0] === 0xFF && u[1] === 0xFE) { enc = 'utf-16le'; off = 2; }
+    else if (u[0] === 0xFE && u[1] === 0xFF) { enc = 'utf-16be'; off = 2; }
+    else { try { new TextDecoder('utf-8', { fatal: true }).decode(u); } catch (e) { enc = 'windows-1256'; } }
+    return new TextDecoder(enc).decode(u.subarray(off));
+  }
+  function csvRows(t) {
+    var first = t.split('\n')[0] || '', d = ',', cs = { ',': 0, ';': 0, '\t': 0, '|': 0 };
+    for (var i = 0; i < Math.min(t.length, 4000); i++) if (cs[t[i]] !== undefined) cs[t[i]]++;
+    Object.keys(cs).forEach(function (k) { if (cs[k] > cs[d]) d = k; });
+    var rows = [], r = [], c = '', q = false;
+    for (i = 0; i < t.length; i++) { var ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"') q = true; else if (ch === d) { r.push(c); c = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; r.push(c); c = ''; if (r.some(function (x) { return x.trim(); })) rows.push(r); r = []; } else c += ch; }
+    if (c !== '' || r.length) { r.push(c); if (r.some(function (x) { return x.trim(); })) rows.push(r); }
+    return rows;
+  }
+  function htmlRows(t) {
+    var d = new DOMParser().parseFromString(t, 'text/html'), best = [], sheets = [];
+    [].forEach.call(d.querySelectorAll('table'), function (tb, ti) { if (tb.querySelector('table')) return; var rows = []; [].forEach.call(tb.querySelectorAll('tr'), function (tr) { var cells = []; [].forEach.call(tr.children, function (td) { if (!/^t[dh]$/i.test(td.tagName)) return; cells.push((td.textContent || '').replace(/\s+/g, ' ').trim()); var cs = parseInt(td.getAttribute('colspan') || '1', 10); for (var k = 1; k < cs && k < 30; k++) cells.push(''); }); if (cells.some(Boolean)) rows.push(cells); }); if (rows.length) sheets.push({ name: 'جدول ' + (ti + 1), rows: rows }); });
+    if (!sheets.length) { var lines = (d.body ? d.body.innerText || d.body.textContent : '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); if (lines.length) sheets.push({ name: 'نص', rows: lines.map(function (x) { return [x]; }) }); }
+    return sheets;
+  }
+  function xml2003(t) {
+    var d = new DOMParser().parseFromString(t, 'application/xml'), sheets = [];
+    [].forEach.call(d.getElementsByTagName('Worksheet'), function (ws, i) { var rows = []; [].forEach.call(ws.getElementsByTagName('Row'), function (r) { var row = [], ix = 0; [].forEach.call(r.getElementsByTagName('Cell'), function (c) { var a = c.getAttribute('ss:Index') || c.getAttribute('Index'); if (a) ix = parseInt(a, 10) - 1; var dt = c.getElementsByTagName('Data')[0]; row[ix] = dt ? dt.textContent : ''; ix++; }); for (var j = 0; j < row.length; j++) if (row[j] === undefined) row[j] = ''; if (row.some(Boolean)) rows.push(row); }); if (rows.length) sheets.push({ name: ws.getAttribute('ss:Name') || ws.getAttribute('Name') || 'ورقة ' + (i + 1), rows: rows }); });
+    return sheets;
+  }
+  function colIdx(ref) { var s = ref.replace(/\d/g, ''), n = 0; for (var i = 0; i < s.length; i++) n = n * 26 + s.charCodeAt(i) - 64; return n - 1; }
+  function xlsxSheets(buf) {
+    return loadScript('/assets/vendor/jszip/jszip.min.js').then(function () { return window.JSZip.loadAsync(buf); }).then(function (z) {
+      var P = function (x) { return new DOMParser().parseFromString(x, 'application/xml'); }, wb = z.file('xl/workbook.xml'); if (!wb) throw new Error('ملف Excel غير صالح');
+      var rel = z.file('xl/_rels/workbook.xml.rels'), sst = z.file('xl/sharedStrings.xml');
+      return Promise.all([wb.async('string'), rel ? rel.async('string') : '', sst ? sst.async('string') : '']).then(function (a) {
+        var w = P(a[0]), rm = {}, ss = [];
+        if (a[1]) [].forEach.call(P(a[1]).getElementsByTagName('Relationship'), function (r) { rm[r.getAttribute('Id')] = r.getAttribute('Target'); });
+        if (a[2]) [].forEach.call(P(a[2]).getElementsByTagName('si'), function (si) { var t = ''; for (var c = si.firstChild; c; c = c.nextSibling) { if (c.nodeType !== 1) continue; if (c.localName === 't') t += c.textContent; else if (c.localName === 'r') { for (var k = c.firstChild; k; k = k.nextSibling) if (k.nodeType === 1 && k.localName === 't') t += k.textContent; } } ss.push(t); });
+        var list = [].map.call(w.getElementsByTagName('sheet'), function (s, i) { var rid = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'), t = (rm[rid] || ('worksheets/sheet' + (i + 1) + '.xml')).replace(/^\//, ''); return { name: s.getAttribute('name') || 'ورقة ' + (i + 1), p: /^xl\//.test(t) ? t : 'xl/' + t, hidden: s.getAttribute('state') === 'hidden' }; });
+        return Promise.all(list.map(function (sh) { var f = z.file(sh.p); if (!f) return { name: sh.name, rows: [] }; return f.async('string').then(function (x) { var d = P(x), rows = []; [].forEach.call(d.getElementsByTagName('row'), function (r) { var row = []; [].forEach.call(r.getElementsByTagName('c'), function (c) { var i = colIdx(c.getAttribute('r') || 'A1'), t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], val = ''; if (t === 's') val = ss[+(v ? v.textContent : 0)] || ''; else if (t === 'inlineStr') val = c.textContent; else val = v ? v.textContent : ''; row[i] = val; }); for (var j = 0; j < row.length; j++) if (row[j] === undefined) row[j] = ''; if (row.some(function (q) { return String(q).trim(); })) rows.push(row); }); return { name: sh.name, rows: rows, hidden: sh.hidden }; }); }));
+      });
+    });
+  }
+  /* ---------- قارئ xls القديم (BIFF8 داخل حاوية OLE2) ---------- */
+  function biffSheets(buf) {
+    var u = new Uint8Array(buf), dv = new DataView(buf);
+    if (!(u[0] === 0xD0 && u[1] === 0xCF && u[2] === 0x11 && u[3] === 0xE0)) throw new Error('not-cfb');
+    var ss = 1 << dv.getUint16(30, true), ms = 1 << dv.getUint16(32, true), nfat = dv.getUint32(44, true), dir0 = dv.getUint32(48, true), cut = dv.getUint32(56, true), mf0 = dv.getUint32(60, true), nmf = dv.getUint32(64, true), dif0 = dv.getUint32(68, true), ndif = dv.getUint32(72, true);
+    var sec = function (n) { return 512 + n * ss; }, difat = [], i;
+    for (i = 0; i < 109; i++) { var x = dv.getUint32(76 + i * 4, true); if (x < 0xFFFFFFFA) difat.push(x); }
+    var ds = dif0; for (i = 0; i < ndif && ds < 0xFFFFFFFA; i++) { var base = sec(ds), cnt = ss / 4 - 1; for (var k = 0; k < cnt; k++) { var y = dv.getUint32(base + k * 4, true); if (y < 0xFFFFFFFA) difat.push(y); } ds = dv.getUint32(base + cnt * 4, true); }
+    var fat = []; difat.slice(0, nfat).forEach(function (sn) { var b = sec(sn); for (var k = 0; k < ss / 4; k++) fat.push(dv.getUint32(b + k * 4, true)); });
+    function chain(start) { var out = [], n = start, g = 0; while (n < 0xFFFFFFFA && g++ < 1e6) { out.push(n); n = fat[n]; } return out; }
+    function readChain(start, size) { var ch = chain(start), o = new Uint8Array(ch.length * ss); ch.forEach(function (sn, ix) { o.set(u.subarray(sec(sn), sec(sn) + ss), ix * ss); }); return size != null ? o.subarray(0, size) : o; }
+    var dirb = readChain(dir0), ddv = new DataView(dirb.buffer, dirb.byteOffset, dirb.byteLength), ents = [];
+    for (i = 0; i + 128 <= dirb.length; i += 128) { var nl = ddv.getUint16(i + 64, true), nm = ''; for (var q = 0; q < Math.max(0, nl / 2 - 1); q++) nm += String.fromCharCode(ddv.getUint16(i + q * 2, true)); ents.push({ n: nm, t: dirb[i + 66], st: ddv.getUint32(i + 116, true), sz: ddv.getUint32(i + 120, true) }); }
+    var root = ents[0], wbE = ents.filter(function (e) { return e.t === 2 && /^(Workbook|Book)$/i.test(e.n); })[0]; if (!wbE) throw new Error('no-workbook');
+    var data;
+    if (wbE.sz < cut) { var mini = readChain(root.st, root.sz), mfat = [], mfb = readChain(mf0), mdv = new DataView(mfb.buffer, mfb.byteOffset, mfb.byteLength); for (i = 0; i + 4 <= mfb.length; i += 4) mfat.push(mdv.getUint32(i, true)); data = new Uint8Array(wbE.sz); var n = wbE.st, pos = 0; while (n < 0xFFFFFFFA && pos < wbE.sz) { var part = mini.subarray(n * ms, n * ms + ms); data.set(part.subarray(0, Math.min(ms, wbE.sz - pos)), pos); pos += ms; n = mfat[n]; } }
+    else data = readChain(wbE.st, wbE.sz);
+    var d = new DataView(data.buffer, data.byteOffset, data.byteLength), recs = [], p = 0;
+    while (p + 4 <= data.length) { var id = d.getUint16(p, true), len = d.getUint16(p + 2, true); recs.push({ id: id, o: p + 4, l: len }); p += 4 + len; }
+    var sst = [], names = [], sheets = [], cur = null;
+    function rdStr(r16, cch, flg, chunks, state) { /* قراءة سلسلة SST عبر حدود CONTINUE */
+      var s = '', hi = flg & 1, left = cch;
+      while (left > 0) { if (state.off >= chunks[state.c].l) { state.c++; state.off = 0; if (state.c >= chunks.length) break; hi = data[chunks[state.c].o] & 1; state.off = 1; } var cd = chunks[state.c], avail = (cd.l - state.off) / (hi ? 2 : 1), take = Math.min(left, Math.floor(avail)); if (take <= 0) { state.off = cd.l; continue; } for (var k = 0; k < take; k++) { if (hi) s += String.fromCharCode(d.getUint16(cd.o + state.off + k * 2, true)); else s += String.fromCharCode(data[cd.o + state.off + k]); } state.off += take * (hi ? 2 : 1); left -= take; }
+      return s;
+    }
+    var xf = function (v) { return v; };
+    for (i = 0; i < recs.length; i++) {
+      var r = recs[i];
+      if (r.id === 0x85) { var cch = data[r.o + 6], fl = data[r.o + 7], nm2 = ''; for (var m = 0; m < cch; m++) nm2 += (fl & 1) ? String.fromCharCode(d.getUint16(r.o + 8 + m * 2, true)) : String.fromCharCode(data[r.o + 8 + m]); names.push(nm2); }
+      else if (r.id === 0xFC) { var chunks = [r]; var j = i + 1; while (j < recs.length && recs[j].id === 0x3C) { chunks.push(recs[j]); j++; } var uniq = d.getUint32(r.o + 4, true), st = { c: 0, off: 8 }; for (var u2 = 0; u2 < uniq; u2++) { var cc = chunks[st.c]; if (st.off + 3 > cc.l) { if (st.c + 1 < chunks.length) { st.c++; st.off = 0; cc = chunks[st.c]; } else break; } var ch = d.getUint16(cc.o + st.off, true), fg = data[cc.o + st.off + 2]; st.off += 3; var runs = 0, ph = 0; if (fg & 8) { runs = d.getUint16(cc.o + st.off, true); st.off += 2; } if (fg & 4) { ph = d.getUint32(cc.o + st.off, true); st.off += 4; } sst.push(rdStr(0, ch, fg, chunks, st)); var skip = runs * 4 + ph; while (skip > 0 && st.c < chunks.length) { var rem = chunks[st.c].l - st.off; if (skip <= rem) { st.off += skip; skip = 0; } else { skip -= rem; st.c++; st.off = 0; } } } i = j - 1; }
+      else if (r.id === 0x809) { var bt = d.getUint16(r.o + 2, true); if (bt === 0x10) { cur = { name: names[sheets.length] || ('ورقة ' + (sheets.length + 1)), cells: {}, maxc: 0 }; sheets.push(cur); } else cur = null; }
+      else if (cur) {
+        var rw, cl;
+        if (r.id === 0xFD) { rw = d.getUint16(r.o, true); cl = d.getUint16(r.o + 2, true); (cur.cells[rw] = cur.cells[rw] || {})[cl] = sst[d.getUint32(r.o + 6, true)] || ''; }
+        else if (r.id === 0x204) { rw = d.getUint16(r.o, true); cl = d.getUint16(r.o + 2, true); var ln = d.getUint16(r.o + 6, true), fl2 = data[r.o + 8], tx = ''; for (var z = 0; z < ln; z++) tx += (fl2 & 1) ? String.fromCharCode(d.getUint16(r.o + 9 + z * 2, true)) : String.fromCharCode(data[r.o + 9 + z]); (cur.cells[rw] = cur.cells[rw] || {})[cl] = tx; }
+        else if (r.id === 0x203) { rw = d.getUint16(r.o, true); cl = d.getUint16(r.o + 2, true); (cur.cells[rw] = cur.cells[rw] || {})[cl] = String(d.getFloat64(r.o + 6, true)); }
+        else if (r.id === 0x27E) { rw = d.getUint16(r.o, true); cl = d.getUint16(r.o + 2, true); (cur.cells[rw] = cur.cells[rw] || {})[cl] = String(rk(d.getUint32(r.o + 6, true))); }
+        else if (r.id === 0xBD) { rw = d.getUint16(r.o, true); var c0 = d.getUint16(r.o + 2, true), n2 = (r.l - 6) / 6; for (var kk = 0; kk < n2; kk++) (cur.cells[rw] = cur.cells[rw] || {})[c0 + kk] = String(rk(d.getUint32(r.o + 4 + kk * 6 + 2, true))); }
+        else if (r.id === 0x06) { rw = d.getUint16(r.o, true); cl = d.getUint16(r.o + 2, true); if (!(data[r.o + 12] === 0xFF && data[r.o + 13] === 0xFF)) (cur.cells[rw] = cur.cells[rw] || {})[cl] = String(d.getFloat64(r.o + 6, true)); else if (recs[i + 1] && recs[i + 1].id === 0x207) { var rs = recs[i + 1], l3 = d.getUint16(rs.o, true), f3 = data[rs.o + 2], t3 = ''; for (var z2 = 0; z2 < l3; z2++) t3 += (f3 & 1) ? String.fromCharCode(d.getUint16(rs.o + 3 + z2 * 2, true)) : String.fromCharCode(data[rs.o + 3 + z2]); (cur.cells[rw] = cur.cells[rw] || {})[cl] = t3; } }
+      }
+    }
+    function rk(v) { var n; if (v & 2) n = v >> 2; else { var b = new DataView(new ArrayBuffer(8)); b.setUint32(4, v & 0xFFFFFFFC, true); n = b.getFloat64(0, true); } return (v & 1) ? n / 100 : n; }
+    return sheets.map(function (sh) { var rows = [], keys = Object.keys(sh.cells).map(Number).sort(function (a, b) { return a - b; }); keys.forEach(function (rw) { var o = sh.cells[rw], mx = Math.max.apply(null, Object.keys(o).map(Number)), row = []; for (var c = 0; c <= mx; c++) row.push(o[c] === undefined ? '' : o[c]); if (row.some(function (x) { return String(x).trim(); })) rows.push(row); }); return { name: sh.name, rows: rows }; });
+  }
+  /* نقطة الدخول: ملف → أوراق [{name, rows}] أو null إن كانت الصيغة تُقرأ بمسار آخر (PDF/Word/صورة) */
+  function readSheets(f) {
+    var n = f.name.toLowerCase(), ext = (n.match(/\.([a-z0-9]+)$/) || [])[1] || '';
+    if (/^(pdf|docx?|dotx|odt|rtf|png|jpe?g|webp|bmp|gif|tiff?|pptx)$/.test(ext)) return Promise.resolve(null);
+    return f.arrayBuffer().then(function (buf) {
+      var u = new Uint8Array(buf), head = '';
+      if (u[0] === 0x50 && u[1] === 0x4B) return xlsxSheets(buf);
+      if (u[0] === 0xD0 && u[1] === 0xCF) { return Promise.resolve().then(function () { return biffSheets(buf); }).catch(function (e) { throw new Error('تعذّرت قراءة ملف xls القديم (' + (e.message || '') + '). افتحه في Excel واحفظه بصيغة xlsx أو CSV.'); }); }
+      var t = decodeText(buf); head = t.slice(0, 600).toLowerCase();
+      if (/<table|<html|<!doctype html/.test(head) || /<table/i.test(t.slice(0, 5000))) return htmlRows(t);
+      if (/urn:schemas-microsoft-com:office:spreadsheet|<workbook/.test(head)) return xml2003(t);
+      return [{ name: 'ملف نصي', rows: csvRows(t) }];
+    });
+  }
+  /* اختيار أفضل ورقة: الأكثر أصنافًا مكتشفة */
+  function bestSheet(sheets, kind) {
+    var best = null;
+    sheets.forEach(function (sh) { if (!sh.rows.length || sh.hidden) return; var r = extract(sh.rows, kind), sc = r.items.length * 10 + (r.diag.header ? 3 : 0); if (!best || sc > best.sc) best = { sc: sc, res: r, sheet: sh }; });
+    return best;
+  }
+  g.DocSmart = { readSheets: readSheets, bestSheet: bestSheet, decodeText: decodeText, extract: extract, toLines: toLines, parseNum: parseNum, norm: norm };
 })(window);
