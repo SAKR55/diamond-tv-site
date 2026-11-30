@@ -1,0 +1,4 @@
+Contact: https://diamond-tv.shop/
+Preferred-Languages: ar, en
+Expires: 2027-12-31T00:00:00.000Z
+Canonical: https://diamond-tv.shop/.well-known/security.txt

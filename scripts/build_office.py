@@ -52,4 +52,6 @@ BODY='''
 t='مساعد Excel وWord الذكي: معادلات بالعربي وشرح وورقة حيّة ودمج مراسلات | DIAMOND HUB'
 d='اكتب طلبك بالعربية فتحصل على معادلة Excel جاهزة، اشرح أي معادلة وافحص أخطاءها، ورقة حسابية حيّة، وأدوات Word: تنظيف النص ودمج المراسلات والتفقيط. مجانًا.'
 body=hero('مساعد Excel وWord الذكي','اكتب ما تريد بالعربية… يعطيك المعادلة، يشرحها لك، ويجهّز مستنداتك.',breadcrumb([("الرئيسية","/"),("الأدوات","/tools/"),("مساعد أوفيس","/tools/office-assistant/")]))+BODY
-write('tools/office-assistant/index.html',page('/tools/office-assistant/',t,d,body,active='/tools/',css_extra=CSS))
+ABOUT_FAQ=[('ماذا يفعل المساعد؟', 'يحوّل طلبك العربي إلى معادلة Excel، ويشرح أي معادلة بالعربية، ويكتب رسائل وخطابات رسمية، ويفقّط المبالغ.'), ('هل هو ذكاء اصطناعي؟', 'يعمل بقواعد برمجية داخل المتصفح بدون إرسال بياناتك، لذا قد لا يفهم كل صياغة.')]
+body+='<main class="wrap"><section class="sec"><h2>أسئلة شائعة عن مساعد Excel وWord</h2>'+faq_html(ABOUT_FAQ)+'<p class="mn">أدوات مجانية بالكامل داخل المتصفح من DIAMOND HUB: <a href="/tools/smart-excel/">إكسل ذكي</a> · <a href="/tools/smart-word/">وورد ذكي</a> · <a href="/tools/meetings-pro/">الاجتماعات</a> · <a href="/tools/office-assistant/">مساعد المعادلات</a></p></section></main>'
+write('tools/office-assistant/index.html',page('/tools/office-assistant/',t,d,body,active='/tools/',extra_ld=faq_ld(ABOUT_FAQ),css_extra=CSS))

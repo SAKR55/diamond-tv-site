@@ -26,7 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;borde
 .mini{border:0;background:#ECE9FC;border-radius:7px;padding:4px 9px;cursor:pointer;margin-inline-start:4px}.mini.bad{background:#ffd9d1;color:#a02a10}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:0;background:#ECE9FC;color:#2E2395;border-radius:20px;padding:6px 12px;cursor:pointer}.chip:hover{background:#4B3BCB;color:#fff}
 .bars{display:flex;align-items:flex-end;gap:4px;height:90px}.bars i{flex:1;background:#4B3BCB;border-radius:4px 4px 0 0;position:relative;min-height:2px}.bars i b{position:absolute;top:-16px;font-size:10px;width:100%;text-align:center;font-style:normal;color:#6b678f}
-</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1133894458639371" crossorigin="anonymous"></script></head><body>
+</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1133894458639371" crossorigin="anonymous"></script><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"></head><body>
 <header><h1>🐦 لوحة تحكم مغرّد</h1><span id="who"></span><button id="logout" class="hide">خروج</button><button id="resetcfg">إعدادات Firebase</button></header>
 <nav id="nav" class="hide"></nav>
 <main id="app"></main>
@@ -148,7 +148,7 @@ async function dash(){
     $('#ex').innerHTML=`<div class="card"><h2>📈 تسجيلات آخر 14 يوماً</h2><div class="bars">${days.map(d=>`<i style="height:${cnt[d]/mx*100}%"><b>${cnt[d]||''}</b></i>`).join('')}</div></div>
     <div class="row"><div class="card"><h2>🎓 توزيع المستويات</h2>${Object.entries(lv).map(([k,v])=>`<div class="item"><span>${k}</span><b>${v}</b></div>`).join('')||'—'}</div>
     <div class="card"><h2>🏆 الأعلى نقاطاً</h2>${top.map(u=>`<div class="item"><span>${esc(u.name||u.email)}</span><b>${u.xp||0} XP</b></div>`).join('')||'—'}</div></div>
-    <div class="card"><h2>💌 استعادة المنقطعين (لم يدخلوا منذ 5 أيام)</h2>${idle.map(u=>`<div class="item"><span>${esc(u.name||u.email)}</span><a class="mini" target="_blank" href="https://wa.me/${String(u.phone).replace(/\D/g,'')}?text=${encodeURIComponent('مرحباً '+(u.name||'')+' 👋 اشتقنا لك في مغرّد! جملة اليوم بانتظارك، ادخل وكمّل تعلمك 🐦')}">واتساب</a></div>`).join('')||'<p class="hint">لا أحد حالياً 👏</p>'}</div>`;
+    <div class="card"><h2>💌 استعادة المنقطعين (لم يدخلوا منذ 5 أيام)</h2>${idle.map(u=>`<div class="item"><span>${esc(u.name||u.email)}</span><a class="mini" target="_blank" href="https://wa.me/${String(u.phone).replace(/\D/g,'')}?text=${encodeURIComponent('مرحباً '+(u.name||'')+' 👋 اشتقنا لك في مغرّد! جملة اليوم بانتظارك، ادخل وكمّل تعلمك 🐦')}" rel="noopener noreferrer">واتساب</a></div>`).join('')||'<p class="hint">لا أحد حالياً 👏</p>'}</div>`;
   }catch(e){}
 }
 

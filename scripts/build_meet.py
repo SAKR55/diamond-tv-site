@@ -46,4 +46,6 @@ BODY='''<main class="wrap"><section class="sec">
 t='أدوات الاجتماعات والمواعيد: مخطط أجندة، جدول مهام بتنبيهات، محضر، مواعيد بين المدن | DIAMOND HUB'
 d='مخطط اجتماعات لـ 10 أنواع بتفاصيل كاملة، جدول مهام واجتماعات مع تنبيهات وكشف التعارض وتصدير تقويم، أفضل وقت بين المدن، محضر يستخرج المهام، وحاسبة تكلفة الاجتماع.'
 body=hero('الاجتماعات والمواعيد… باحتراف','خطّط، جدول، نبّه، ودوّن: كل ما يحتاجه اجتماعك في صفحة واحدة.',breadcrumb([("الرئيسية","/"),("الأدوات","/tools/"),("الاجتماعات","/tools/meetings-pro/")]))+BODY
-write('tools/meetings-pro/index.html',page('/tools/meetings-pro/',t,d,body,active='/tools/',css_extra=CSS))
+ABOUT_FAQ=[('هل يرسل تنبيهات؟', 'يعرض تنبيهات المتصفح وصوتًا عند اقتراب الموعد وهو مفتوح، ويصدّر ملف ICS يُضاف إلى تقويم الجوال لتنبيهات موثوقة.'), ('أين تُحفظ المواعيد؟', 'في متصفحك فقط، ولا تُرسل لأي خادم.'), ('هل يحلل ملاحظات الاجتماع؟', 'يستخرج القرارات والمهام والمسؤولين من ملاحظاتك بقواعد نصية، وليس بذكاء اصطناعي توليدي.')]
+body+='<main class="wrap"><section class="sec"><h2>أسئلة شائعة عن الاجتماعات والمواعيد</h2>'+faq_html(ABOUT_FAQ)+'<p class="mn">أدوات مجانية بالكامل داخل المتصفح من DIAMOND HUB: <a href="/tools/smart-excel/">إكسل ذكي</a> · <a href="/tools/smart-word/">وورد ذكي</a> · <a href="/tools/meetings-pro/">الاجتماعات</a> · <a href="/tools/office-assistant/">مساعد المعادلات</a></p></section></main>'
+write('tools/meetings-pro/index.html',page('/tools/meetings-pro/',t,d,body,active='/tools/',extra_ld=faq_ld(ABOUT_FAQ),css_extra=CSS))

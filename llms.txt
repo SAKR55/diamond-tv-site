@@ -17,6 +17,7 @@
 - [مصمم الأختام والتوقيعات](https://diamond-tv.shop/tools/signature-stamp-designer/): ختم وتوقيع PNG شفاف
 - [سندات قبض وصرف](https://diamond-tv.shop/tools/receipt-payment-voucher/) · [باركود الفاتورة الضريبية](https://diamond-tv.shop/tools/zatca-invoice-qr/) · [محلل النسب المالية](https://diamond-tv.shop/tools/financial-ratios-analyzer/) · [أعمار الذمم](https://diamond-tv.shop/tools/receivables-aging-report/)
 - [مخطط المشروع الذكي](https://diamond-tv.shop/tools/smart-project-planner/): خطة وميزانية وبرومتات من اسم المشروع
+- [إكسل ذكي](https://diamond-tv.shop/tools/smart-excel/): محرر جداول يفتح ويحفظ xlsx بمعادلات ومساعد عربي · [وورد ذكي](https://diamond-tv.shop/tools/smart-word/): محرر مستندات يفتح ويحفظ docx · [الاجتماعات والمواعيد](https://diamond-tv.shop/tools/meetings-pro/) · [مساعد المعادلات](https://diamond-tv.shop/tools/office-assistant/)
 - [كل الأدوات](https://diamond-tv.shop/tools/): أكثر من 300 أداة مجانية
 
 ## تطبيق المشاهدة

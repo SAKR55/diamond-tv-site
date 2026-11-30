@@ -72,7 +72,7 @@ label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:5px}
 @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1133894458639371" crossorigin="anonymous"></script></head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1133894458639371" crossorigin="anonymous"></script><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"></head>
 <body>
 
 <div class="wrap">
@@ -236,7 +236,7 @@ const SUPA_KEY="sb_publishable_0H7jrAXUH1aRrTBYba8d-A_IWWC-Dyk";
 const $=s=>document.querySelector(s);
 let SECRET="", SUBS=[], editingHash=null;
 
-try{SECRET=localStorage.getItem("ds_secret")||"";}catch(e){}
+try{SECRET=sessionStorage.getItem("ds_secret")||"";}catch(e){}
 
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1600);}
 async function rpc(name,body){
@@ -268,13 +268,13 @@ async function login(){
   $("#loginBtn").disabled=true; $("#loginErr").textContent="";
   const r=await rpc("admin_subscribers",{p_secret:sec});
   $("#loginBtn").disabled=false;
-  if(r.status===200){ SECRET=sec; try{localStorage.setItem("ds_secret",sec);}catch(e){}
+  if(r.status===200){ SECRET=sec; try{sessionStorage.setItem("ds_secret",sec);}catch(e){}
     SUBS=await r.json(); $("#login").hidden=true; $("#app").hidden=false; render(); loadContact(); loadResellers(); loadDevices(); }
   else $("#loginErr").textContent="كلمة السر غير صحيحة أو تعذّر الاتصال.";
 }
 $("#loginBtn").onclick=login;
 $("#secret").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
-$("#logout").onclick=()=>{try{localStorage.removeItem("ds_secret");}catch(e){}SECRET="";$("#app").hidden=true;$("#login").hidden=false;$("#secret").value="";};
+$("#logout").onclick=()=>{try{sessionStorage.removeItem("ds_secret");}catch(e){}SECRET="";$("#app").hidden=true;$("#login").hidden=false;$("#secret").value="";};
 $("#refresh").onclick=()=>{load();loadDevices();};
 
 async function load(){
