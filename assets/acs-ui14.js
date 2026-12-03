@@ -123,20 +123,67 @@
   /* ================= Manufacturing ================= */
   function bomCost(b) { var av = {}; A.stock().forEach(function (z) { av[z.it.id] = z.avg || z.it.cost || 0; }); var c = (b.comps || []).reduce(function (a, k) { return a + k.q * (av[k.item] || 0); }, 0) + (+b.conv || 0); return { total: c, unit: b.q ? c / b.q : c, av: av }; }
   function bomModal(id) {
-    var s = X(), b = id ? s.boms.find(function (x) { return x.id === id; }) : { q: 1, comps: [{ item: '', q: 1 }], conv: 0 };
-    var ov = U.modal(id ? T('قائمة مواد', 'Bill of materials') : T('قائمة مواد جديدة', 'New BoM'), '<div class="frow">' + U.field('bm-i', T('المنتج النهائي', 'Finished product'), '<select id="bm-i">' + itemOpts(b.item) + '</select>') + U.field('bm-q', T('الكمية الناتجة', 'Output qty'), '<input id="bm-q" type="number" step="any" value="' + b.q + '">') + U.field('bm-c', T('تكلفة التصنيع الإضافية (عمالة/تشغيل) للدفعة', 'Extra conversion cost per batch'), '<input id="bm-c" type="number" step="any" value="' + (b.conv || '') + '">') + '</div><div id="bm-l"></div><div class="acts"><button class="btn alt" id="bm-a">+ ' + T('مكوّن', 'Component') + '</button><button class="btn" id="bm-s">' + T('حفظ', 'Save') + '</button>' + (id ? '<button class="btn bad" id="bm-x">' + T('حذف', 'Delete') + '</button>' : '') + '</div>', {});
-    function draw() { $('#bm-l', ov).innerHTML = '<table class="t"><tbody>' + b.comps.map(function (c, i) { return '<tr><td><select data-i="' + i + '" data-k="item">' + itemOpts(c.item) + '</select></td><td><input data-i="' + i + '" data-k="q" type="number" step="any" value="' + c.q + '" style="width:90px"></td><td><button class="btn alt sm" data-d="' + i + '">✖</button></td></tr>'; }).join('') + '</tbody></table>'; }
-    draw(); $('#bm-a', ov).onclick = function () { b.comps.push({ item: '', q: 1 }); draw(); };
-    $('#bm-l', ov).addEventListener('change', function (e) { var k = e.target.dataset.k; if (k) b.comps[+e.target.dataset.i][k] = k === 'q' ? U.num(e.target.value) : e.target.value; });
-    $('#bm-l', ov).addEventListener('click', function (e) { var d = e.target.dataset.d; if (d != null && e.target.tagName === 'BUTTON') { b.comps.splice(+d, 1); draw(); } });
-    $('#bm-s', ov).onclick = function () { var it = $('#bm-i', ov).value; if (!it) return U.err(T('اختر المنتج النهائي', 'Pick the finished product')); var C = b.comps.filter(function (c) { return c.item && c.q > 0; }); if (!C.length) return U.err(T('أضف مكوّنًا', 'Add a component')); if (C.some(function (c) { return c.item === it; })) return U.err(T('المنتج لا يكون مكوّنًا لنفسه', 'A product cannot be its own component')); var o = id ? b : { id: A.uid() }; o.item = it; o.q = U.num($('#bm-q', ov).value) || 1; o.conv = U.num($('#bm-c', ov).value); o.comps = C; if (!id) s.boms.push(o); A.mutate('bom'); U.close(); U.render(); };
+    var s = X(), saved = id ? s.boms.find(function (x) { return x.id === id; }) : null, b = saved ? { id: saved.id, item: saved.item, q: saved.q, conv: saved.conv || 0, comps: (saved.comps || []).map(function (c) { return { item: c.item, q: c.q }; }) } : { q: 1, comps: [{ item: '', q: 1 }], conv: 0 };
+    var ov = U.modal(id ? T('قائمة مواد', 'Bill of materials') : T('قائمة مواد جديدة', 'New BoM'), '<div class="frow">' + U.field('bm-i', T('المنتج النهائي', 'Finished product'), '<select id="bm-i">' + itemOpts(b.item) + '</select>') + U.field('bm-q', T('الكمية الناتجة للدفعة', 'Output quantity per batch'), '<input id="bm-q" type="number" min="0.000001" step="any" value="' + b.q + '">') + U.field('bm-c', T('تكلفة التصنيع الإضافية للدفعة', 'Extra conversion cost per batch'), '<input id="bm-c" type="number" min="0" step="any" value="' + (b.conv || '') + '">') + '</div><div id="bm-info" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0"></div><div id="bm-l"></div><div class="acts"><button class="btn alt" id="bm-a">+ ' + T('مكوّن', 'Component') + '</button><button class="btn" id="bm-s">' + T('حفظ', 'Save') + '</button>' + (id ? '<button class="btn alt" id="bm-x">' + T('حذف', 'Delete') + '</button>' : '') + '</div>', {});
+    function sync() {
+      var r = [].slice.call($('#bm-l', ov).querySelectorAll('tbody tr'));
+      b.comps = r.map(function (tr) { return { item: tr.querySelector('[data-k="item"]').value, q: U.num(tr.querySelector('[data-k="q"]').value) }; });
+      b.q = U.num($('#bm-q', ov).value); b.conv = U.num($('#bm-c', ov).value);
+    }
+    function draw() {
+      $('#bm-l', ov).innerHTML = '<table class="t"><thead><tr><th>' + T('المكوّن', 'Component') + '</th><th>' + T('الكمية لكل دفعة', 'Qty per batch') + '</th><th></th></tr></thead><tbody>' + b.comps.map(function (c, i) { return '<tr><td><select data-i="' + i + '" data-k="item">' + itemOpts(c.item) + '</select></td><td><input data-i="' + i + '" data-k="q" type="number" min="0.000001" step="any" value="' + c.q + '" style="width:110px"></td><td><button type="button" class="btn alt sm" data-d="' + i + '">' + T('حذف', 'Remove') + '</button></td></tr>'; }).join('') + '</tbody></table>';
+    }
+    function preview() {
+      sync();
+      var finalId = $('#bm-i', ov).value, qty = b.q, material = 0, costs = {};
+      A.stock().forEach(function (z) { costs[z.it.id] = z.avg || z.it.cost || 0; });
+      b.comps.forEach(function (c) { material += c.q * (costs[c.item] || 0); });
+      var total = material + (+b.conv || 0), unit = qty > 0 ? total / qty : 0;
+      var finalItem = A.S.items.find(function (x) { return x.id === finalId; }) || {}, price = +finalItem.price || 0;
+      var margin = price > 0 ? (price - unit) / price * 100 : null;
+      $('#bm-info', ov).innerHTML = '<div class="frow"><div><b>' + T('تكلفة المواد للدفعة: ', 'Materials per batch: ') + m(material) + '</b></div><div><b>' + T('التكلفة الكلية للدفعة: ', 'Total batch cost: ') + m(total) + '</b></div><div><b>' + T('تكلفة وحدة الناتج: ', 'Cost per output unit: ') + (qty > 0 ? m(unit) : '—') + '</b></div>' + (price > 0 ? '<div><b>' + T('سعر البيع: ', 'Sale price: ') + m(price) + ' · ' + T('هامش إجمالي تقريبي: ', 'Estimated gross margin: ') + '<span style="color:var(--' + (margin >= 0 ? 'ok' : 'bad') + ')">' + Math.round(margin) + '%</span></b></div>' : '') + '</div><div class="muted" style="font-size:.85em;margin-top:6px">' + T('التكلفة تستخدم متوسط تكلفة المخزون، أو تكلفة الصنف عند عدم توفر متوسط.', 'Cost uses inventory average cost, or item cost when no average is available.') + '</div>';
+    }
+    draw(); preview();
+    $('#bm-a', ov).onclick = function () { sync(); b.comps.push({ item: '', q: 1 }); draw(); preview(); };
+    $('#bm-l', ov).addEventListener('input', preview);
+    $('#bm-l', ov).addEventListener('change', preview);
+    $('#bm-l', ov).addEventListener('click', function (e) { var d = e.target.dataset.d; if (d != null && e.target.tagName === 'BUTTON') { sync(); b.comps.splice(+d, 1); draw(); preview(); } });
+    $('#bm-q', ov).oninput = preview; $('#bm-c', ov).oninput = preview; $('#bm-i', ov).onchange = preview;
+    $('#bm-s', ov).onclick = function () {
+      sync();
+      var it = $('#bm-i', ov).value, qty = U.num($('#bm-q', ov).value), conv = U.num($('#bm-c', ov).value);
+      if (!it) return U.err(T('اختر المنتج النهائي', 'Pick the finished product'));
+      if (!(qty > 0)) return U.err(T('يجب أن تكون كمية الناتج أكبر من صفر', 'Output quantity must be greater than zero'));
+      if (conv < 0) return U.err(T('لا يمكن أن تكون تكلفة التصنيع سالبة', 'Conversion cost cannot be negative'));
+      if (b.comps.some(function (c) { return c.q < 0; })) return U.err(T('راجع كميات المكوّنات', 'Review component quantities'));
+      var C = b.comps.filter(function (c) { return c.item && c.q > 0; });
+      if (!C.length) return U.err(T('أضف مكوّنًا بكمية أكبر من صفر', 'Add a component with a quantity greater than zero'));
+      if (C.some(function (c) { return c.item === it; })) return U.err(T('المنتج لا يكون مكوّنًا لنفسه', 'A product cannot be its own component'));
+      var grouped = {};
+      C.forEach(function (c) { grouped[c.item] = (grouped[c.item] || 0) + c.q; });
+      C = Object.keys(grouped).map(function (k) { return { item: k, q: grouped[k] }; });
+      var o = b; o.id = o.id || A.uid(); o.item = it; o.q = qty; o.conv = conv; o.comps = C;
+      if (id) { var at = s.boms.findIndex(function (x) { return x.id === id; }); if (at < 0) return U.err(T('لم تعد قائمة المواد موجودة', 'Bill of materials no longer exists')); s.boms[at] = o; } else s.boms.push(o);
+      A.mutate('bom'); U.close(); U.render();
+    };
     if (id) $('#bm-x', ov).onclick = function () { s.boms = s.boms.filter(function (x) { return x.id !== id; }); A.mutate('del bom'); U.close(); U.render(); };
   }
   U.acts.bmnew = function () { bomModal(); }; U.acts.bmedit = function (el) { bomModal(el.dataset.id); };
   U.acts.monew = function () {
     var s = X(); if (!s.boms.length) return U.toast(T('أنشئ قائمة مواد أولًا', 'Create a BoM first'));
     var ov = U.modal(T('أمر إنتاج', 'Manufacturing order'), '<div class="frow">' + U.field('mo-b', T('قائمة المواد', 'BoM'), '<select id="mo-b">' + s.boms.map(function (b) { return opt(b.id, iname(b.item), ''); }).join('') + '</select>') + U.field('mo-q', T('عدد الدفعات', 'Batches'), '<input id="mo-q" type="number" step="any" value="1">') + U.field('mo-d', T('التاريخ', 'Date'), '<input id="mo-d" type="date" value="' + today() + '">') + '</div><div id="mo-i"></div><div class="acts"><button class="btn" id="mo-s">' + T('إنشاء', 'Create') + '</button></div>', { sm: 1 });
-    function info() { var b = s.boms.find(function (x) { return x.id === $('#mo-b', ov).value; }), k = U.num($('#mo-q', ov).value) || 1, st = {}; A.stock().forEach(function (z) { st[z.it.id] = z.q; }); $('#mo-i', ov).innerHTML = U.table([T('المكوّن', 'Component'), T('المطلوب', 'Needed'), T('المتوفر', 'On hand')], b.comps.map(function (c) { var need = c.q * k, have = st[c.item] || 0; return [esc(iname(c.item)), m(need, 2), '<span style="color:var(--' + (have >= need ? 'ok' : 'bad') + ')">' + m(have, 2) + '</span>']; }), { n: [1, 2] }); }
+    function info() {
+      var b = s.boms.find(function (x) { return x.id === $('#mo-b', ov).value; }), k = U.num($('#mo-q', ov).value) || 1, st = {}, costs = {};
+      A.stock().forEach(function (z) { st[z.it.id] = z.q; costs[z.it.id] = z.avg || z.it.cost || 0; });
+      if (!b) { $('#mo-i', ov).innerHTML = ''; return; }
+      var shortages = [], totalMaterials = 0, lines = b.comps.map(function (c) {
+        var need = c.q * k, have = st[c.item] || 0, miss = Math.max(0, need - have), unitCost = costs[c.item] || 0, amount = need * unitCost;
+        totalMaterials += amount; if (miss > 0.000001) shortages.push(iname(c.item) + ' (' + m(miss, 2) + ')');
+        return [esc(iname(c.item)), m(need, 2), m(have, 2), '<span style="color:var(--' + (miss > 0.000001 ? 'bad' : 'ok') + ')">' + m(miss, 2) + '</span>', m(unitCost), m(amount)];
+      });
+      var outputQty = b.q * k, extraCost = (+b.conv || 0) * k, total = totalMaterials + extraCost, unit = outputQty > 0 ? total / outputQty : 0;
+      $('#mo-i', ov).innerHTML = '<div style="border:1px solid var(--line);border-radius:10px;padding:11px;margin:10px 0"><b>' + T('الناتج المتوقع: ', 'Expected output: ') + m(outputQty, 2) + ' · ' + T('تكلفة الأمر: ', 'Order cost: ') + m(total) + ' · ' + T('تكلفة الوحدة: ', 'Unit cost: ') + m(unit) + '</b>' + (shortages.length ? '<div style="color:var(--bad);margin-top:5px">' + T('نقص مخزون مطلوب قبل الإنجاز: ', 'Stock needed before production: ') + shortages.map(esc).join('، ') + '</div>' : '<div style="color:var(--ok);margin-top:5px">' + T('المخزون يكفي لهذا الأمر.', 'Available stock covers this order.') + '</div>') + '</div>' + U.table([T('المكوّن', 'Component'), T('المطلوب', 'Required'), T('المتوفر', 'On hand'), T('النقص', 'Shortage'), T('تكلفة الوحدة', 'Unit cost'), T('تكلفة السطر', 'Line cost')], lines, { n: [1, 2, 3, 4, 5] });
+    }
     info(); $('#mo-b', ov).onchange = info; $('#mo-q', ov).oninput = info;
     $('#mo-s', ov).onclick = function () { var q = U.num($('#mo-q', ov).value) || 1, o = { id: A.uid(), no: A.nextNo('mo', 'MO-'), bom: $('#mo-b', ov).value, q: q, d: $('#mo-d', ov).value, st: 'draft' }; s.mos.push(o); A.mutate('mo'); U.close(); U.render(); };
   };
