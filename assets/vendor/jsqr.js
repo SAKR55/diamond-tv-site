@@ -1,13 +1,10 @@
-(function webpackUniversalModuleDefinition(root, factory) {
-	if(typeof exports === 'object' && typeof module === 'object')
-		module.exports = factory();
-	else if(typeof define === 'function' && define.amd)
-		define([], factory);
-	else if(typeof exports === 'object')
-		exports["jsQR"] = factory();
-	else
-		root["jsQR"] = factory();
-})(typeof self !== 'undefined' ? self : this, function() {
+(function(root, factory) {
+	var api = factory();
+	if (typeof module === 'object' && module.exports) module.exports = api;
+	if (typeof define === 'function' && define.amd) define([], function() { return api; });
+	if (typeof exports === 'object') exports["jsQR"] = api;
+	if (root) root["jsQR"] = api;
+})(typeof self !== 'undefined' ? self : globalThis, function() {
 return /******/ (function(modules) { // webpackBootstrap
 /******/ 	// The module cache
 /******/ 	var installedModules = {};
