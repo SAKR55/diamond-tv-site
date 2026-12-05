@@ -41,6 +41,7 @@ EXTRA = [
   ('/tools/developer-text-tools/', '🧑‍💻', 'أدوات المطورين', 'JSON وBase64 وURL وSlug.'),
   ('/tools/accessibility-audit/', '♿', 'فاحص إتاحة الموقع', 'افحص HTML محليًا لرصد مشكلات الصور والنماذج والتنقل وفق WCAG 2.2.'),
   ('/tools/schema-markup-builder/', '🧩', 'منشئ وفاحص البيانات المنظمة', 'أنشئ وافحص Schema.org بصيغة JSON-LD للمقالات والمنتجات والمنشآت والخدمات.'),
+  ('/tools/core-web-vitals-analyzer/', '⚡', 'محلل Core Web Vitals', 'حلل JSON من PageSpeed Insights وافصل قياسات الزوار الحقيقيين عن Lighthouse مع خطة تحسين.'),
   ('/tools/color-contrast-checker/', '🎨', 'الألوان وفحص التباين', 'HEX وRGB وHSL وWCAG.'),
   ('/tools/time-zone-converter/', '🌍', 'محوّل المناطق الزمنية', 'اجتماعات دولية بالتوقيت الصيفي.'),
   ('/tools/business-email-writer/', '✉️', 'كاتب الإيميل المهني', 'مسودات احترافية مع فحص جودة وخيارات النسخ والفتح في البريد.'),
