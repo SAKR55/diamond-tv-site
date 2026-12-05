@@ -12,7 +12,6 @@ for(const level of MUGHARRID_LEVELS)for(const t of MUGHARRID_TOPICS)for(const a 
  MUGHARRID_LESSON_BANK.push({id:MUGHARRID_LESSON_BANK.length+1,level,topic,topicAr,angle,angleAr,reading:en,translation:ar,dialogue,question:`What does Lina want to do about ${topic}?`,questionAr:`ماذا تريد لينا أن تفعل بشأن ${topicAr}؟`,answer:`She wants to ${goal}.`,answerAr:`تريد ${goalAr}.`});
 }
 (function(){
-(function(){
  const bank=MUGHARRID_LESSON_BANK, box=document.getElementById('bank-lesson');
  if(!box)return;
  const level=document.getElementById('bank-level'), search=document.getElementById('bank-search'), number=document.getElementById('bank-number'), status=document.getElementById('bank-status'), meter=document.getElementById('bank-progress');
