@@ -46,16 +46,16 @@ body += '<section class="s alt"><div class="wrap narrow"><h2 class="h2 center">�
 body += '<section class="s"><div class="wrap narrow"><h2 class="h2 center">أسئلة سريعة</h2><br>' + faq_html(hub_faq) + '<p class="center"><a class="btn btn-o" href="/ecommerce/faq/">كل الأسئلة</a></p><div class="note">' + e(NOTE_LEGAL) + '</div></div></section>'
 body += '<section class="s alt"><div class="wrap"><div data-spark="import"></div></div></section></main>'
 t = "التجارة الإلكترونية: أدوات وأدلة الاستيراد والبيع أونلاين | DIAMOND HUB"
-d = "مركز عربي للتجارة الإلكترونية: حاسبة الهامش وROAS، مقيّم المنتج، قوالب الموردين والعملاء، مقالات إدارة وحلول المشكلات، وأسئلة شائعة."
+d = "مركز عربي للتجارة الإلكترونية: أدوات لحساب الهامش والمرتجعات وROAS، مقارنة الموردين، تقييم المنتج، وقوالب وأدلة تشغيل المتجر."
 write("ecommerce/index.html", page("/ecommerce/", t, d, body, faq_ld(hub_faq) + breadcrumb([("الرئيسية","/"),("التجارة الإلكترونية","/ecommerce/")]) +
   ld({"@context":"https://schema.org","@type":"CollectionPage","name":"التجارة الإلكترونية","url":BASE+"/ecommerce/","description":d,"inLanguage":"ar"}), "/ecommerce/"))
 URLS.append(("/ecommerce/", "0.9"))
 
 # ---- tools index + tools
 body = hero("أدوات التجار", "سبع أدوات عملية تعمل داخل متصفحك.", CRUMB + ' › الأدوات') + '<main><section class="s"><div class="wrap">' + tool_cards() + '</div></section></main>'
-write("ecommerce/tools/index.html", page("/ecommerce/tools/", "أدوات التجارة الإلكترونية المجانية | DIAMOND HUB", "حاسبة هامش، ROAS، مولّد رسالة مورد، مقارنة موردين، مقيّم منتج، قائمة إطلاق ومولّد وصف.", body, breadcrumb([("الرئيسية","/"),("التجارة الإلكترونية","/ecommerce/"),("الأدوات","/ecommerce/tools/")]), "/ecommerce/"))
+write("ecommerce/tools/index.html", page("/ecommerce/tools/", "أدوات التجارة الإلكترونية المجانية | DIAMOND HUB", "حاسبة هامش ومرتجعات وROAS، مقارنة موردين، مقيّم منتج، قائمة إطلاق ومولّد وصف ورسائل.", body, breadcrumb([("الرئيسية","/"),("التجارة الإلكترونية","/ecommerce/"),("الأدوات","/ecommerce/tools/")]), "/ecommerce/"))
 URLS.append(("/ecommerce/tools/", "0.8"))
-rel = {"margin-calculator": ["pricing","ecommerce-pricing-margin-guide"], "roas-breakeven": ["ads-roas-cpa-beginners"], "supplier-message": ["talk-to-suppliers-template"], "supplier-compare": ["new-importer-mistakes"], "product-idea-score": ["choose-first-product-idea"], "launch-checklist": ["build-customer-trust-online-store"], "product-description": ["product-description-that-sells"]}
+rel = {"margin-calculator": ["pricing","ecommerce-pricing-margin-guide"], "roas-breakeven": ["ads-roas-cpa-beginners"], "supplier-message": ["talk-to-suppliers-template"], "supplier-compare": ["new-importer-mistakes"], "returns-cost-calculator": ["returns-shipping-policy-small-store", "reduce-returns-and-damaged-goods"], "product-idea-score": ["choose-first-product-idea"], "launch-checklist": ["build-customer-trust-online-store"], "product-description": ["product-description-that-sells"]}
 for s, ic, tt, dd, h, j in TOOLS:
     r = [a for a in ALL if a["slug"] in rel.get(s, [])]
     more = [x for x in TOOLS if x[0] != s][:3]

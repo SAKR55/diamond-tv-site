@@ -65,6 +65,50 @@ const tot=[0,1,2].map(s=>{let t=0;document.querySelectorAll('[data-s="'+s+'"]').
 const best=tot.indexOf(Math.max(...tot));$('out').innerHTML='<div class="kpis">'+tot.map((t,i)=>'<div class="kpi'+(i==best?' good':'')+'"><b>'+t.toFixed(2)+'</b><span>'+names[i]+'</span></div>').join('')+'</div><p>الأعلى تقييمًا: <b>'+names[best]+'</b>. الأرقام تساعد القرار ولا تغني عن فحص العينة.</p>'}
 document.addEventListener('input',calc);calc();"""))
 
+# 5 returns cost
+TOOLS.append(("returns-cost-calculator", "↩️", "حاسبة أثر المرتجعات",
+ "قدّر أثر المرتجعات على ربح متجرك بعد رسوم المنصة والشحن والإعلان وقيمة المخزون القابل للاسترداد.",
+ '<p class="muted">أدخل متوسطاتك لكل طلب. تُحسب النتيجة محليًا في المتصفح، وتظل الرسوم المستردة مرتبطة بسياسة منصتك.</p><div class="row2">' +
+ fld("price","سعر بيع الطلب (ريال)","180") + fld("cost","تكلفة المنتج الواصلة (ريال)","70") +
+ fld("fee","عمولة المنصة %","15") + fld("refund","العمولة المستردة عند الإرجاع %","100") +
+ fld("shipping","الشحن والتنفيذ غير المسترد (ريال)","15") + fld("reverse","الشحن العكسي للمرتجع (ريال)","18") +
+ fld("ad","تكلفة الإعلان لكل طلب (ريال)","20") + fld("handling","الفحص وإعادة التجهيز (ريال)","5") +
+ fld("recovery","قيمة المخزون القابل للاسترداد %","80") + fld("returns","معدل المرتجعات %","8") +
+ fld("orders","الطلبات المشحونة شهريًا","100") +
+ '</div><button id="go" type="button">احسب أثر المرتجعات</button><div class="result" id="out" aria-live="polite"></div>',
+ """function calc(){
+ const price=Math.max(0,n('price')), cost=Math.max(0,n('cost'));
+ const fee=Math.min(100,Math.max(0,n('fee')))/100;
+ const refund=Math.min(100,Math.max(0,n('refund')))/100;
+ const recovery=Math.min(100,Math.max(0,n('recovery')))/100;
+ const rate=Math.min(100,Math.max(0,n('returns')))/100;
+ const ship=Math.max(0,n('shipping')), reverse=Math.max(0,n('reverse'));
+ const ad=Math.max(0,n('ad')), handling=Math.max(0,n('handling'));
+ const orders=Math.max(0,n('orders'));
+ const completed=price-(price*fee)-cost-ship-ad;
+ const returned=-(cost*(1-recovery))-(price*fee*(1-refund))-ship-reverse-ad-handling;
+ const expected=completed*(1-rate)+returned*rate;
+ const monthly=expected*orders;
+ let threshold='لا توجد نقطة تعادل ضمن 0–100%';
+ if(completed<=0) threshold='الطلب المكتمل لا يحقق ربحًا قبل احتساب المرتجعات';
+ else if(returned<0){
+   const r=completed/(completed-returned);
+   threshold=r<=1?f(r*100,1)+'%': 'لا يصل للخسارة حتى 100% وفق هذه المدخلات';
+ }
+ const rates=[0,5,10,15,20];
+ const actual=n('returns');
+ if(!rates.some(x=>Math.abs(x-actual)<0.01)) rates.push(actual);
+ rates.sort((a,b)=>a-b);
+ const rows=rates.map(r=>{
+   const v=completed*(1-r/100)+returned*(r/100);
+   return '<tr'+(Math.abs(r-actual)<0.01?' class="active"':'')+'><td>'+f(r,1)+'%</td><td>'+f(v)+' ريال</td><td>'+f(v*orders)+' ريال</td></tr>';
+ }).join('');
+ $('out').innerHTML='<div class="kpis"><div class="kpi"><b>'+f(completed)+' ريال</b><span>ربح الطلب المكتمل</span></div><div class="kpi"><b>'+f(returned)+' ريال</b><span>نتيجة الطلب المرتجع</span></div><div class="kpi '+(expected>=0?'good':'bad')+'"><b>'+f(expected)+' ريال</b><span>الربح المتوقع لكل طلب مشحون</span></div><div class="kpi '+(monthly>=0?'good':'bad')+'"><b>'+f(monthly)+' ريال</b><span>التقدير الشهري لـ '+f(orders,0)+' طلب</span></div></div><p><b>معدل المرتجعات الذي يمحو هامش الربح:</b> '+threshold+'</p><h3>تأثير نسبة المرتجعات</h3><div class="table-wrap"><table class="t"><thead><tr><th>معدل الإرجاع</th><th>الربح لكل طلب مشحون</th><th>الربح الشهري التقديري</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="muted">النتيجة تقديرية: تفترض رد قيمة المنتج للعميل، وتستخدم نسب استرداد العمولة والشحن والمخزون التي أدخلتها. أدخل الرسوم الفعلية من كشف منصتك.</p>';
+}
+$('go').onclick=calc;
+document.querySelectorAll('input').forEach(x=>x.addEventListener('input',calc));
+calc();"""))
+
 # 5 idea score
 TOOLS.append(("product-idea-score", "🎯", "مقيّم فكرة المنتج",
  "قيّم فكرة منتجك بسبعة معايير واحصل على درجة ونصيحة قبل أن تشتري المخزون.",
