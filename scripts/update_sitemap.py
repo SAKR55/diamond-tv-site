@@ -79,6 +79,9 @@ refreshed = {
     BASE + "/site-index/",
     BASE + "/business/tools/saudi-marketplace-pricing/",
     BASE + "/articles/guide-saudi-marketplace-pricing/",
+    BASE + "/business/tools/channel-profitability-sheet/",
+    BASE + "/business/tools/returns-policy-builder/",
+    BASE + "/business/tools/returns-reason-analyzer/",
 }
 
 ordered_urls = [url for url in old_order if url in urls]

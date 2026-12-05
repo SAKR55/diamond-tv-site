@@ -22,6 +22,7 @@ GROUP_NAMES = {
     "articles": "المقالات والأدلة",
     "library": "المكتبة والكتب التعليمية",
     "claude": "أكاديمية Claude",
+    "mugharrid": "تعلم الإنجليزية ومغرّد",
     "prompt-studio": "مختبر ChatGPT والبرومتات",
     "cv": "السيرة الذاتية والتوظيف",
     "jobs": "الأدوات حسب الوظيفة",
@@ -39,6 +40,7 @@ HUBS = {
     "articles": ("مركز المقالات", "/articles/"),
     "library": ("المكتبة", "/library/"),
     "claude": ("أكاديمية Claude", "/claude/"),
+    "mugharrid": ("مغرّد لتعلم الإنجليزية", "/mugharrid/"),
     "prompt-studio": ("مختبر ChatGPT", "/prompt-studio/"),
     "cv": ("مركز السيرة الذاتية", "/cv/"),
     "jobs": ("الأدوات حسب الوظيفة", "/jobs/"),
@@ -149,25 +151,4 @@ body = (
     f'<div class="site-index-groups">{"".join(cards)}</div>'
     '<noscript><p>الفهرس كامل ظاهر أدناه؛ البحث التفاعلي يحتاج إلى تفعيل JavaScript.</p></noscript>'
     '</section></main>'
-    '<style>.site-index-main{max-width:1120px}.site-index-main .sec{padding-top:26px}.index-intro{font-size:1.05rem;line-height:1.9;color:#4b5563}.index-search{display:grid;gap:8px;max-width:760px;margin:24px 0 12px}.index-search label{font-weight:800}.index-search input{width:100%;min-height:50px;padding:12px 15px;border:1px solid #cbd5e1;border-radius:14px;font:inherit;background:#fff;color:#111827}.index-search input:focus{outline:3px solid #c4b5fd;border-color:#7c3aed}.index-search p{margin:0;color:#64748b}.index-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 22px}.index-actions button,.index-actions a{font:inherit;font-weight:700;border:1px solid #ddd6fe;border-radius:10px;background:#f5f3ff;color:#4c1d95;padding:9px 14px;text-decoration:none;cursor:pointer}.site-index-groups{display:grid;gap:12px}.site-index-group{border:1px solid #e2e8f0;border-radius:16px;background:#fff;padding:0 18px;box-shadow:0 3px 14px #0f172a08}.site-index-group[hidden]{display:none}.site-index-group summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:17px 0;font-weight:800;font-size:1.05rem}.index-count{white-space:nowrap;color:#6d28d9;font-size:.88rem}.group-hub{margin:0 0 10px;color:#64748b}.group-hub a{font-weight:700}.site-index-list{columns:2;column-gap:38px;margin:8px 0 18px;padding-inline-start:24px;line-height:1.9}.site-index-list li{break-inside:avoid;padding-inline-end:8px}.site-index-list li[hidden]{display:none}@media(max-width:680px){.site-index-list{columns:1}.site-index-group{padding-inline:14px}}</style>'
-    '<script>(function(){var q=document.getElementById("site-index-search"),status=document.getElementById("site-index-status"),groups=[...document.querySelectorAll("[data-index-group]")],items=[...document.querySelectorAll("[data-page-entry]")];function filter(){var term=q.value.trim().toLocaleLowerCase(),shown=0;items.forEach(function(li){var ok=!term||li.dataset.search.indexOf(term)>-1;li.hidden=!ok;if(ok)shown++});groups.forEach(function(g){var count=g.querySelectorAll("[data-page-entry]:not([hidden])").length;g.hidden=count===0;if(term&&count)g.open=true});status.textContent=term?(shown+" صفحة تطابق البحث."):(items.length+" صفحة متاحة في الفهرس.")}q.addEventListener("input",filter);document.getElementById("index-expand").addEventListener("click",function(){groups.forEach(function(g){g.open=true})});document.getElementById("index-collapse").addEventListener("click",function(){groups.forEach(function(g){g.open=false})})})()</script>'
-)
-body = hero(
-    "فهرس صفحات الموقع",
-    f"تصفّح وابحث في {len(entries)} صفحة عامة من DIAMOND HUB.",
-    '<a href="/">الرئيسية</a> › فهرس الصفحات',
-    eyebrow="كل الصفحات في مكان واحد",
-) + body
-extra_ld = ld(collection) + breadcrumb([("الرئيسية", "/"), ("فهرس الصفحات", "/site-index/")])
-write(
-    "site-index/index.html",
-    page(
-        "/site-index/",
-        "فهرس صفحات DIAMOND HUB — الأدوات والمقالات والأقسام",
-        description,
-        body,
-        extra_ld=extra_ld,
-        active="",
-    ),
-)
-print("site index pages:", len(entries), "sections:", len(groups))
+    '<style>.site-index-main{max-width:1120px}.site-index-main .sec{padding-top:26px}.index-intro{font-size:1.05rem;line-height:1.9;color:#4b5563}.index-search{display:grid;gap:8px;max-width:760px;margin:24px 0 12px}.index-search label{font-weight:800}.index-search input{width:100%;min-height:50px;padding:12px 15px;border:1px solid #cbd5e1;border-radius:14px;font:inherit;background:#fff;color:#111827}.index-search input:focus{outline:3px solid #c4b5fd;border-color:#7c3aed}.index-search p{margin:0;color:#64748b}.index-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 22px}.index-actions button,.index-actions a{font:inherit;font-weight:700;border:1px solid #ddd6fe;border-radius:10px;background:#f5f3ff;color:#4c1d95;padding:9px 14px;text-decoration:none;cursor:pointer}.site-index-groups{display:grid;g

@@ -22,6 +22,7 @@ import biz_tools15
 import biz_tools16
 import biz_tools17
 import biz_tools18
+import biz_tools19
 T[:] = [t for t in T if t['slug'] not in ('invoice-generator', 'writing-prompts')]  # دُمجت في /tools/quotation-maker/
 from biz_articles import BIZ
 from prompt_articles import PROMPT
@@ -113,42 +114,4 @@ for c, (ic, nm, ds) in CATS.items():
 
 def_ok=1
 # tools
-body = hero("كل أدوات الأعمال", f"{len(T)} أداة مصنّفة.", CR + ' › الأدوات') + '<main><section class="s"><div class="wrap"><div class="grid g3">' + ''.join(tcard(t) for t in T) + '</div></div></section></main>'
-write("business/tools/index.html", page("/business/tools/", "كل أدوات الأعمال المجانية | DIAMOND HUB", f"قائمة {len(T)} أداة: محاسبة، تسويق، تجارة إلكترونية، إدارة، موارد بشرية.", body, breadcrumb([("الرئيسية", "/"), ("أدوات الأعمال", "/business/"), ("الأدوات", "/business/tools/")]), "/business/"))
-URLS.append(("/business/tools/", "0.7"))
-for t in T:
-    ic, nm, _ = CATS[t['cat']]
-    same = [x for x in bycat[t['cat']] if x['slug'] != t['slug']][:6]
-    rel = arts_for.get(t['slug'], [])
-    b = hero(f"{t['icon']} {e(t['title'])}", e(t['desc']), CR + f' › <a href="/business/{t["cat"]}/">{nm}</a>')
-    b += '<main><section class="s"><div class="wrap"><div class="tool-layout"><div class="tool"><h3>المدخلات</h3><div class="tpls" id="tpls" aria-label="قوالب جاهزة"></div><div class="row2" id="form"></div></div><div class="out-col"><div class="tool"><h3>النتيجة</h3><div id="phead" class="phead"></div><div id="out" class="result" aria-live="polite"></div><div id="pin" class="pin"></div><div id="pfoot" class="pfoot"></div><div class="toolbar"><button class="btn btn-s" id="cpy" type="button">📋 نسخ النتيجة</button><button class="btn btn-s" id="prt" type="button">🖨️ طباعة</button><button class="btn btn-s" id="dl" type="button">⬇️ تنزيل</button><button class="btn btn-s" id="lnk" type="button">🔗 رابط بالمدخلات</button><button class="btn btn-s" id="wa" type="button">💬 واتساب</button><button class="btn btn-s" id="xl" type="button">📊 نسخ كجدول</button><button class="btn btn-s" id="pdf" type="button">📄 حفظ PDF</button><button class="btn btn-s" id="xlsx" type="button">📗 تنزيل Excel</button><button class="btn btn-s" id="rst" type="button">↺ إعادة الضبط</button></div></div></div></div>'
-    b += '<div class="note" style="margin-top:18px">' + e(NOTE) + '</div>'
-    ga = next((x for x in BIZ if x['slug'] == 'guide-' + t['slug']), None)
-    seo_ld = ''
-    if ga:
-        b += '<section class="seo-box"><h2 class="h2">دليل استخدام ' + e(t['title']) + '</h2>' + ''.join(f'<h3>{e(h)}</h3>' + ''.join(f'<p>{e(p)}</p>' for p in ps) for h, ps in ga['sections'][:5]) + '<h3>أسئلة شائعة</h3>' + faq_html(ga['faq']) + f'<p><a class="btn btn-o" href="/articles/{ga["slug"]}/">اقرأ الدليل الكامل ←</a></p></section>'
-        seo_ld = faq_ld(ga['faq']) + ld({"@context": "https://schema.org", "@type": "HowTo", "name": "كيف تستخدم " + t['title'], "inLanguage": "ar", "step": [{"@type": "HowToStep", "position": i + 1, "name": x} for i, x in enumerate(["افتح الأداة", "أدخل بياناتك في الحقول أو اختر قالبًا جاهزًا", "راجع النتيجة التي تظهر فورًا", "انسخ النتيجة أو اطبعها أو نزّلها"])]})
-    if rel: b += '<h2 class="h2 center" style="margin-top:30px">اقرأ أيضًا</h2><br><div class="grid g3">' + ''.join(acard(a) for a in rel) + '</div>'
-    b += '<h2 class="h2 center" style="margin-top:30px">أدوات أخرى في ' + nm + '</h2><br><div class="grid g3">' + ''.join(tcard(x) for x in same) + '</div></div></section></main>'
-    if t['slug'] == 'saudi-marketplace-pricing': b += '<script src="/assets/marketplace-fees.js"></script>'
-    b += '<script>const PRESETS=' + json.dumps(presets(t), ensure_ascii=False) + ';const SLUG=' + json.dumps(t['slug']) + ';const FIELDS=' + json.dumps(t['fields'], ensure_ascii=False) + ';' + t['js'] + RT + '</script>' + '<script src="/assets/cv-import.js" defer></script><script src="/assets/doc-smart.js" defer></script><script src="/assets/biz-import.js" defer></script>'
-    if t['slug'] == 'saudi-marketplace-pricing': b += '<script src="/assets/marketplace-sheet.js" defer></script>'
-    ldx = seo_ld + breadcrumb([("الرئيسية", "/"), ("أدوات الأعمال", "/business/"), (t['title'], f"/business/tools/{t['slug']}/")]) + ld({"@context": "https://schema.org", "@type": "WebApplication", "name": t['title'], "url": BASE + f"/business/tools/{t['slug']}/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "ar", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "SAR"}, "description": t['desc']})
-    write(f"business/tools/{t['slug']}/index.html", page(f"/business/tools/{t['slug']}/", f"{t['title']} مجانًا — {t['desc'][:60]} | DIAMOND HUB", t['desc'] + " أداة مجانية بالعربية تعمل في متصفحك مع قوالب جاهزة وتنزيل وطباعة.", b, ldx, "/business/"))
-    URLS.append((f"/business/tools/{t['slug']}/", "0.7"))
-
-# articles
-NOTE_A = "المحتوى للتعريف والتعلّم وليس استشارة مالية أو قانونية. راجع مختصًا مرخصًا والجهات الرسمية لوضعك."
-for a in BIZ:
-    path = f"/articles/{a['slug']}/"
-    toolslug = a['tool'][0].rstrip('/').split('/')[-1]
-    cat = byslug.get(toolslug, {}).get('cat')
-    others = [x for x in BIZ if x['slug'] != a['slug'] and x['tag'] == a['tag']][:2] or [x for x in BIZ if x['slug'] != a['slug']][:2]
-    secs = ''.join(f'<h2>{e(h)}</h2>' + ''.join(f'<p>{e(p)}</p>' for p in ps) for h, ps in a['sections'])
-    b = hero(e(a['title']), e(a['desc']), CR + ' › <a href="/articles/">المقالات</a>', f"{a['tag']} · {a['read']} دقائق قراءة")
-    b += '<main><article class="s"><div class="wrap"><div class="prose">' + secs + f'<div class="tip">🛠️ جرّب: <a href="{a["tool"][0]}">{e(a["tool"][1])}</a></div>' + (('<h2>أسئلة شائعة</h2>' + faq_html(a['faq'])) if a['faq'] else '') + '<div class="note">' + e(NOTE_A) + '</div></div><h2 class="h2 center">مقالات ذات صلة</h2><br><div class="grid g3">' + ''.join(acard(x) for x in others) + '</div></div></article></main>'
-    ldx = ld({"@context": "https://schema.org", "@type": "Article", "headline": a['title'], "description": a['desc'], "inLanguage": "ar", "datePublished": DATE, "dateModified": DATE, "mainEntityOfPage": BASE + path, "image": BASE + "/assets/og.png", "author": {"@type": "Organization", "name": "DIAMOND HUB"}, "publisher": {"@type": "Organization", "name": "DIAMOND HUB"}}) + breadcrumb([("الرئيسية", "/"), ("أدوات الأعمال", "/business/"), (a['title'], path)])
-    write(f"articles/{a['slug']}/index.html", page(path, a['title'] + " | DIAMOND HUB", a['desc'], b, ldx, "/business/", "article"))
-    URLS.append((path, "0.7"))
-json.dump(URLS, open(os.path.join(ROOT, "scripts", ".biz_urls.json"), "w"))
-print("business built", len(URLS), "pages;", len(T), "tools,", len(BIZ), "articles")
+body = hero("كل أدوات الأعمال", f"{len(T)} �
