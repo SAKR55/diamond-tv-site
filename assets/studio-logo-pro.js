@@ -163,7 +163,6 @@
   }
   function applyShadow(p,preset){
     var e=target();if(!e){api().toast('اختر طبقة أولًا');return}
-    var c=colOf(e);
     if(preset==='off')e.sh=null;
     else if(preset==='soft')e.sh={c:'rgba(15,23,42,.22)',b:8,x:0,y:3};
     else e.sh={c:'rgba(15,23,42,.42)',b:18,x:0,y:7};
@@ -218,8 +217,6 @@
       if(b.dataset.logoAction){action(node,b.dataset.logoAction);return}
       if(b.dataset.logoAlign){align(node,b.dataset.logoAlign);return}
       if(b.dataset.logoAdd){addElement(node,b.dataset.logoAdd);return}
-      if(b.dataset.logoBuild){createBrandLogo(node);return}
-      if(b.dataset.logoShadow){applyShadow(node,b.dataset.logoShadow);return}
       if(b.dataset.logoExport==='png'){exportOne(node);return}
       if(b.dataset.logoExport==='pack'){exportPack();return}
     });
