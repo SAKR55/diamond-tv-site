@@ -51,8 +51,10 @@ function installLogoPanel(p){
 }
 function wrap(){
  if(!SD.tabFn)return setTimeout(wrap,120);
- if(SD.tabFn.mat&&!SD.tabFn.mat._sdm){var old=SD.tabFn.mat;SD.tabFn.mat=function(p){old(p);installMaterialPanel(p)};SD.tabFn.mat._sdm=true}
- if(SD.tabFn.logo&&!SD.tabFn.logo._sdm){var logo=SD.tabFn.logo;SD.tabFn.logo=function(p){logo(p);installLogoPanel(p)};SD.tabFn.logo._sdm=true}
+ var waiting=false;
+ if(SD.tabFn.mat&&!SD.tabFn.mat._sdm){var old=SD.tabFn.mat;SD.tabFn.mat=function(p){old(p);installMaterialPanel(p)};SD.tabFn.mat._sdm=true}else if(!SD.tabFn.mat)waiting=true;
+ if(SD.tabFn.logo&&!SD.tabFn.logo._sdm){var logo=SD.tabFn.logo;SD.tabFn.logo=function(p){logo(p);installLogoPanel(p)};SD.tabFn.logo._sdm=true}else if(!SD.tabFn.logo)waiting=true;
+ if(waiting)setTimeout(wrap,120)
 }
 addStyles();wrap();
 })();
