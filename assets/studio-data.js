@@ -75,9 +75,9 @@ SD.drawPattern=function(ctx,w,h,kind,c,bgc,s){
   else if(kind==='diamond'){for(y=0;y<h+s;y+=s/2)for(x=((y/(s/2)|0)%2)*s/2;x<w+s;x+=s){ctx.beginPath();ctx.moveTo(x,y-s/4);ctx.lineTo(x+s/4,y);ctx.lineTo(x,y+s/4);ctx.lineTo(x-s/4,y);ctx.closePath();ctx.fill()}}
   ctx.restore()};
 // مسارات الأشكال داخل مستطيل w×h
-SD.shapePath=function(k,w,h,r){
+SD.shapePath=function(k,w,h,r,opt){
   var p=new Path2D(),i,a,cx=w/2,cy=h/2;
-  function poly(n,rot,ri){for(i=0;i<n*(ri?2:1);i++){a=rot+i*Math.PI*2/(n*(ri?2:1));var rr=ri?(i%2?ri:1):1,x=cx+Math.cos(a)*cx*rr,y=cy+Math.sin(a)*cy*rr;i?p.lineTo(x,y):p.moveTo(x,y)}p.closePath()}
+  function poly(n,rot,ri){var N=opt&&opt.points?Math.max(3,Math.min(48,Math.round(opt.points))):n,inn=opt&&opt.inner!=null?Math.max(.1,Math.min(.95,opt.inner/100)):ri;for(i=0;i<N*(inn?2:1);i++){a=rot+i*Math.PI*2/(N*(inn?2:1));var rr=inn?(i%2?inn:1):1,x=cx+Math.cos(a)*cx*rr,y=cy+Math.sin(a)*cy*rr;i?p.lineTo(x,y):p.moveTo(x,y)}p.closePath()}
   switch(k){
   case 'rect':p.rect(0,0,w,h);break;
   case 'round':r=Math.min(r||Math.min(w,h)*.18,w/2,h/2);p.moveTo(r,0);p.arcTo(w,0,w,h,r);p.arcTo(w,h,0,h,r);p.arcTo(0,h,0,0,r);p.arcTo(0,0,w,0,r);p.closePath();break;
