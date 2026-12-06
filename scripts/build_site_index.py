@@ -112,7 +112,7 @@ for item in entries:
         continue
     source = local_page(BASE + item["url"])
     source_text = source.read_text(encoding="utf-8", errors="ignore") if source else ""
-    match = re.search(r'<meta\\s+name=["\\']description["\\']\\s+content=["\\'](.*?)["\\']', source_text, re.I | re.S)
+    match = re.search(r"""<meta\s+name=["']description["']\s+content=["'](.*?)["']""", source_text, re.I | re.S)
     description = clean_text(match.group(1)) if match else item["title"]
     search_by_url[item["url"]] = {"t": item["title"], "u": item["url"], "d": description}
 search_path.write_text(json.dumps(list(search_by_url.values()), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
