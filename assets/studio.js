@@ -27,7 +27,7 @@ function drawEl(ctx,e){if(e.hide)return;ctx.save();var w=e.w,h=e.h;
  ctx.translate(e.x+w/2,e.y+h/2);if(e.rot)ctx.rotate(e.rot*Math.PI/180);ctx.translate(-w/2,-h/2);ctx.globalAlpha=e.op==null?1:e.op;if(e.bm)ctx.globalCompositeOperation=e.bm;
  if(e.sh){ctx.shadowColor=e.sh.c;ctx.shadowBlur=e.sh.b;ctx.shadowOffsetX=e.sh.x;ctx.shadowOffsetY=e.sh.y}
  if(SD.hooks&&SD.hooks[e.type]){SD.hooks[e.type](ctx,e,D);ctx.restore();return}
- if(e.type==='shape'){var p=SD.shapePath(e.k,w,h,e.r);if(e.fill){ctx.fillStyle=paint(ctx,e.fill,w,h);ctx.fill(p,e.k==='ring'?'evenodd':'nonzero')}if(e.stroke&&e.sw){ctx.shadowColor='transparent';ctx.strokeStyle=e.stroke;ctx.lineWidth=e.sw;ctx.lineJoin='round';ctx.stroke(p)}}
+ if(e.type==='shape'){var p=SD.shapePath(e.k,w,h,e.r,e);if(e.fill){ctx.fillStyle=paint(ctx,e.fill,w,h);ctx.fill(p,e.k==='ring'?'evenodd':'nonzero')}if(e.stroke&&e.sw){ctx.shadowColor='transparent';ctx.strokeStyle=e.stroke;ctx.lineWidth=e.sw;ctx.lineJoin='round';ctx.stroke(p)}}
  else if(e.type==='text'){var L2=layoutText(ctx,e),lh=e.fs*(e.lh||1.25);var rtl=/[֐-ࣿ]/.test(e.t||'');try{ctx.direction=rtl?'rtl':'ltr'}catch(x){}ctx.textBaseline='middle';var al=e.ta||'center';ctx.textAlign=al;var tx=al==='left'?0:al==='right'?w:w/2;
   if(e.tbg){var mx=0,pad=e.fs*.3;L2.forEach(function(l){mx=Math.max(mx,ctx.measureText(l).width)});var bx=al==='left'?-pad:al==='right'?w-mx-pad:w/2-mx/2-pad;ctx.save();ctx.shadowColor='transparent';ctx.fillStyle=e.tbg;var bp=SD.shapePath('round',mx+pad*2,h+pad*.2,e.fs*.3);ctx.translate(bx,-pad*.1);ctx.fill(bp);ctx.restore()}
   if(e.arc){arcText(ctx,e,L2.join(' '));ctx.restore();return}
@@ -60,7 +60,7 @@ function ui(){
  var tabs=[['tpl','🎨 قوالب'],['text','🔤 نص'],['shape','◼ أشكال'],['icon','⭐ أيقونات'],['logo','🔰 شعارات'],['fx','✨ تأثيرات وأدوات'],['elm','🧩 عناصر'],['ext','🚀 جديد'],['img','🖼️ صور'],['bg','🌈 خلفية'],['brand','🏷 الهوية'],['lay','🗂 طبقات']];
  $('#st-tabs').innerHTML=tabs.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join('');
  $$('#st-tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;ptabs()}});
- ov.addEventListener('pointerdown',pdown);window.addEventListener('pointermove',pmove);window.addEventListener('pointerup',pup);ov.addEventListener('dblclick',function(){var t=$('#p-text');if(t){t.focus();t.select()}});
+ ov.style.touchAction='none';ov.style.userSelect='none';ov.addEventListener('pointerdown',pdown);window.addEventListener('pointermove',pmove);window.addEventListener('pointerup',pup);ov.addEventListener('dblclick',function(){var t=$('#p-text');if(t){t.focus();t.select()}});
  document.addEventListener('keydown',key);window.addEventListener('resize',function(){});
  ov.addEventListener('wheel',function(ev){if(ev.ctrlKey){ev.preventDefault();setZoom(zoom*(ev.deltaY<0?1.1:.9))}},{passive:false});
  window.addEventListener('dragover',function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],'Files')>=0)ev.preventDefault()});window.addEventListener('drop',function(ev){var fs=ev.dataTransfer&&ev.dataTransfer.files;if(!fs||!fs.length)return;ev.preventDefault();[].forEach.call(fs,function(f){if(/^image\//.test(f.type)||/\.(heic|heif|tiff?|avif|svg|bmp|ico|jfif|webp|gif|jpe?g|png|pdf)$/i.test(f.name))readImg(f)})});
@@ -194,7 +194,7 @@ function pmove(ev){if(!drag){if(ev.target===ov){var p=pt(ev),ha=handleAt(p);ov.s
  else if(drag.m==='rot'){var e=drag.e,c={x:e.x+e.w/2,y:e.y+e.h/2},a=Math.atan2(p.y-c.y,p.x-c.x)*180/Math.PI+90;if(ev.shiftKey)a=Math.round(a/15)*15;e.rot=Math.round(a*10)/10}
  else if(drag.m==='rs'){var e=drag.e,o=drag.o,h=drag.h,l=loc(o,p);var ow=o.w,oh=o.h;var nw=ow,nh=oh;if(h[0])nw=Math.max(20,h[0]*l.x*2/1);if(h[1])nh=Math.max(10,h[1]*l.y*2/1);
   // الزاوية تحافظ على النسبة
-  if(h[0]&&h[1]&&(e.type!=='shape'||ev.shiftKey)){var s=Math.max(nw/ow,nh/oh);nw=ow*s;nh=oh*s}
+  if(h[0]&&h[1]&&(ev.shiftKey||e.keepRatio)){var s=Math.max(nw/ow,nh/oh);nw=ow*s;nh=oh*s}
   // نقطة الارتكاز: الحافة المقابلة
   var ax=-h[0]*ow/2,ay=-h[1]*oh/2;var ex=-h[0]*nw/2,ey=-h[1]*nh/2;var a=(o.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);var ocx=o.x+ow/2,ocy=o.y+oh/2;var ap={x:ocx+ax*ca-ay*sa,y:ocy+ax*sa+ay*ca};var ncx=ap.x-(ex*ca-ey*sa),ncy=ap.y-(ex*sa+ey*ca);
   if(e.type==='text'){if(h[0]&&h[1]){e.fs=Math.max(6,o.fs*nw/ow);e.w=nw}else if(h[0])e.w=nw;e.x=ncx-e.w/2;e.y=ncy-e.h/2;if(h[1]&&!h[0]){e.y=o.y}else{}}else{e.w=nw;e.h=nh;e.x=ncx-nw/2;e.y=ncy-nh/2}}
