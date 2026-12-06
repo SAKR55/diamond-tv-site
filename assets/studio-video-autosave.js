@@ -4,6 +4,7 @@
 var V=null, dbp=null, timer=0, saving=false, dirty=false, brand={enabled:false,color:'#7c3aed',accent:'#06b6d4',font:'Cairo',position:'br',scale:.14,opacity:.9},brandImg=null,brandUrl='',brandBlob=null,lastSave=0;
 var DB='dh-video-local-workspace', STORE='records', DRAFT='draft-v1', KIT='brand-v1';
 function $(s,r){return(r||document).querySelector(s)}
+function $(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function openDB(){if(dbp)return dbp;dbp=new Promise(function(resolve,reject){if(!window.indexedDB){reject(Error('IndexedDB غير متاح'));return}var q=indexedDB.open(DB,1);q.onupgradeneeded=function(){if(!q.result.objectStoreNames.contains(STORE))q.result.createObjectStore(STORE,{keyPath:'id'})};q.onsuccess=function(){resolve(q.result)};q.onerror=function(){reject(q.error||Error('تعذر فتح قاعدة الحفظ'))}});return dbp}
 function get(id){return openDB().then(function(d){return new Promise(function(resolve,reject){var q=d.transaction(STORE,'readonly').objectStore(STORE).get(id);q.onsuccess=function(){resolve(q.result||null)};q.onerror=function(){reject(q.error)}})})}
