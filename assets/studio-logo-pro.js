@@ -63,13 +63,14 @@
   }
   function styleOnce(){
     if($('#logo-pro-style'))return;
-    var s=document.createElement('style');s.id='logo-pro-style';s.textContent='.lp-pro{margin:12px 0;padding:13px;border:1px solid #c4b5fd;border-radius:14px;background:linear-gradient(180deg,#fff,#faf8ff);color:#172033}.lp-pro h3{margin:0 0 5px;font:800 1rem Cairo,sans-serif}.lp-pro p{margin:4px 0 10px;font-size:.78rem;color:#64748b}.lp-pro .lp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.lp-pro .lp-field{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:#475569;min-width:0}.lp-pro .lp-field.wide{grid-column:1/-1}.lp-pro input,.lp-pro select{width:100%;min-width:0;padding:7px 8px;border:1px solid #d7d9e3;border-radius:8px;background:#fff;font:inherit;color:#172033}.lp-pro input[type=color]{height:36px;padding:2px}.lp-pro input[type=range]{padding:0;accent-color:#7c3aed}.lp-pro .lp-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lp-pro button{border:1px solid #ddd6fe;border-radius:8px;background:#fff;padding:7px 9px;color:#312e81;cursor:pointer;font:600 .76rem Cairo,sans-serif}.lp-pro button:hover{border-color:#7c3aed;background:#f5f3ff}.lp-pro .lp-mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.lp-pro .lp-mat{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px!important;text-align:center;line-height:1.2}.lp-pro .lp-mat i{width:28px;height:12px;border-radius:99px;display:block;border:1px solid #d1d5db}.lp-pro .lp-mat small{font-size:.62rem}.lp-pro [hidden]{display:none!important}.lp-pro .lp-note{margin:7px 0;padding:7px 8px;border-radius:8px;background:#f1f5f9;font-size:.72rem;color:#475569}.lp-pro .lp-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.lp-pro .lp-quick button{padding:6px 4px}.lp-pro .lp-export{background:#312e81;color:white;border-color:#312e81}.lp-pro .lp-lay{display:flex;gap:5px}.lp-pro .lp-lay select{flex:1}.lp-pro .lp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media(max-width:480px){.lp-pro .lp-fields{grid-template-columns:1fr 1fr}}';document.head.appendChild(s)
+    var s=document.createElement('style');s.id='logo-pro-style';s.textContent='.lp-pro{margin:12px 0;padding:13px;border:1px solid #c4b5fd;border-radius:14px;background:linear-gradient(180deg,#fff,#faf8ff);color:#172033}.lp-pro h3{margin:0 0 5px;font:800 1rem Cairo,sans-serif}.lp-pro p{margin:4px 0 10px;font-size:.78rem;color:#64748b}.lp-pro .lp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.lp-pro .lp-field{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:#475569;min-width:0}.lp-pro .lp-field.wide{grid-column:1/-1}.lp-pro input,.lp-pro select{width:100%;min-width:0;padding:7px 8px;border:1px solid #d7d9e3;border-radius:8px;background:#fff;font:inherit;color:#172033}.lp-pro input[type=color]{height:36px;padding:2px}.lp-pro input[type=range]{padding:0;accent-color:#7c3aed}.lp-pro .lp-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lp-pro button{border:1px solid #ddd6fe;border-radius:8px;background:#fff;padding:7px 9px;color:#312e81;cursor:pointer;font:600 .76rem Cairo,sans-serif}.lp-pro button:hover{border-color:#7c3aed;background:#f5f3ff}.lp-pro .lp-mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.lp-pro .lp-mat{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px!important;text-align:center;line-height:1.2}.lp-pro .lp-mat i{width:28px;height:12px;border-radius:99px;display:block;border:1px solid #d1d5db}.lp-pro .lp-mat small{font-size:.62rem}.lp-pro [hidden]{display:none!important}.lp-pro .lp-note{margin:7px 0;padding:7px 8px;border-radius:8px;background:#f1f5f9;font-size:.72rem;color:#475569}.lp-pro .lp-brand{margin:9px 0;padding:10px;border:1px solid #ddd6fe;border-radius:11px;background:linear-gradient(135deg,#f5f3ff,#fff)}.lp-pro .lp-brand h4{margin:0 0 7px}.lp-pro .lp-brand p{margin:6px 0 0;font-size:.7rem}.lp-pro .lp-build{width:100%;margin-top:7px;border:0!important;background:linear-gradient(100deg,#5b21b6,#2563eb)!important;color:#fff!important;font-weight:800!important}.lp-pro .lp-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.lp-pro .lp-quick button{padding:6px 4px}.lp-pro .lp-export{background:#312e81;color:white;border-color:#312e81}.lp-pro .lp-lay{display:flex;gap:5px}.lp-pro .lp-lay select{flex:1}.lp-pro .lp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media(max-width:480px){.lp-pro .lp-fields{grid-template-columns:1fr 1fr}}';document.head.appendChild(s)
   }
   function markup(){
     var fontOpts=logoFonts.map(function(f){return'<option value="'+esc(f)+'">'+esc(f)+'</option>'}).join('');
     var iconOpts=(SD.icons||[]).map(function(i){return'<option value="'+esc(i[0])+'">'+esc(i[0])+'</option>'}).join('')+'<option value="⭐">نجمة</option><option value="💎">ماسة</option><option value="🌙">هلال</option><option value="☕">قهوة</option><option value="🛠">أدوات</option>';
     var shapeOpts=shapes.map(function(s){return'<option value="'+s[0]+'">'+s[1]+'</option>'}).join('');
     return '<section class="lp-pro" data-logo-pro><h3>ورشة تحرير الشعار — تحكم بكل عنصر</h3><p data-logo-info>اختر فكرة شعار لتظهر طبقاته، ثم عدّل كل طبقة على حدة. التغييرات تُحفظ ضمن مشروع التصميم.</p>'+
+      '<div class="lp-brand"><h4>ابتكار شعار من اسم العلامة</h4><div class="lp-fields"><label class="lp-field wide">اسم العلامة<input data-logo-brand-name type="text" maxlength="36" placeholder="مثال: DIAMOND MARKET"></label><label class="lp-field wide">وصف قصير (اختياري)<input data-logo-brand-tagline type="text" maxlength="60" placeholder="جملة تعريفية قصيرة"></label><label class="lp-field wide">الأسلوب البصري<select data-logo-brand-style><option value="modern">عصري هندسي</option><option value="luxury">فاخر ذهبي</option><option value="tech">تقني</option><option value="natural">طبيعي هادئ</option><option value="creative">إبداعي جريء</option></select></label></div><button type="button" class="lp-build" data-logo-build>✨ أنشئ تكوين الشعار</button><p>ينشئ علامة ورمزًا واسمًا ووصفًا في طبقات مستقلة. سيطلب تأكيد استبدال محتوى اللوحة الحالي.</p></div>'+ 
       '<label class="lp-field wide">طبقات الشعار<select data-logo-layers></select></label>'+
       '<div class="lp-fields" style="margin-top:8px">'+
       '<label class="lp-field wide" data-text-wrap>نص الطبقة<input data-logo-field="text" type="text" placeholder="اسم العلامة أو الشعار اللفظي"></label>'+
@@ -87,12 +88,34 @@
       '<label class="lp-field">اللون الرئيسي<input data-logo-field="color" type="color"></label><label class="lp-field">لون الحد<input data-logo-field="stroke" type="color"></label>'+
       '<label class="lp-field">سُمك الحد<input data-logo-field="strokeWidth" type="number" min="0" max="80" step="1"></label></div>'+
       '<h4>خامات وتشطيبات للشعار</h4><div class="lp-mats">'+mats.map(function(m){return'<button type="button" class="lp-mat" data-logo-mat="'+m.id+'"><i style="background:linear-gradient(90deg,'+m.a+','+m.b+')"></i>'+m.name+'<small>تطبيق على الطبقة</small></button>'}).join('')+'</div>'+
-      '<div class="lp-actions"><button type="button" data-logo-mat="custom">🎨 اللون الحالي</button><button type="button" data-logo-mat="reset">إزالة التأثير</button></div>'+
+      '<div class="lp-actions"><button type="button" data-logo-mat="custom">🎨 اللون الحالي</button><button type="button" data-logo-mat="reset">إزالة التأثير</button></div><div class="lp-actions"><button type="button" data-logo-shadow="soft">ظل ناعم</button><button type="button" data-logo-shadow="strong">ظل بارز</button><button type="button" data-logo-shadow="off">إزالة الظل</button></div>'+
       '<h4>ترتيب ومكان الطبقة</h4><div class="lp-quick"><button type="button" data-logo-align="left">يسار</button><button type="button" data-logo-align="center">توسيط أفقي</button><button type="button" data-logo-align="right">يمين</button><button type="button" data-logo-align="top">أعلى</button><button type="button" data-logo-align="middle">توسيط عمودي</button><button type="button" data-logo-align="bottom">أسفل</button></div>'+
       '<div class="lp-actions"><button type="button" data-logo-action="front">إلى الأمام</button><button type="button" data-logo-action="back">إلى الخلف</button><button type="button" data-logo-action="duplicate">نسخ الطبقة</button><button type="button" data-logo-action="delete">حذف الطبقة</button>'+
       '<button type="button" data-logo-add="text">＋ نص</button><button type="button" data-logo-add="shape">＋ شكل</button><button type="button" data-logo-add="icon">＋ أيقونة</button></div>'+
       '<div class="lp-actions"><button type="button" class="lp-export" data-logo-export="png">تنزيل العنصر المحدد PNG شفاف</button><button type="button" class="lp-export" data-logo-export="pack">تنزيل حزمة الشعار</button></div>'+
       '<div class="lp-note">تتضمن الحزمة: PNG شفاف، أبيض، داكن، وأيقونة مربعة عالية الدقة. يمكن تعديل كل عنصر من اللوحة أو من قائمة الطبقات.</div></section>'
+  }
+  var brandStyles={
+    modern:{name:'عصري هندسي',shape:'hex',icon:'✦',main:'#2563eb',deep:'#172554',accent:'#38bdf8',shadow:'rgba(37,99,235,.24)'},
+    luxury:{name:'فاخر ذهبي',shape:'diamond',icon:'◆',main:'#b7791f',deep:'#422006',accent:'#f6d68a',shadow:'rgba(120,73,0,.28)'},
+    tech:{name:'تقني',shape:'hex',icon:'⌘',main:'#0891b2',deep:'#164e63',accent:'#22d3ee',shadow:'rgba(8,145,178,.28)'},
+    natural:{name:'طبيعي هادئ',shape:'ellipse',icon:'✿',main:'#15803d',deep:'#14532d',accent:'#86efac',shadow:'rgba(21,128,61,.22)'},
+    creative:{name:'إبداعي جريء',shape:'star4',icon:'✦',main:'#7c3aed',deep:'#3b0764',accent:'#f0abfc',shadow:'rgba(124,58,237,.3)'}
+  };
+  function createBrandLogo(p){
+    var a=api(),D=a.D(),name=$('[data-logo-brand-name]',p).value.trim(),tag=$('[data-logo-brand-tagline]',p).value.trim(),style=brandStyles[$('[data-logo-brand-style]',p).value]||brandStyles.modern;
+    if(!name){a.toast('اكتب اسم العلامة أولًا');$('[data-logo-brand-name]',p).focus();return}
+    if(!window.confirm('سيتم استبدال عناصر اللوحة الحالية بتكوين الشعار الجديد. هل تريد المتابعة؟'))return;
+    var w=D.w,h=D.h,cx=w/2,shapeW=Math.min(w*.22,h*.29),shapeH=shapeW;
+    D.els=[];
+    var layers=[
+      {id:a.nid(),type:'shape',k:style.shape,x:cx-shapeW/2,y:h*.10,w:shapeW,h:shapeH,fill:{g:[style.accent,style.main,135]},stroke:style.deep,sw:Math.max(1,w*.003),sh:{c:style.shadow,b:14,x:0,y:5},op:1,rot:0},
+      {id:a.nid(),type:'icon',ic:style.icon,x:cx-shapeW*.30,y:h*.10+shapeH*.25,w:shapeW*.60,h:shapeH*.48,col:'#ffffff',op:1,rot:0},
+      {id:a.nid(),type:'text',t:name,x:w*.07,y:h*.49,w:w*.86,h:h*.19,fs:Math.min(w*.105,h*.20),ff:'Cairo',fw:'800',col:style.deep,ta:'center',lh:1.12,op:1,rot:0,ls:0},
+      {id:a.nid(),type:'shape',k:'round',x:w*.39,y:h*.715,w:w*.22,h:Math.max(2,h*.009),fill:style.accent,op:1,rot:0}
+    ];
+    if(tag)layers.push({id:a.nid(),type:'text',t:tag,x:w*.09,y:h*.755,w:w*.82,h:h*.105,fs:Math.min(w*.038,h*.065),ff:'Cairo',fw:'600',col:style.main,ta:'center',lh:1.2,op:1,rot:0,ls:0});
+    D.els=layers;groupIds=[layers[0].id];targetId=layers[0].id;a.setSel([targetId]);a.push();a.draw();a.props();refresh(p);a.toast('تم إنشاء تكوين الشعار — اختر أي طبقة لتحريرها')
   }
   function downloadBlob(b,n){if(b)api().dl(b,n)}
   function cropProject(bg){
@@ -138,6 +161,14 @@
       else if(k==='stroke')e.stroke=v;else if(k==='strokeWidth'){e.sw=Math.max(0,n||0);if(!e.sw)e.stroke=null}
     },record)
   }
+  function applyShadow(p,preset){
+    var e=target();if(!e){api().toast('اختر طبقة أولًا');return}
+    var c=colOf(e);
+    if(preset==='off')e.sh=null;
+    else if(preset==='soft')e.sh={c:'rgba(15,23,42,.22)',b:8,x:0,y:3};
+    else e.sh={c:'rgba(15,23,42,.42)',b:18,x:0,y:7};
+    api().push();api().draw();api().props();refresh(p)
+  }
   function applyMaterial(p,id){
     var e=target();if(!e){api().toast('اختر طبقة على اللوحة أولًا');return}
     if(id==='custom'){var c=colOf(e);if(e.type==='shape')e.fill=c;else e.col=c;e.sh=null}
@@ -181,10 +212,14 @@
     node.addEventListener('change',function(ev){var k=ev.target.getAttribute('data-logo-field');if(k)setField(node,k,ev.target.value,true)});
     node.addEventListener('click',function(ev){
       var b=ev.target.closest('button');if(!b)return;
+      if(b.dataset.logoBuild){createBrandLogo(node);return}
+      if(b.dataset.logoShadow){applyShadow(node,b.dataset.logoShadow);return}
       if(b.dataset.logoMat){applyMaterial(node,b.dataset.logoMat);return}
       if(b.dataset.logoAction){action(node,b.dataset.logoAction);return}
       if(b.dataset.logoAlign){align(node,b.dataset.logoAlign);return}
       if(b.dataset.logoAdd){addElement(node,b.dataset.logoAdd);return}
+      if(b.dataset.logoBuild){createBrandLogo(node);return}
+      if(b.dataset.logoShadow){applyShadow(node,b.dataset.logoShadow);return}
       if(b.dataset.logoExport==='png'){exportOne(node);return}
       if(b.dataset.logoExport==='pack'){exportPack();return}
     });
