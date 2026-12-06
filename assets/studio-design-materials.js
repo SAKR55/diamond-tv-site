@@ -11,7 +11,7 @@ function addStyles(){if(document.getElementById('sdm-pro-style'))return;var s=do
 document.head.appendChild(s)}
 function patternList(){
  var pats=SD.pats||[],grads=SD.grads||[],sizes=[32,48,72,104],out=[];
- pats.forEach(function(pt,pi){grads.forEach(function(g,gi){if(!g||!g[0]||!g[1])return;sizes.forEach(function(sz,si){[false,true].forEach(function(rev){var bg=rev?g[1]:g[0],fg=rev?g[0]:g[1],name=(pt[1]||pt[0])+' · لوحة '+(gi+1)+' · '+['صغير','متوسط','كبير','عريض'][si]+(rev?' · معكوس':'');out.push({pat:pt[0],label:name,bg:bg,fg:fg,size:sz,cat:category(pt[1]||pt[0]),key:(pt[1]+' '+pt[0]+' '+(gi+1)+' '+sz).toLowerCase()})})})})});
+  for(var pi=0;pi<pats.length;pi++){var pt=pats[pi];for(var gi=0;gi<grads.length;gi++){var g=grads[gi];if(!g||!g[0]||!g[1])continue;for(var si=0;si<sizes.length;si++){var sz=sizes[si];for(var ri=0;ri<2;ri++){var rev=!!ri,bg=rev?g[1]:g[0],fg=rev?g[0]:g[1],name=(pt[1]||pt[0])+' · لوحة '+(gi+1)+' · '+['صغير','متوسط','كبير','عريض'][si]+(rev?' · معكوس':'');out.push({pat:pt[0],label:name,bg:bg,fg:fg,size:sz,cat:category(pt[1]||pt[0]),key:(pt[1]+' '+pt[0]+' '+(gi+1)+' '+sz).toLowerCase()})}}}}
  return out
 }
 var PATTERNS=null;
@@ -34,7 +34,7 @@ function logoFinishes(){
  var fam=[
   ['ذهب مصقول','metal',90],['فضة كروم','metal',90],['نحاس مشغول','metal',135],['زمرد معدني','metal',135],['ياقوت لامع','metal',135],['زجاج بلوري','glass',135],['نيون مضيء','glow',0],['جرافيت فاخر','dark',90],['مطفأ مخملي','soft',135],['ورق قطني','soft',90],['لؤلؤ قزحي','iridescent',135],['ذهبي وردي','metal',135]
  ],sat=[.5,.65,.8,.95],light=[.38,.5,.62],out=[],hueNames=['أحمر','قرمزي','برتقالي','مرجاني','ذهبي','ليموني','أخضر','زمردي','نعناعي','فيروزي','سماوي','أزرق','نيلي','ملكي','بنفسجي','أرجواني','وردي','توتي','فوشيا','كرزي','مرجاني فاتح','عسلي','ساحلي','ليلكي'];
- fam.forEach(function(f,fi){for(var hi=0;hi<24;hi++)sat.forEach(function(ss,si){light.forEach(function(ll,li){var hue=hi*15,s=hsl(hue,ss,ll),a=hsl(hue,ss,Math.min(.92,ll+.28)),stroke=hsl(hue,Math.min(1,ss+.1),Math.max(.12,ll-.23)),shadow=f[1]==='glow'?'rgba(34,211,238,.72)':'rgba(15,23,42,.24)';out.push({id:'auto_'+fi+'_'+hi+'_'+si+'_'+li,name:f[0]+' · '+hueNames[hi]+' · '+['ناعم','متوازن','كثيف'][li]+' '+(si+1),a:a,b:s,s:stroke,sh:shadow,ang:f[2],family:f[1],key:(f[0]+' '+hueNames[hi]+' '+['ناعم','متوازن','كثيف'][li]).toLowerCase(),sw:f[1]==='glass'?3:2})})}));
+  for(var fi=0;fi<fam.length;fi++){var f=fam[fi];for(var hi=0;hi<24;hi++){for(var si=0;si<sat.length;si++){for(var li=0;li<light.length;li++){var ss=sat[si],ll=light[li],hue=hi*15,s=hsl(hue,ss,ll),a=hsl(hue,ss,Math.min(.92,ll+.28)),stroke=hsl(hue,Math.min(1,ss+.1),Math.max(.12,ll-.23)),shadow=f[1]==='glow'?'rgba(34,211,238,.72)':'rgba(15,23,42,.24)';out.push({id:'auto_'+fi+'_'+hi+'_'+si+'_'+li,name:f[0]+' · '+hueNames[hi]+' · '+['ناعم','متوازن','كثيف'][li]+' '+(si+1),a:a,b:s,s:stroke,sh:shadow,ang:f[2],family:f[1],key:(f[0]+' '+hueNames[hi]+' '+['ناعم','متوازن','كثيف'][li]).toLowerCase(),sw:f[1]==='glass'?3:2})}}}}
  return(FINISHES=out)
 }
 function setMat(e,m){var grad={g:[m.a,m.b,m.ang||90]},api=Studio.api;if(e.type==='shape')e.fill=grad;else if(e.type==='text')e.col=grad;else e.col=m.b;if(e.type==='shape'||e.type==='text'){e.stroke=m.s;e.sw=m.sw||2}e.sh={c:m.sh,b:m.family==='glow'?22:10,x:0,y:m.family==='glow'?0:4}}
