@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Build a searchable Arabic HTML index from the site's public sitemap."""
 import html
+import json
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -97,6 +98,24 @@ for loc in tree.getroot().findall(f"{{{NS}}}url/{{{NS}}}loc"):
         continue
     path = url[len(BASE):] or "/"
     entries.append({"url": path, "title": title_for(source), "group": group_for(path)})
+
+# Keep the interactive site search complete whenever the public sitemap grows.
+# Preserve curated titles/descriptions already in the index; fill only missing URLs.
+search_path = ROOT / "search-index.json"
+try:
+    search_items = json.loads(search_path.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError):
+    search_items = []
+search_by_url = {item.get("u"): item for item in search_items if item.get("u")}
+for item in entries:
+    if item["url"] in search_by_url:
+        continue
+    source = local_page(BASE + item["url"])
+    source_text = source.read_text(encoding="utf-8", errors="ignore") if source else ""
+    match = re.search(r'<meta\\s+name=["\\']description["\\']\\s+content=["\\'](.*?)["\\']', source_text, re.I | re.S)
+    description = clean_text(match.group(1)) if match else item["title"]
+    search_by_url[item["url"]] = {"t": item["title"], "u": item["url"], "d": description}
+search_path.write_text(json.dumps(list(search_by_url.values()), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 groups = defaultdict(list)
 for item in entries:
